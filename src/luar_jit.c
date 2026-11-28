@@ -5579,9 +5579,17 @@ static int try_compile (lua_State *L, Proto *p, ptrdiff_t start,
           areg == GETARG_B(i2) &&
           treg != areg && rreg != areg &&
           !is_control_reg(rreg, for_a) &&
-          !is_control_reg(treg, for_a))
-        return install_upval_sum(p, J, backedge, for_a,
-                                 GETARG_B(i0), areg, rreg);
+          !is_control_reg(treg, for_a)) {
+        /* LUAR: a pure `__index = function (_, k) return k * C end` table
+        ** has a dedicated native specialization (match_meta_upval_loop).
+        ** Do not install the raw-sum tint first: its runtime helper rejects
+        ** metatables and would leave this loop interpreted. */
+        TValue *uv = pair_source_value(b, -1, GETARG_B(i0));
+        int64_t meta_mult;
+        if (uv == NULL || !meta_multiplier(L, uv, &meta_mult))
+          return install_upval_sum(p, J, backedge, for_a,
+                                   GETARG_B(i0), areg, rreg);
+      }
     }
     if (!for_float && J->enable_tint && n >= 6 && GET_OPCODE(i0) == OP_GETUPVAL &&
         GET_OPCODE(p->code[start + 1]) == OP_GETTABLE &&

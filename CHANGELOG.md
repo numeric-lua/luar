@@ -34,6 +34,10 @@ the runtime, while the Lua language surface follows upstream Lua.
   into a floating field).
 - Upvalue struct destinations and sources are re-resolved on every entry,
   and every fill/update/copy preserves sibling fields.
+- J2 now prefers the dedicated native `__index = function (_, k)
+  return k * C end` multiplier over the raw-sum tint.  The tint helper
+  rejects metatables and used to leave that loop interpreted;
+  `object/metatable` drops from 1.81x slower than stock Lua to 0.02x.
 
 ### Tests
 
