@@ -193,6 +193,9 @@ jobs:
       - name: Shared library
         run: make WITH_FFI=1 shared test-shared
 
+      - name: Release consistency
+        run: make release-check
+
       - name: Upstream drift check (offline)
         run: tools/upstream-check.sh
 
