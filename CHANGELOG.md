@@ -8,172 +8,50 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
-- J2 updates 8-byte integer struct fields in place with small integer
-  constants: `s.f = s.f +|-|*|&|||~|<<|>> k`.  The sibling fields are
-  preserved and the visible element temporary is a cdata scalar.
-- The same field updates support signed/unsigned `//` and `%` constants;
-  zero divisors use the cdata `INT64_MIN` result.
-- 8-byte struct fields also update with a cdata scalar register/upvalue:
-  `s.f = s.f +|-|*|&|||~|<<|>> V`.
-- Struct fields held in a closure-upvalue cdata object update in place:
-  `U.f = U.f +|-|*|&|||~|<<|>> k`, compiled through GETTABUP/SETTABUP.
-- Those upvalue-field updates also accept a cdata scalar register/upvalue
-  (`U.f = U.f OP V`).
-- J2 reduces 8-byte struct fields into a cdata accumulator:
-  `acc = acc +|-|*|&|||~|<<|>> s.f`, covering register struct fields and
-  closure-upvalue struct fields (`GETTABUP`).
-- Field reductions also support signed/unsigned `//` and `%`; zero fields
-  use the cdata `INT64_MIN` result.
-- J2 copies 8-byte struct fields directly (`dst.f = src.f`), including
-  same-struct, cross-struct, uint64 and self-copy forms.
-- Field copies accept a closure-upvalue source and/or destination
-  (`U.f = dst.f`, `dst.f = U.f`, `U.f = V.f`).
-- J2 fills 8-byte struct fields with integer constants (`s.f = k`),
-  including register/upvalue structs, uint64 fields and negative values.
-- Narrow integer fields also fill from constants: int32_t, int16_t and
-  int8_t fields, with sibling fields preserved.
-- Narrow integer fields fill from cdata scalar registers/upvalues of
-  1/2/4/8-byte integer types.
-- Narrow integer fields update in place with constants: add/subtract/
-  multiply/bitwise/shift on int32/int16/int8 fields, with width truncation
-  and sibling fields preserved.
-- Narrow fields also update from cdata integer scalar registers/upvalues,
-  including bitwise and shift operations.
-- Narrow integer fields copy directly (`s.a = t.b`) for matching 1/2/4-byte
-  field widths, including self-copy and sibling preservation.
-- Cross-width narrow copies sign-extend signed sources and truncate to the
-  destination width (int16/int8/int32 combinations).
-- Narrow field copies work through a closure-upvalue struct source or
-  destination, including both-upvalue and cross-width forms.
-- Narrow fields update in place through an upvalue struct destination:
-  int32/int16/int8 add/subtract/multiply/bitwise/shift with width
-  truncation.
-- Narrow signed/unsigned fields support constant `//` and `%` updates with
-  width sign-extension/truncation.
-- Narrow upvalue struct fields also update from cdata integer scalar
-  registers/upvalues.
-- Narrow integer fields fill from Lua integer scalars, including negative
-  values and int32/int16/int8 destinations.
-- Narrow fields also fill from Lua floating scalars with C truncation
-  toward zero, falling back on non-finite/out-of-range values.
-- `_Bool` struct fields fill from numeric scalars with C truth
-  normalization (any non-zero value becomes true).
-- `_Bool` fields also fill directly from Lua boolean registers/upvalues.
-- `_Bool` fields copy directly, including upvalue source/destination
-  forms; the visible temporary is a Lua boolean.
-- Field fills accept cdata `_Bool` scalars, storing 0/1 in bool and
-  integer destinations.
-- `_Bool` fields fill from constant `true`/`false` K values.
-- Enum fields fill from integer constants, numeric/cdata scalars and
-  upvalue struct destinations, using the 4-byte unsigned enum view.
-- Enum fields copy to/from enum and integer fields, including upvalue
-  sources; the visible temporary is a Lua integer.
-- Double struct fields fill from numeric constants (`s.x = 2.5`),
-  including register/upvalue destinations and integer promotion.
-- Double fields also fill from Lua-number and cdata double scalar
-  registers/upvalues.
-- Double fields update in place with float constants:
-  `s.x = s.x +|-|*|/|% k`, preserving sibling fields.
-- Double fields also update from Lua-number and cdata double scalar
-  registers with the same operations.
-- Double struct fields copy directly (`dst.x = src.y`), including
-  same-struct, self and cross-struct forms.
-- Double field copies accept closure-upvalue sources and destinations,
-  including both-upvalue and self-copy forms.
-- Float fields fill from numeric constants (`s.x = 2.5`), including
-  register/upvalue destinations and integer promotion.
-- Float fields also fill from Lua-number and cdata float scalar
-  registers/upvalues.
-- Float fields update in place with float constants:
-  `s.x = s.x +|-|*|/|% k`, preserving sibling fields.
-- Float fields also update from Lua-number and cdata float scalar
-  registers.
-- Float struct fields copy directly (`dst.x = src.y`), including
-  same-struct, self and cross-struct forms.
-- Float field copies accept closure-upvalue sources and destinations,
-  including both-upvalue and self-copy forms.
-- Mixed float/double field copies convert between 4-byte and 8-byte
-  fields (`dst.d = src.f` and `dst.f = src.d`).
-- Mixed integer/float field copies convert with C truncation
-  (`dst.d = src.i`, `dst.i = src.d`, etc.), including 8-byte integer
-  fields with a cdata temporary.
-- Mixed integer/float copies also work through closure-upvalue struct
-  sources and destinations.
-- Mixed float/double field copies work through upvalue struct sources
-  and destinations, resolving encoded upvalue slots in the kind 108
-  dispatch.
-- Float/double fields fill from cdata integer scalars, including signed
-  negatives and unsigned values.
-- Float/double fields update in place from cdata integer scalars with
-  add/subtract, including upvalue destinations.
-- Upvalue float fields update from Lua-number/cdata float scalar
-  registers with add/subtract/multiply/divide/modulo.
-- Upvalue float/double fields update from cdata integer scalars with
-  add/subtract.
-- Integer fields update from cdata float/double scalars with C
-  truncation, including upvalue destinations.
-- Narrow signed cdata integers sign-extend when filling wider integer
-  fields, fixing negative values widening to large positives.
-- Integer fields fill from floating cdata across the full uint64 range,
-  not just the signed int64 interval.
-- The same wide conversion applies to Lua-number fills.
-- Float/double field subtraction from unsigned cdata falls back to the
-  interpreter, preserving its unsigned arithmetic semantics.
-- Upvalue float fields also update with float constants
-  (`U.x = U.x OP k`).
-- Double field scalar updates work through an upvalue struct destination
-  (`U.x = U.x OP v`).
-- Upvalue double fields also update with float constants
-  (`U.x = U.x OP k`).
-- Narrow fields update from Lua integer scalars: int32/int16/int8
-  add/subtract/multiply/bitwise/shift with width truncation.
-- Narrow fields fill from cdata float/double scalars with C truncation
-  toward zero, falling back on non-finite/out-of-range values.
-- Field fills also accept a cdata scalar register/upvalue (`s.f = V`),
-  including uint64 fields and negative values.
-- J2 updates bounded double arrays in place with float constants:
-  `a[i] = a[i] +|-|*|/|% k`, returning the last element as a cdata temp.
-- The same constant updates work on bounded float32 arrays, rounding
-  through the 4-byte element.
-- Float/double array updates accept Lua-number scalar registers/upvalues
-  with add/subtract/multiply/divide/modulo, including float32 elements.
-- J2 fills bounded double arrays from a cdata double scalar register or
-  upvalue (`a[i] = V`), including NaN and infinity values.
-- Numeric constant fills (`a[i] = k`) are also covered for double arrays,
-  including negative, integer, zero and large constants.
-- Double-array fills accept Lua-number register/upvalue scalars as well as
-  cdata doubles.
-- J2 fills bounded float32 arrays (`a[i] = k/V`) with constants,
-  Lua-number scalars and cdata float scalars, including negative and zero
-  values.
-- Float/double array fills work through a closure-upvalue array
-  destination, with register/upvalue scalars and float32/double elements.
-- Upvalue float arrays also fill from numeric constants
-  (`U[i] = 2.5`), including negative, integer, zero and float32 values.
-- J2 copies float/double arrays into an upvalue destination (`U[i] = s[i]`),
-  including float/double conversion, strided and self-copy forms.
-- Float/double arrays also copy from an upvalue source (`d[i] = U[i]`),
-  including both-upvalue copies and float/double conversion.
+#### FFI
 
-- FFI accepts field-level `__attribute__((aligned(n)))` and
-  `__attribute__((packed))`; the layout uses the field alignment override
-  for offsets, struct size and alignment.  `aligned` takes precedence over
-  `packed` in either order, and aligned bitfields start on the requested
-  boundary and size the enclosing struct accordingly.
+- Field-level `__attribute__((aligned(n)))` and `__attribute__((packed))`
+  control offsets, struct size and alignment (including aligned
+  bitfields); `aligned` takes precedence over `packed` in either order.
 
-- J2 in-place 8-byte cdata updates accept IDIV/MOD with an upvalue cdata
-  scalar on register arrays: signed/unsigned `a[i] = a[i] // V` and
-  `% V`.  Zero scalars use the cdata `INT64_MIN` bit pattern.
+#### JIT
 
-- J2 in-place 8-byte cdata updates through an upvalue-array destination
-  accept a cdata scalar register/upvalue for `//` and `%`.  Signed
-  division truncates toward zero; zero scalars use the cdata `INT64_MIN`
-  bit pattern.
+- J2 covers the cdata struct-field matrix for 8-byte integer
+  (`int64_t`/`uint64_t`), narrow integer (`int32_t`/`int16_t`/`int8_t`),
+  `_Bool`, enum and float/double fields: fills (`s.f = k|v|V`), in-place
+  updates (`s.f = s.f OP k|v|V`), copies (`dst.f = src.f`) and reductions
+  (`acc = acc OP s.f`), for register and closure-upvalue structs.
+- Field operands may be constants, cdata scalars, Lua numbers/booleans,
+  registers or upvalues.  Mixed integer/float and float/double copies
+  apply the interpreter's C conversions; narrow signed fields sign-extend;
+  integer fills span the full `uint64_t` range; `_Bool` destinations use C
+  truth normalization and enum destinations use the unsigned 32-bit view.
+- In-place updates cover add/subtract/multiply, the bitwise and shift
+  family, and signed/unsigned `//`/`%` (including `IDIVK`/`MODK` and
+  zero-divisor behaviour), with the interpreter's width truncation.
+  Shapes that cannot be reproduced exactly stay interpreted, preserving
+  the original result and errors (for example unsigned cdata subtraction
+  into a floating field).
+- Upvalue struct destinations and sources are re-resolved on every entry,
+  and every fill/update/copy preserves sibling fields.
 
 ### Tests
 
-`tests/ffi/196_j2_i64_update.lua` extended with signed/unsigned
-register/upvalue-array divide/modulo and zero-scalar cases.
+- 116 new files under `tests/ffi/` (`197`–`314`) covering the field
+  matrix, conversion edges (fractions, non-finite and out-of-range values,
+  signed/unsigned boundaries), register/upvalue forms, sibling
+  preservation and interpreter fallbacks.
+- `tests/consumer/luatorch.lua` now loads the full `luatorch` 0.34 Lua
+  layer (with a test-only `bit` shim and a single-return `require`) and
+  exercises tensor add/sum, matmul and `nn.Linear` through the FFI, in
+  addition to the direct `lt_tensor` C ABI checks.
+- `tests/ffi/196_j2_i64_update.lua` extended with signed/unsigned
+  register/upvalue-array divide/modulo and zero-scalar cases.
+
+Verification for this cycle:
+`make test`, `make WITH_FFI=1 test`, `make JIT=0 test`,
+`make WITH_FFI=1 test-shared`, `tools/upstream-check.sh` and
+`make bench-gate`.
 
 ## [0.241.0] — 2026-11-24
 
