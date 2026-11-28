@@ -4,7 +4,7 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## Unreleased
+## [0.242.0] — 2026-11-28
 
 ### Added
 
@@ -39,6 +39,16 @@ the runtime, while the Lua language surface follows upstream Lua.
   rejects metatables and used to leave that loop interpreted;
   `object/metatable` drops from 1.81x slower than stock Lua to 0.02x.
 
+#### Tooling
+
+- `make bench-gate` (`bench/gate.sh` plus `bench.lua --gate`) runs a
+  curated corpus under stock Lua, Luar and LuaJIT with a fixed
+  fresh-process method, applies the documented limits and exits non-zero
+  on a missing or regressed benchmark.  A CI job builds the pinned stock
+  Lua 5.5.1 and installs LuaJIT before running it.
+- `bench/compare.sh` now preserves the current `src/.ffi` and `src/.jit`
+  stamps instead of silently rebuilding an FFI tree with `WITH_FFI=0`.
+
 ### Tests
 
 - 116 new files under `tests/ffi/` (`197`–`314`) covering the field
@@ -51,11 +61,16 @@ the runtime, while the Lua language surface follows upstream Lua.
   addition to the direct `lt_tensor` C ABI checks.
 - `tests/ffi/196_j2_i64_update.lua` extended with signed/unsigned
   register/upvalue-array divide/modulo and zero-scalar cases.
+- `tests/jit/222_meta_upval_index.lua` covers the pure `__index`
+  multiplier on upvalue and register tables, upvalue rebinding, a
+  side-effecting metamethod and a replaced metatable.
 
 Verification for this cycle:
 `make test`, `make WITH_FFI=1 test`, `make JIT=0 test`,
-`make WITH_FFI=1 test-shared`, `tools/upstream-check.sh` and
-`make bench-gate`.
+`make WITH_FFI=1 test-fuzz`, `make WITH_FFI=1 test-shared`,
+`tests/upstream/run.sh --jobs 4` (31/31 files, canonical PASS),
+`make WITH_FFI=1 test-asan`, `make bench-gate` (14/14),
+`tools/upstream-check.sh` and `make test-dist`.
 
 ## [0.241.0] — 2026-11-24
 

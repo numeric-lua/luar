@@ -120,12 +120,14 @@ Deliberate deviations, all documented:
   (per-eightbyte SSE/INTEGER classification, alignment-sized fields for odd
   sizes) or larger memory-class unions (up to 1M alignment-sized fields) can be passed
   and returned by value.
-* `__attribute__((packed))`/`aligned(n)` structs/unions and `#pragma pack`
-  control layout.  On x86-64, packed integer structs with one by-value
-  argument and a scalar return use a MEMORY-ABI thunk, as do packed returns
-  from functions with up to five scalar arguments, and up to three packed
-  arguments can combine with a packed return, and up to five ≤16-byte
-  packed arguments can be mixed with up to five scalar arguments.  Other
+* `__attribute__((packed))`/`aligned(n)` on structs/unions and on
+  individual fields/bitfields, plus `#pragma pack`, control layout
+  (`aligned` wins over `packed`).  On x86-64, packed integer structs with
+  one by-value argument and a scalar return use a MEMORY-ABI thunk, as do
+  packed returns from functions with up to five scalar arguments, and up
+  to three packed arguments can combine with a packed return, and up to
+  five ≤16-byte packed arguments can be mixed with up to five scalar
+  arguments.  Other
   packed shapes fail clearly by value.
 * Struct and union bitfields with integer/enum/bool bases are supported,
   including mixed base types, union overlap at offset zero and by-value

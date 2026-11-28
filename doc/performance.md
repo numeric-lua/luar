@@ -15,8 +15,8 @@
 > `table/array` 0.13x, `object/method` 0.01x and `object/metatable` 0.02x
 > after the native `__index` multiplier specialization (the raw-sum tint
 > used to claim that loop first and left it interpreted at 1.81x).  The
-> remaining interpreted call-heavy rows (`string/format` 1.28x,
-> `coroutine/ping_pong` 1.24x, `numeric/fib` 1.15x) pay the per-backedge
+> remaining interpreted call-heavy rows (`string/format` 1.23x,
+> `coroutine/ping_pong` 1.29x, `numeric/fib` 1.19x) pay the per-backedge
 > check; the gate records them as known losses.
 
 > **0.210 check (2026-11-24, development host).**  New default-tier cdata
@@ -360,7 +360,7 @@ They are the same VM, and the aggregate result for this 0.155-era snapshot
 says so: Luar is 1.3% slower on the best-CPU geometric mean over the 16
 benchmarks, i.e. parity within the noise of this host.  The current tree's
 per-backedge JIT cost is larger on call-heavy interpreted loops; see the
-0.241.0 note at the top of this file for those measurements.  Individual
+0.242.0 note at the top of this file for those measurements.  Individual
 rows in the snapshot still move by up to 16% in both directions, which is
 expected for two different binaries rather than two implementations.
 

@@ -177,10 +177,10 @@ preprocessor subset is available.
   `#else`/`#endif` are accepted.  Non-pack `#pragma` directives are ignored
   like a C compiler treats diagnostic/optimisation hints;
   `#pragma pack(n/push/pop)` drives layout.
-* `__attribute__((packed))`/`aligned(n)` before the struct tag or after
-  the body (alone or combined) are supported; other attributes,
-  `__declspec`, `_Atomic`, `_Complex`, `__int128` and inline asm are
-  rejected.
+* `__attribute__((packed))`/`aligned(n)` before the struct tag, after the
+  body, or on an individual field/bitfield (alone or combined) are
+  supported; other attributes, `__declspec`, `_Atomic`, `_Complex`,
+  `__int128` and inline asm are rejected.
 * `long double` is rejected.  Only 4-byte `float` and 8-byte `double` are
   supported.
 * `__attribute__((packed))`/`aligned(n)` and `#pragma pack(n)` (including
@@ -637,8 +637,7 @@ Call features:
   its widest field (for example `{ unsigned a:3; unsigned int b:17; }` is
   3 bytes, not 4), matching GCC.  Struct bitfield storage runs are grouped
   into synthetic integer
-  fields for by-value passing, so bitfield structs work too.  `long double`, complex numbers, vectors and packing
-  attributes are not implemented.  `ffi.callback`
+  fields for by-value passing, so bitfield structs work too.  `long double`, complex numbers and vectors are not implemented.  `ffi.callback`
   supports non-variadic types, including struct and scalar-union by-value
   returns when the callback returns a matching cdata; array/large aggregate
   returns fail clearly.  None are silently emulated.
