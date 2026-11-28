@@ -140,6 +140,10 @@ make correct against an unmodified VM.
   field (`s = s + obj.arr[i]`), re-validating the field on each entry.
   Pointer sources without a length stay on the interpreter, as do 8-byte
   integer element reads because they produce cdata rather than Lua numbers.
+  Bounded cdata struct fields (8-byte/uint64, narrow integer, `_Bool`,
+  enum and float/double) also support fill, in-place update, copy and
+  reduction for register and closure-upvalue structs, with the
+  interpreter's conversions and fallbacks.
   Experimental
   register-cached prefix/square-sum loops and opt-in raw array
   lookups/stores use the 5.5 split array representation,

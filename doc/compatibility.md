@@ -5,7 +5,7 @@ small additive extension surface, and no legacy Lua versions at all.
 
 ## 1. The guarantee: Lua 5.5.1
 
-Luar 0.7 is a drop-in replacement for the official Lua 5.5.1 runtime:
+Luar is a drop-in replacement for the official Lua 5.5.1 runtime:
 
 | Surface | Guarantee |
 | --- | --- |
@@ -151,7 +151,7 @@ struct-by-value arguments and returns.
 
 | API | Status |
 | --- | --- |
-| `string.buffer` | candidate (0.7), not required for compatibility |
+| `string.buffer` | candidate (roadmap milestone 0.7), not required for compatibility |
 | `table.clone`, OpenResty `table.*` | not provided (use a Lua module) |
 | `LUAJIT_VERSION`, `luaJIT_setmode`, LuaJIT headers | not provided |
 

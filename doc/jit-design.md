@@ -1,11 +1,12 @@
 # Luar JIT design (tracing, memory-based, x86-64 first)
 
-Status: design for milestones 0.4–0.7 / J1–J5, with a partial implementation
-of J1/J2 (see the status section below).  Normative for the JIT work.
-`luaV_execute` remains the semantic authority; a trace may run only when it
-is provably observationally equivalent to that interpreter.
+Status: design record for milestones 0.4–0.7 / J1–J5; J1, J2 and the J4
+foundation are implemented (see the status section below).  Normative for
+the JIT work.  `luaV_execute` remains the semantic authority; a trace may
+run only when it is provably observationally equivalent to that
+interpreter.
 
-## Implementation status (0.1)
+## Implementation status (0.241.0)
 
 - **J1 implemented.**  Hot backedges are counted per `Proto`; the bytecode
   of the loop is snapshotted into a trace; `jit.stats`/`trace`/`traces`/`ir`,

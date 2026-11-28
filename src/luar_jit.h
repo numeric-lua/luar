@@ -1,10 +1,12 @@
 /*
-** luar_jit.h -- internal Luar JIT/trace-recording interface.
+** luar_jit.h -- internal Luar JIT interface.
 **
-** J1 (this stage) records hot loop backedges and snapshots the bytecode of
-** the loop into a trace buffer.  It does not generate machine code: the
-** interpreter remains the only execution engine and jit.status() stays
-** false.  See doc/jit-design.md sections 7 and 10.
+** J1 counts hot loop backedges and snapshots the loop bytecode; J2 emits
+** guarded native x86-64 loops for whitelisted shapes; J4 (opt-in via
+** `jit.opt.start("ir=1")`) adds a tracing IR with side exits.  The
+** interpreter remains the semantic authority and the fallback, and
+** jit.status() reports whether native code is actually available.  See
+** doc/jit-design.md.
 **
 ** See Copyright Notice in lua.h and COPYRIGHT.
 */

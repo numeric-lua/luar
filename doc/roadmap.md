@@ -143,6 +143,13 @@ too.  Numeric branches and simple `while` loops are
 in; general traces/side exits, calls and table writes are still missing.  See
 `doc/adr/0004-j2-loop-level.md` for the scope decision.
 
+Known cost: the per-backedge JIT check makes interpreted loops 1.1–1.8x
+slower than stock Lua on call-heavy shapes (`object/metatable`,
+`string/format`, `coroutine/ping_pong`).  `make bench-gate` records the
+limits and `doc/performance.md` has the measurements.  Reducing that hook
+belongs to the 1.0 performance envelope; it is not a reason to add more
+intrinsics.
+
 
 * DynASM-based codegen for the numeric core of T1 loops: integer and float
   arithmetic, comparisons, `FORLOOP`/`FORPREP`, `JMP`, `MOVE`, locals,
@@ -187,6 +194,13 @@ and the differential harness covers every new opcode family.
 Estimated: 8–12 weeks.
 
 ## 0.7 — FFI in traces
+
+Consumer check (2026-11-28): `luatorch` 0.34.0 runs end to end on Luar
+after two source-compatibility fixes (a two-function `bit` shim and
+parenthesized `require` calls), with the C kernels at LuaJIT parity.  The
+remaining gap is Lua-level tensor iteration (20–130x slower than LuaJIT),
+which is exactly the FFI-in-traces work below.  That gap, not another
+scalar corner case, is the target for this milestone.
 
 * Inline cdata loads/stores, struct field offsets, array bounds guards.
 * Direct C calls for common signatures, bypassing libffi when statically

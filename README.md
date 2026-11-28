@@ -30,12 +30,19 @@ Luar 0.241.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 | native JIT | J1 recorder + J2/J3 x86-64 numeric/table loops (including integer bitwise, variable/constant shifts, unary minus, floor division/modulo, float-controlled numeric for-loops with branch bodies, numeric and/or tests, guarded constant field reads, constant-index array reads, bounded cdata array reductions and bounded cdata stores/copies/updates, raw-table copies/fills of arbitrary values, affine/index fills with stride and runtime/float scalars, sparse nil clears, upvalue-table/cdata destinations, unary/bitwise stores, two-source stores and scaled/floor-division/modulo stores, cdata unary/bitwise/scalar stores with upvalue sources/scalars, raw 64-bit cdata copies/fills/updates and add/subtract/multiply/bitwise/divide/modulo reductions, scaled source stores, weighted and two-array division/floor-division/modulo reductions and 8-byte integer fills), guarded exits, call inlining and experimental generic-table/partial-call tiers. J4 tracing IR (`ir=1`): integer/float table roots, K-ops, multi-table bodies, interior array→hash side traces with snapshot/restore, CALL exits, depth/cycle accounting, guard-exit side linking, interpreter safepoint yields, and fused in-place int64 array arithmetic (signed/unsigned, shifts and unary ops); J4 roots integer-controlled for loops and falls back to J2 for other backedges; 64-bit cdata struct fields stay interpreter-side (`jit.status()` true; ~9x `int_sum`, ~5.5x `float_sum`, ~1.6x `float_div`, ~1.5x `mandel`) |
 | upstream tracking | `vendor/` + baseline checker + official-suite runner |
 
-Luar 0.7 is a drop-in replacement for the `lua` 5.5 interpreter and for
+The version above is the last tagged release.  `main` carries unreleased
+work after it; `CHANGELOG.md` lists what is pending, and `make bench-gate`
+checks the performance tier before a release.
+
+Luar is a drop-in replacement for the `lua` 5.5 interpreter and for
 `liblua`: same bytecode format, C API and module ABI. Outside the J2
-whitelist it runs the stock Lua 5.5 VM (within ~1% of stock in `bench/`).
-Compiled numeric for-loops are already ~9x (`int_sum`, ahead of LuaJIT)
-and ~4x (`float_loop`) faster; closing the rest of the gap is the job of the later
-JIT milestones, not a claim of 0.7.
+whitelist it runs the stock Lua 5.5 VM, but the per-backedge JIT check has
+a measurable cost: interpreter-bound workloads range from parity to about
+1.8x slower than stock Lua (`doc/performance.md` records the losses, and
+`make bench-gate` keeps them from growing). Compiled numeric for-loops are
+several times faster than stock Lua, and the kernel-bound
+`luatorch` consumer is at LuaJIT parity; see `doc/performance.md` for both
+measurements, not just the wins.
 
 ## Following Lua
 
@@ -158,12 +165,17 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
   no `bit`, no deprecated math, no legacy library names.
 - `tests/consumer/luatorch.lua` drives the real `libluatorch.so` C ABI
   through `ffi.load` (tensor creation, `lt_add`, scalar reads, data copy).
+  The full `luatorch` Lua layer runs after two source-compatibility fixes
+  (a `bit` shim and parenthesized `require` calls); the end-to-end numbers
+  are in `doc/performance.md`.
 - The official Lua 5.5.1 test suite passes 31/31 files and the canonical
   `all.lua` (`make test-upstream`).
 - `tools/upstream-check.sh` fails CI on any unrecorded drift from
   `vendor/lua-5.5.1`.
 - `make bench` runs the microbenchmark corpus; `make bench-compare` produces
-  the four-interpreter comparison in `doc/performance.md`.
+  the four-interpreter comparison in `doc/performance.md`, and
+  `make bench-gate` is the curated release gate (non-zero on a documented
+  performance regression).
 
 ## Documentation
 

@@ -1,3 +1,22 @@
+> **0.241.0 consumer and gate check (2026-11-28, development host).**
+> The `luatorch` Lua layer (0.34.0 over libtorch 2.5.1) runs end to end
+> under Luar after two source-compatibility fixes in a scratch copy: a
+> two-function `bit` shim (Luar intentionally has no `bit` library) and
+> parenthesized `require` calls where a table constructor relied on
+> LuaJIT's single return value.  With libtorch doing the work, kernel-bound
+> operations are at LuaJIT parity: `add` 1M 0.99x, `matmul 512` 1.00x,
+> `sum` 1M 1.08x, `MLP forward` 0.39x (Luar faster).  Lua-level tensor
+> iteration remains the gap: `tensor:iter` 200k 129x, `luafun` map+reduce
+> 36x, `tensor:totable` 21x slower than LuaJIT.  These are consumer
+> checks, not release gates.
+>
+> The new `make bench-gate` corpus measured, against stock Lua on the same
+> host: `numeric/int_sum` 0.11x, `float_loop` 0.24x, `float_sum` 0.19x,
+> `table/array` 0.13x and `object/method` 0.01x.  Interpreted loops pay a
+> per-backedge JIT check: `string/format` 1.24x, `coroutine/ping_pong`
+> 1.26x and `object/metatable` 1.81x.  The gate records the latter as known
+> losses; fixing them is a hot-path change, not a benchmark threshold.
+
 > **0.210 check (2026-11-24, development host).**  New default-tier cdata
 > paths were measured on 2M-element arrays (`os.clock`, best of three, J2
 > on versus off).  An `enum`-element sum dropped 332 -> 6.5 ms (~51x), a
@@ -260,9 +279,11 @@ Wall clock ran about 1.05-1.6x the CPU figure depending on allocation and
 GC activity; allocation-heavy `table/hash` was the worst case at roughly
 1.9-2.1x.  The raw JSON contains both.
 
-No pass/fail gate exists.  Missing features are reported as `n/a`
-(`string.pack` under LuaJIT 2.1) and broken runs would be reported as
-`error`; none occurred in this run.
+The comparison itself has no pass/fail gate; `make bench-gate` runs a
+curated subset with the limits in `bench/bench.lua` and exits non-zero on
+a missing benchmark or a regression.  Missing features are reported as
+`n/a` (`string.pack` under LuaJIT 2.1) and broken runs would be reported
+as `error`; none occurred in this run.
 
 ## Results
 
