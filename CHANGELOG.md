@@ -4,7 +4,7 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## Unreleased
+## [0.243.0] — 2026-11-28
 
 ### Added
 
@@ -16,8 +16,6 @@ the runtime, while the Lua language surface follows upstream Lua.
   and float/double elements convert like a normal FFI read; 8-byte integers
   keep their cdata scalar; struct, pointer and function elements are
   rejected.  Arrays default to their length, pointers require a count.
-- `tests/ffi/315_array_bulk.lua` covers both helpers, pointers, prefixes,
-  VLA/fixed arrays, bool/enum/int64 elements and the error paths.
 
 #### Tooling
 
@@ -29,6 +27,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/upstream/run.sh` preserves the current `WITH_FFI`/`WITH_JIT`
   stamps instead of rebuilding the tree with defaults.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` covers `ffi.array_totable`/`array_iter`
+  over fixed and VLA arrays and pointers, prefixes and empty runs,
+  bool/enum/int64 elements, source lifetime across a collection and the
+  error paths.
+- `tests/consumer/luatorch.lua` materialises a real tensor's float32
+  storage with the bulk helpers, in addition to the full layer and direct
+  ABI checks.
 
 ## [0.242.0] — 2026-11-28
 
@@ -82,10 +90,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   signed/unsigned boundaries), register/upvalue forms, sibling
   preservation and interpreter fallbacks.
 - `tests/consumer/luatorch.lua` now loads the full `luatorch` 0.34 Lua
-  layer (with a test-only `bit` shim and a single-return `require`),
-  exercises tensor add/sum, matmul and `nn.Linear` through the FFI, and
-  materialises the tensor's float32 storage with `ffi.array_totable` /
-  `ffi.array_iter`, in addition to the direct `lt_tensor` C ABI checks.
+  layer (with a test-only `bit` shim and a single-return `require`) and
+  exercises tensor add/sum, matmul and `nn.Linear` through the FFI, in
+  addition to the direct `lt_tensor` C ABI checks.
 - `tests/ffi/196_j2_i64_update.lua` extended with signed/unsigned
   register/upvalue-array divide/modulo and zero-scalar cases.
 - `tests/jit/222_meta_upval_index.lua` covers the pure `__index`
