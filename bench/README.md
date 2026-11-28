@@ -2,16 +2,37 @@
 
 `bench/` contains a small, self-contained microbenchmark corpus and a
 driver that compares Luar against stock Lua 5.5.1 and LuaJIT 2.1 (JIT on
-and off).  It is a measurement tool: there are no pass/fail gates and the
-numbers are never committed by default.
+and off).  The full comparison is a measurement tool: numbers are never
+committed by default.  `make bench-gate` applies documented limits to a
+curated subset for release checks.
 
 | File | Purpose |
 | --- | --- |
-| `bench.lua` | corpus + timing harness (`--bench`, `--repeat`, `--json`, `--baseline`, `--report`) |
+| `bench.lua` | corpus + timing harness (`--bench`, `--repeat`, `--json`, `--baseline`, `--report`, `--gate`) |
 | `compare.sh` | build/snapshot Luar, run all interpreters, write `tests/tmp/bench-results.md` |
+| `gate.sh` | curated release gate: compare, apply the `--gate` limits, exit non-zero on regression |
 | `README.md` | this file |
 
 Measured numbers and interpretation live in `doc/performance.md`.
+
+## Release gate
+
+`make bench-gate` runs the curated subset in `bench/gate.sh`, applies the
+limits in `bench/bench.lua`, and exits non-zero when a benchmark is missing
+or slower than its limit.  The report is `tests/tmp/bench-gate.md`.
+
+```sh
+make bench-gate
+REPEAT=7 PASSES=3 ./bench/gate.sh     # more stable, slower
+FILTER=all ./bench/gate.sh            # measure everything, gate the set
+```
+
+The gate preserves the current `src/.ffi`/`src/.jit` build stamps.  Override
+them explicitly with `WITH_FFI=0/1` or `WITH_JIT=0/1` on the environment.
+Limits are deliberately 1.3–2x the current snapshot: they catch a tier
+falling back to the interpreter, not run-to-run noise.  The
+`object/metatable` limit includes a known J2 entry-attempt cost documented
+in `doc/performance.md`; tightening it requires a hot-path fix.
 
 ## Quick start
 

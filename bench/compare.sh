@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016,SC2329
 #---------------------------------------------------------------------
 # bench/compare.sh -- build (or reuse) Luar, snapshot the binary, then
 # run the bench/bench.lua corpus under:
@@ -19,6 +20,9 @@
 #   LUAR_BIN       Luar binary (default: <repo>/src/luar)
 #   BUILD          1 = run `make build` first, 0 = reuse (default: 1)
 #   MAKE           make command (default: make)
+#   WITH_FFI       0/1 (default: the current src/.ffi stamp, else 0)
+#   WITH_JIT       0/1 (default: the current src/.jit stamp, else 1)
+#   GATE           1 = run the performance gate on the results (default: 0)
 #   REPEAT         timed samples per benchmark (default: 7)
 #   WARMUP         warmup runs per benchmark (default: 3)
 #   PASSES         full passes, pooled by bench.lua --report (default: 2)
@@ -55,6 +59,20 @@ TMPBASE=${TMPBASE:-$ROOT/tests/tmp}
 JITOFF_FLAGS=${JITOFF_FLAGS:--joff}
 TIMEOUT=${TIMEOUT:-180}
 KEEP=${KEEP:-0}
+GATE=${GATE:-0}
+
+# A benchmark run must not silently change the tree's build configuration.
+# Unless the caller asks for a specific one, reuse the stamps left by the
+# last `make`; this keeps an FFI-enabled tree FFI-enabled.
+if [ -z "${WITH_FFI:-}" ] && [ -f "$ROOT/src/.ffi" ]; then
+  WITH_FFI=$(tr -d '[:space:]' <"$ROOT/src/.ffi")
+fi
+if [ -z "${WITH_JIT:-}" ] && [ -f "$ROOT/src/.jit" ]; then
+  WITH_JIT=$(tr -d '[:space:]' <"$ROOT/src/.jit")
+fi
+WITH_FFI=${WITH_FFI:-0}
+WITH_JIT=${WITH_JIT:-1}
+read -r -a MAKE_CMD <<<"$MAKE"
 
 die () { printf 'compare.sh: %s\n' "$*" >&2; exit 1; }
 have () { command -v "$1" >/dev/null 2>&1; }
@@ -67,6 +85,9 @@ case "$PASSES" in ''|*[!0-9]*) die "PASSES must be a positive integer" ;; esac
 case "$TIMEOUT" in ''|*[!0-9]*) die "TIMEOUT must be a non-negative integer" ;; esac
 [ "$BUILD" = 0 ] || [ "$BUILD" = 1 ] || die "BUILD must be 0 or 1"
 [ "$KEEP" = 0 ] || [ "$KEEP" = 1 ] || die "KEEP must be 0 or 1"
+[ "$GATE" = 0 ] || [ "$GATE" = 1 ] || die "GATE must be 0 or 1"
+[ "$WITH_FFI" = 0 ] || [ "$WITH_FFI" = 1 ] || die "WITH_FFI must be 0 or 1"
+[ "$WITH_JIT" = 0 ] || [ "$WITH_JIT" = 1 ] || die "WITH_JIT must be 0 or 1"
 
 # Resolve binaries that may be bare PATH names or explicit paths.
 resolve_bin () {
@@ -108,8 +129,10 @@ printf '   scratch: %s\n' "$TMP"
 # truth for all timings.
 # ---------------------------------------------------------------------
 if [ "$BUILD" = 1 ]; then
-  printf '== building Luar: %s -C %s build ==\n' "$MAKE" "$ROOT"
-  if ! "$MAKE" -C "$ROOT" build >"$TMP/build.log" 2>&1; then
+  printf '== building Luar: %s -C %s WITH_FFI=%s WITH_JIT=%s build ==\n' \
+    "$MAKE" "$ROOT" "$WITH_FFI" "$WITH_JIT"
+  if ! "${MAKE_CMD[@]}" -C "$ROOT" WITH_FFI="$WITH_FFI" WITH_JIT="$WITH_JIT" \
+       build >"$TMP/build.log" 2>&1; then
     tail -n 60 "$TMP/build.log" >&2 || true
     die "build failed (log: $TMP/build.log; rerun with KEEP=1 to keep it)"
   fi
@@ -162,7 +185,8 @@ read -r -a JITOFF_ARGS <<<"$JITOFF_FLAGS"
 JIT_ON_STATUS=$("$LUAJIT_BIN" -e 'io.write(tostring(jit.status()))' 2>&1 | head -n 1 || true)
 JIT_OFF_STATUS=$("$LUAJIT_BIN" "${JITOFF_ARGS[@]}" -e 'io.write(tostring(jit.status()))' 2>&1 | head -n 1 || true)
 
-if "$MAKE" -s -C "$ROOT/src" echo >"$TMP/flags.txt" 2>/dev/null; then
+if "${MAKE_CMD[@]}" -s -C "$ROOT/src" WITH_FFI="$WITH_FFI" \
+     WITH_JIT="$WITH_JIT" echo >"$TMP/flags.txt" 2>/dev/null; then
   BUILD_FLAGS=$(tr '\n' ' ' <"$TMP/flags.txt" | sed 's/  */ /g; s/ $//')
 else
   BUILD_FLAGS="(make -C src echo unavailable)"
@@ -281,8 +305,8 @@ GCC_LINE=$(gcc --version 2>/dev/null | head -n 1 || true)
   printf -- '- Method: each benchmark runs in a fresh interpreter process; warmup %s, %s timed CPU samples per pass, %s pass(es) pooled; ' \
     "$WARMUP" "$REPEAT" "$PASSES"
   printf 'pilot batching targets ~20 ms per sample; GC collected between samples.\n'
-  printf -- '- Command: `./bench/compare.sh` (REPEAT=%s WARMUP=%s PASSES=%s SCALE=%s)\n\n' \
-    "$REPEAT" "$WARMUP" "$PASSES" "$SCALE"
+  printf -- '- Command: `./bench/compare.sh` (WITH_FFI=%s WITH_JIT=%s REPEAT=%s WARMUP=%s PASSES=%s SCALE=%s)\n\n' \
+    "$WITH_FFI" "$WITH_JIT" "$REPEAT" "$WARMUP" "$PASSES" "$SCALE"
   cat "$TMP/report-body.md"
   printf '\n## Caveats\n\n'
   printf -- '- These are microbenchmarks, not application benchmarks. Ratios are specific to this host, build and run.\n'
@@ -293,7 +317,28 @@ GCC_LINE=$(gcc --version 2>/dev/null | head -n 1 || true)
   printf -- '- Numeric results are intentionally not committed: default output is under `tests/tmp/`. Regenerate with `./bench/compare.sh`.\n'
 } >"$OUT"
 
+GATE_STATUS=0
+if [ "$GATE" = 1 ]; then
+  if "$LUA_BIN" "$ROOT/bench/bench.lua" --gate "${FILES[@]}" \
+       >"$TMP/gate.md" 2>&1; then
+    GATE_STATUS=0
+  else
+    GATE_STATUS=1
+  fi
+  {
+    printf '\n## Gate\n\n'
+    cat "$TMP/gate.md"
+  } >>"$OUT"
+  cat "$TMP/gate.md"
+  if [ "$GATE_STATUS" = 0 ]; then
+    printf '== gate: PASS ==\n'
+  else
+    printf '== gate: FAIL ==\n' >&2
+  fi
+fi
+
 printf '== report written to %s ==\n' "$OUT"
 if [ "$KEEP" = 1 ]; then
   printf '== raw JSON + logs: %s ==\n' "$TMP"
 fi
+exit "$GATE_STATUS"

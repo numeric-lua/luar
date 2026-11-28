@@ -107,6 +107,40 @@ jobs:
       - name: Build and test without the JIT tier
         run: make JIT=0 test
 
+  bench:
+    name: linux (performance gate)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure libffi headers
+        run: |
+          if ! printf '#include <ffi.h>\n' | cc -E - >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y libffi-dev
+          fi
+
+      # The gate compares against a stock Lua 5.5.1 built from the pinned
+      # vendor snapshot.  LuaJIT comes from the runner's package archive.
+      - name: Build stock Lua 5.5.1 baseline
+        run: |
+          mkdir -p tests/tmp
+          cp -r vendor/lua-5.5.1 tests/tmp/lua-5.5.1
+          make -C tests/tmp/lua-5.5.1 linux
+
+      - name: Install LuaJIT
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y luajit
+
+      - name: Run the performance gate
+        env:
+          LUA_BIN: ${{ github.workspace }}/tests/tmp/lua-5.5.1/src/lua
+          LUAJIT_BIN: luajit
+          WITH_FFI: "1"
+        run: make bench-gate
+
   sanitizers:
     name: linux (ASan+UBSan, WITH_FFI=1)
     runs-on: ubuntu-latest
@@ -165,7 +199,7 @@ jobs:
       - name: Shell scripts
         run: |
           if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck tools/*.sh tests/*.sh tests/upstream/*.sh
+            shellcheck tools/*.sh tests/*.sh tests/upstream/*.sh bench/*.sh
           else
             echo "shellcheck not installed; skipping"
           fi

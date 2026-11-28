@@ -42,8 +42,8 @@ JIT_STAMP= src/.jit
 
 .PHONY: all build config-check shared test test-shared test-semantics test-compat \
 	test-ffi test-diff test-jit test-asan test-fuzz test-consumer test-upstream \
-	bench install uninstall clean distclean upstream-check sync-diff docs help \
-	dist test-dist
+	bench bench-compare bench-gate install uninstall clean distclean \
+	upstream-check sync-diff docs help dist test-dist
 
 all: build
 
@@ -137,8 +137,16 @@ bench: build
 	./src/luar bench/bench.lua all
 
 # Full cross-interpreter comparison (lua, luajit, luajit -joff, luar).
-bench-compare: build
+# compare.sh preserves the current src/.ffi and src/.jit stamps; a bare
+# `make build` here would silently switch an FFI tree back to WITH_FFI=0.
+bench-compare:
 	./bench/compare.sh
+
+# Reproducible release gate: curated corpus, fixed method, exit non-zero
+# when Luar misses a documented limit.  Builds through compare.sh so the
+# current WITH_FFI/WITH_JIT configuration is preserved.
+bench-gate:
+	./bench/gate.sh
 
 bench-jit: build
 	./tools/bench-jit-compare.sh

@@ -17,6 +17,7 @@ make test-fuzz         # deterministic ffi.cdef fuzzer (builds WITH_FFI=1)
 tools/upstream-check.sh
 tests/upstream/run.sh  # official Lua test suite (downloads once)
 make bench             # performance harness, no pass/fail gates
+make bench-gate        # curated release gate; exits non-zero on regression
 make bench-jit         # JIT-on vs JIT-off report for the j4 group
 ```
 
@@ -198,9 +199,20 @@ afterthought.
 
 ## Benchmarks
 
-`bench/` is not a gate. Results are recorded in `doc/performance.md` with
-machine, compiler and date. Report losses explicitly; a benchmark that only
-shows wins is marketing, not engineering.
+`bench/` is not a pass/fail gate by itself, but `make bench-gate` is the
+release check: it runs a curated corpus under stock Lua, Luar and LuaJIT
+with the same fresh-process method as `bench/compare.sh`, then applies the
+limits in `bench/bench.lua`.  It exits non-zero when a benchmark is missing
+or slower than its documented limit.  The limits are intentionally looser
+than the current snapshot (see `doc/performance.md`) so they catch a tier
+falling back to the interpreter rather than run-to-run noise; tightening a
+limit is a deliberate release decision.  Results are written to
+`tests/tmp/bench-gate.md` and are not committed.
+
+`bench/compare.sh` remains the full measurement tool.  It preserves the
+current `src/.ffi`/`src/.jit` build stamps; `make bench` and `make
+bench-jit` still build with their own flags.  Report losses explicitly; a
+benchmark that only shows wins is marketing, not engineering.
 
 ## Adding a test
 

@@ -22,6 +22,8 @@ Options:
   --label NAME            label for this interpreter (default: auto).
   --wall MODE             auto|date|uptime|clock (default: auto).
   --report FILE [...]     merge JSON files and print Markdown; no timing.
+  --gate FILE [...]       check merged results against the release limits;
+                           exits 1 if a benchmark is missing or regressed.
   --list                  list the corpus and exit.
   --help                  this text.
 
@@ -29,10 +31,11 @@ The harness warms up, picks a batch size so one sample lasts about 20 ms,
 then takes N timed samples.  It reports the best and the median CPU time
 per run, plus wall time for the whole batch.  Benchmarks that fail are
 guarded with pcall and reported as "error"; benchmarks whose feature is
-absent are reported as "skipped".  There are no pass/fail gates.
+absent are reported as "skipped".  Timing alone has no pass/fail gates;
+`--gate` applies the documented release thresholds.
 
-This file is a benchmark, not a test: it always exits 0 unless the harness
-itself cannot run (bad option, unreadable baseline/report file).
+This file exits 0 unless the harness itself cannot run (bad option,
+unreadable baseline/report file) or a `--gate` check fails.
 
 See bench/README.md for methodology and caveats.
 --------------------------------------------------------------------]]
@@ -2070,6 +2073,141 @@ end
 
 
 -- ---------------------------------------------------------------- --
+-- Release performance gate                                          --
+-- ---------------------------------------------------------------- --
+
+-- Best-of-N CPU time relative to stock Lua on the same host (lower is
+-- faster).  Limits are 1.3-2x the 2026-11-28 snapshot in
+-- doc/performance.md: they catch a tier falling back to the interpreter or
+-- a large regression, not run-to-run noise.  object/metatable keeps the
+-- known J2 entry-attempt cost of a metatable table (see the note table);
+-- tightening that limit requires fixing the hot path, not the benchmark.
+local GATE_LIMITS = {
+  ["numeric/int_sum"] = 0.35,
+  ["numeric/float_loop"] = 0.50,
+  ["numeric/square_sum"] = 0.35,
+  ["numeric/while_sum"] = 0.35,
+  ["numeric/float_sum"] = 0.45,
+  ["numeric/float_div"] = 0.90,
+  ["numeric/mandel"] = 0.90,
+  ["numeric/fib"] = 1.45,
+  ["table/array"] = 0.50,
+  ["table/hash"] = 1.60,
+  ["string/format"] = 1.60,
+  ["object/method"] = 0.50,
+  ["object/metatable"] = 2.30,
+  ["coroutine/ping_pong"] = 1.60,
+}
+
+-- Benchmarks with a known, documented cost that is larger than stock Lua.
+-- They still pass (the limit allows the current loss) but the report marks
+-- them so a reader does not mistake them for parity.
+local GATE_NOTES = {
+  ["numeric/fib"] = "call-bound; J2 hook overhead",
+  ["string/format"] = "interpreter call overhead from the JIT hook",
+  ["object/metatable"] = "known J2 entry attempt on a metatable table",
+  ["coroutine/ping_pong"] = "interpreter call overhead from the JIT hook",
+  ["table/hash"] = "GC-sensitive; wide run-to-run spread",
+}
+
+
+local function gate_load (files)
+  local by_label = {}
+  for _, path in ipairs(files) do
+    local text, err = read_file(path)
+    if not text then error("cannot read " .. path .. ": " .. tostring(err)) end
+    local ok, j = pcall(json_decode, text)
+    if not ok then error("cannot parse " .. path .. ": " .. tostring(j)) end
+    local label = (j.meta and j.meta.label) or "dataset"
+    local ds = by_label[label]
+    if not ds then
+      ds = { results = {} }
+      by_label[label] = ds
+    end
+    for _, r in ipairs(j.results or {}) do
+      ds.results[r.name] = merge_results(ds.results[r.name], r)
+    end
+  end
+  return by_label
+end
+
+
+local function gate_check (files)
+  local by_label = gate_load(files)
+  local base, luar, luajit = by_label.lua, by_label.luar, by_label.luajit
+  if not base then error("gate needs a dataset labelled 'lua'") end
+  if not luar then error("gate needs a dataset labelled 'luar'") end
+
+  local names = {}
+  for name in pairs(GATE_LIMITS) do names[#names + 1] = name end
+  sort(names)
+
+  local out = {
+    "Best CPU time relative to stock Lua (lower is faster).",
+    "",
+    "| benchmark | luar | luajit | limit | result |",
+    "| --- | ---: | ---: | ---: | --- |",
+  }
+  local checked, failures = 0, 0
+  local function ratio (r, bref)
+    if not r or r.status ~= "ok" or not r.best_cpu then return nil end
+    if not bref or bref.status ~= "ok" or not bref.best_cpu then return nil end
+    return r.best_cpu / bref.best_cpu
+  end
+
+  for _, name in ipairs(names) do
+    local limit = GATE_LIMITS[name]
+    local br = base.results[name]
+    local lr = luar.results[name]
+    local jr = luajit and luajit.results[name]
+    local lx = ratio(lr, br)
+    local jx = ratio(jr, br)
+    local status
+    if not br or br.status ~= "ok" then
+      status = "MISSING baseline"
+    elseif not lr or lr.status ~= "ok" then
+      status = "MISSING luar"
+    elseif not lx then
+      status = "ERROR"
+    elseif lx > limit then
+      status = "FAIL"
+    else
+      status = "PASS"
+    end
+    checked = checked + 1
+    if status ~= "PASS" then failures = failures + 1 end
+    local note = GATE_NOTES[name]
+    if note and status == "PASS" then status = "PASS*" end
+    out[#out + 1] = format("| `%s` | %s | %s | %.2fx | %s |",
+      name,
+      lx and format("%.2fx", lx) or "-",
+      jx and format("%.2fx", jx) or "-",
+      limit, status)
+  end
+
+  out[#out + 1] = ""
+  local noted = false
+  for _, name in ipairs(names) do
+    if GATE_NOTES[name] then
+      if not noted then
+        out[#out + 1] = "Known losses (`*`):"
+        out[#out + 1] = ""
+        noted = true
+      end
+      out[#out + 1] = format("- `%s`: %s", name, GATE_NOTES[name])
+    end
+  end
+  if noted then out[#out + 1] = "" end
+  if failures == 0 then
+    out[#out + 1] = format("gate: PASS (%d checked)", checked)
+  else
+    out[#out + 1] = format("gate: FAIL (%d of %d)", failures, checked)
+  end
+  return concat(out, "\n"), failures
+end
+
+
+-- ---------------------------------------------------------------- --
 -- Main                                                             --
 -- ---------------------------------------------------------------- --
 
@@ -2092,6 +2230,7 @@ usage: bench.lua [all|GROUP|NAME ...] [options]
   --label NAME            interpreter label (default: auto)
   --wall MODE             auto|date|uptime|clock
   --report FILE [...]     merge JSON files into a Markdown report
+  --gate FILE [...]       check merged results against the release limits
   --list                  list benchmarks
   --help                  show this help
 ]])
@@ -2102,7 +2241,7 @@ local function parse_args (argv)
   local opts = {
     reps = 5, warmup = 3, scale = 1.0, json = false,
     label = nil, baseline = nil, wall = "auto",
-    report = false, files = {}, selections = {}, list = false,
+    report = false, gate = false, files = {}, selections = {}, list = false,
   }
   local i = 1
   while i <= #argv do
@@ -2149,6 +2288,10 @@ local function parse_args (argv)
       opts.report = true
       for j = i + 1, #argv do opts.files[#opts.files + 1] = argv[j] end
       i = #argv
+    elseif a == "--gate" then
+      opts.gate = true
+      for j = i + 1, #argv do opts.files[#opts.files + 1] = argv[j] end
+      i = #argv
     elseif a == "--list" then
       opts.list = true
     elseif a == "--help" or a == "-h" then
@@ -2176,6 +2319,16 @@ local function main ()
     for _, b in ipairs(lsel) do
       io.write(format("%-24s %s\n", b.name, b.group))
     end
+    return
+  end
+
+  if opts.gate then
+    if #opts.files == 0 then die("--gate needs at least one JSON file") end
+    local ok, md, failures = pcall(gate_check, opts.files)
+    if not ok then die(tostring(md)) end
+    io.write(md, "\n")
+    io.stdout:flush()
+    if failures > 0 then os.exit(1) end
     return
   end
 
