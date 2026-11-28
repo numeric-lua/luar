@@ -117,6 +117,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - Integer fields fill from floating cdata across the full uint64 range,
   not just the signed int64 interval.
 - The same wide conversion applies to Lua-number fills.
+- Float/double field subtraction from unsigned cdata falls back to the
+  interpreter, preserving its unsigned arithmetic semantics.
 - Upvalue float fields also update with float constants
   (`U.x = U.x OP k`).
 - Double field scalar updates work through an upvalue struct destination

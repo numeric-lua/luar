@@ -3215,6 +3215,20 @@ int luar_ffi_trace_int_value (TValue *tv, uint64_t *out) {
 }
 
 
+int luar_ffi_trace_is_unsigned (TValue *tv) {
+  Udata *u;
+  CData *cd;
+  if (tv == NULL || !ttisfulluserdata(tv))
+    return 0;
+  u = (Udata *)tv->value_.gc;
+  cd = (CData *)getudatamem(u);
+  if (cd->magic != LUAR_FFI_MAGIC || (cd->flags & CDATA_CTYPE) != 0 ||
+      cd->ct == NULL)
+    return 0;
+  return cd->ct->is_unsigned != 0;
+}
+
+
 int luar_ffi_trace_scalar_bits (TValue *tv, uint64_t *out) {
   Udata *u;
   CData *cd;

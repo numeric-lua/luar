@@ -10359,6 +10359,8 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
           else if (ttisinteger(sv)) sb = (double)ivalue(sv);
           else if (!luar_ffi_trace_f64_value(sv, &sb)) {
             if (p->luar_tint_keys[i] > 1 ||
+                (p->luar_tint_keys[i] == 1 &&
+                 luar_ffi_trace_is_unsigned(sv)) ||
                 !luar_ffi_trace_num_value(sv, &sb)) {
               r = 0;
               break;
@@ -10403,6 +10405,8 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
             sb = (double)ivalue(sv);
           else if (!luar_ffi_trace_f64_value(sv, &sb)) {
             if (p->luar_tint_keys[i] > 1 ||
+                (p->luar_tint_keys[i] == 1 &&
+                 luar_ffi_trace_is_unsigned(sv)) ||
                 !luar_ffi_trace_num_value(sv, &sb)) {
               r = 0;
               break;
@@ -10432,6 +10436,8 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
             sb = (double)ivalue(sv);
           else if (!luar_ffi_trace_f64_value(sv, &sb)) {
             if (p->luar_tint_keys[i] > 1 ||
+                (p->luar_tint_keys[i] == 1 &&
+                 luar_ffi_trace_is_unsigned(sv)) ||
                 !luar_ffi_trace_num_value(sv, &sb)) {
               r = 0;
               break;
@@ -10515,6 +10521,8 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
             sb = (double)ivalue(sv);
           else if (!luar_ffi_trace_f64_value(sv, &sb)) {
             if (p->luar_tint_keys[i] > 1 ||
+                (p->luar_tint_keys[i] == 1 &&
+                 luar_ffi_trace_is_unsigned(sv)) ||
                 !luar_ffi_trace_num_value(sv, &sb)) {
               r = 0;
               break;
