@@ -34,6 +34,13 @@ Change all current-version sites, then prove none remain outside history:
 grep -rln '0\.OLD\.0' --exclude-dir=.git --exclude-dir=tests/tmp .
 ```
 
+Then run the mechanical consistency check (it skips the dirty-tree test
+while the bump is being prepared):
+
+```sh
+make release-check RELEASE_CHECK_ARGS=--allow-dirty
+```
+
 Expected sites (0.242.0 example): `Makefile`, `src/Makefile`,
 `src/luar_version.h` (minor and string), `README.md` (banner, status,
 soname examples, CLI output, changelog link), `doc/architecture.md`,
@@ -112,6 +119,7 @@ generated benchmark output.
 ```sh
 git add -A
 git commit -m 'release: Luar X.Y.Z'
+make release-check                  # clean tree, version sites, notes, baseline
 make test-dist                    # archives HEAD, extracts, builds, checks -v
 sha256sum luar-X.Y.Z.tar.gz
 git tag -a vX.Y.Z -m "Luar X.Y.Z"

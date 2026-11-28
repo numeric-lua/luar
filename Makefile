@@ -42,8 +42,8 @@ JIT_STAMP= src/.jit
 
 .PHONY: all build config-check shared test test-shared test-semantics test-compat \
 	test-ffi test-diff test-jit test-asan test-fuzz test-consumer test-upstream \
-	bench bench-compare bench-gate install uninstall clean distclean \
-	upstream-check sync-diff docs help dist test-dist
+	bench bench-compare bench-gate release-check install uninstall clean \
+	distclean upstream-check sync-diff docs help dist test-dist
 
 all: build
 
@@ -147,6 +147,12 @@ bench-compare:
 # current WITH_FFI/WITH_JIT configuration is preserved.
 bench-gate:
 	./bench/gate.sh
+
+# Pre-tag check: all current-version sites agree, the release notes exist,
+# the upstream baseline is current and (unless --allow-dirty) the tree is
+# clean.  Pass RELEASE_CHECK_ARGS=--allow-dirty while preparing the bump.
+release-check:
+	./tools/release-check.sh $(RELEASE_CHECK_ARGS)
 
 bench-jit: build
 	./tools/bench-jit-compare.sh

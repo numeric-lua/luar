@@ -6,6 +6,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- `make release-check` (`tools/release-check.sh`) verifies every
+  current-version site, the release-notes file, the upstream baseline and
+  the clean tree before a tag; `--allow-dirty` is for preparing the bump.
+
 ### Changed
 
 - `tests/upstream/run.sh` preserves the current `WITH_FFI`/`WITH_JIT`
