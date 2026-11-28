@@ -4,6 +4,13 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Changed
+
+- `tests/upstream/run.sh` preserves the current `WITH_FFI`/`WITH_JIT`
+  stamps instead of rebuilding the tree with defaults.
+
 ## [0.242.0] — 2026-11-28
 
 ### Added

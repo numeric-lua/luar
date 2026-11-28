@@ -74,10 +74,22 @@ fi
 [ -d "$ROOT/src" ] || die "cannot find src/ under $ROOT"
 
 # Keep the interpreter in step with src/; make is a fast no-op when it is
-# already current.  A LUAR override is respected and not rebuilt.
+# already current.  A LUAR override is respected and not rebuilt.  Preserve
+# the tree's WITH_FFI/WITH_JIT stamps: a bare make would silently switch an
+# FFI build back to WITH_FFI=0.
 if [ "$LUAR" = "$ROOT/src/luar" ]; then
   echo "upstream-tests: ensuring src/luar is built"
-  ( cd "$ROOT" && make )
+  UP_FFI=${WITH_FFI:-}
+  UP_JIT=${WITH_JIT:-}
+  if [ -z "$UP_FFI" ] && [ -f "$ROOT/src/.ffi" ]; then
+    UP_FFI=$(tr -d '[:space:]' <"$ROOT/src/.ffi")
+  fi
+  if [ -z "$UP_JIT" ] && [ -f "$ROOT/src/.jit" ]; then
+    UP_JIT=$(tr -d '[:space:]' <"$ROOT/src/.jit")
+  fi
+  ( cd "$ROOT" && make \
+      ${UP_FFI:+WITH_FFI=$UP_FFI} \
+      ${UP_JIT:+WITH_JIT=$UP_JIT} )
 fi
 [ -x "$LUAR" ] || die "no runnable interpreter at $LUAR"
 
