@@ -520,3 +520,80 @@ larger than the 0.1 foundation.
 > Open questions to settle before J2/J3: hot-counter layout (embedded array vs per-PC array); trace retention via rooted `Proto`s vs a trace GC object; whether
 > the J4 call helper can rely on `luaD_call`'s yield path or must exit before calls; and the exact async window when `lua_sethook` is called from a signal while a
 > trace runs. Each needs a decision and a test, not an assumption buried in code.
+
+## 13. Generic-for roots and Lua-to-Lua call inlining (next)
+
+The 0.243.0 consumer profile identified the largest remaining gap: Lua-level
+tensor iteration in `luatorch` is 20–130x slower than LuaJIT.  It is not an
+FFI-read problem — with `ir=1`, a pointer read in a numeric loop body already
+drops from ~135 ns to ~11 ns per element.  The blocked shapes are generic
+`for` and the Lua-to-Lua calls behind their iterators.
+
+### Why the current tiers miss it
+
+- `OP_TFORCALL` calls the iterator through `luaD_call`; `OP_TFORLOOP` is the
+  generic-for backedge.  In the interpreter, `OP_TFORLOOP` calls
+  `LUAR_JIT_HOT` but never `LUAR_JIT_RUN` (`src/lvm.c`), so a generic loop can
+  never enter compiled code even if a trace were installed.
+- J2 accepts only `OP_FORLOOP` or a backward `OP_JMP` as a root; `CALL` is
+  not whitelisted outside the opt-in numeric-prefix path.
+- J4 roots only integer `OP_FORLOOP`; `record_loop` has no TFOR case, and its
+  leaf inliner is limited to zero-upvalue one/two-argument bodies returning a
+  single arithmetic expression.  Its C-call matrix covers cdata function
+  pointers with 0–3 scalar arguments, not the iterator protocol.
+- `tensor:iter` runs three Lua calls (`next_value` → `reader` →
+  `canonical_double`), one cdata `__index`, one `type()` C call and ~30
+  interpreted opcodes per element; `luafun` runs 5–6 interpreted calls.
+
+### Required work, in order
+
+1. **TFOR root for C iterators.**  Admit `OP_TFORLOOP` as a root, record the
+   preceding `OP_TFORCALL`, and snapshot the iterator/state/control slots.
+   Start with C-function iterators (`ffi.array_iter`, `ipairs`) where the
+   callee is a cdata/C function, so no Lua frame needs modelling.  Preserve
+   the generic-for protocol exactly: iterator returns zero values to stop,
+   `nil` control continues, errors propagate with the original PC.
+2. **Leaf closure inlining.**  Extend J4's leaf inliner to closures with
+   captured upvalues (table/pointer/number) and a tail return, covering
+   `next_value` and `reader`.  Guard iterator identity and each captured
+   upvalue; a mismatch exits to the interpreter at the `TFORCALL` PC.
+3. **Global/C-function reads.**  `canonical_double` calls `type` through
+   `GETTABUP _ENV`; either constant-fold a known C function (`type`) with a
+   guard on the `_ENV` slot, or rely on the luatorch shim that removes the
+   LuaJIT NaN-boxing branches.  Do not silently bypass an overridden global.
+4. **luafun-level composition.**  Only after 1–3: the `fun.iter`/`map`/
+   `reduce` chain adds intermediate vararg/upvalue closures and a
+   `while`/backward-JMP loop.  Treat it as a separate increment with its own
+   differential corpus.
+
+### Guards, safepoints and fallbacks
+
+Every inlined call is a potential stack growth, GC safepoint, error or
+coroutine yield.  The trace must spill to the interpreter state at the call
+boundary, not keep a Lua frame in registers.  A call that cannot be inlined
+exits before `luaD_call`; the interpreter then executes the call and resumes
+the trace only if the return protocol is understood.  Iterator/upvalue
+mutation, a replaced metatable, a non-function callee and a changed global
+must all force the exact interpreter path.
+
+### Differential test corpus
+
+- generic `for` over a C iterator (`ffi.array_iter`, `ipairs`, a custom C
+  closure), with zero-length, one-element and early-break cases;
+- iterator/upvalue rebinding between iterations, `nil` control and error
+  paths;
+- a Lua leaf iterator with captured table/pointer/number upvalues, including
+  a tail call and a branch;
+- GC and coroutine stress around the call boundary (yield inside the
+  iterator; collection between iterations);
+- the real `tests/consumer/luatorch.lua` paths plus a `luafun` map/reduce
+  script.
+
+### Exit criteria
+
+`tensor:iter` and `tensor:totable` within 3–5x of LuaJIT on the luatorch
+1M-float32 corpus (from 20–130x), `luafun` map/reduce within 5x, all
+differential/ASan/official suites green, and no trace installed for a shape
+that later needs an unmodelled Lua frame.  The additive
+`ffi.array_iter`/`ffi.array_totable` helpers remain the low-risk path for
+iterator and bulk-copy code while this work lands.
