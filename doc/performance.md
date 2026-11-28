@@ -354,11 +354,13 @@ By group (speedup over stock Lua, same data):
 
 ### Luar vs stock Lua 5.5.1
 
-They are the same VM, and the aggregate result says so: Luar is 1.3%
-slower on the best-CPU geometric mean over the 16 benchmarks, i.e. parity
-within the noise of this host.  Individual rows still move by up to 16%,
-in both directions, which is expected for two different binaries rather than two
-different implementations.
+They are the same VM, and the aggregate result for this 0.155-era snapshot
+says so: Luar is 1.3% slower on the best-CPU geometric mean over the 16
+benchmarks, i.e. parity within the noise of this host.  The current tree's
+per-backedge JIT cost is larger on call-heavy interpreted loops; see the
+0.241.0 note at the top of this file for those measurements.  Individual
+rows in the snapshot still move by up to 16% in both directions, which is
+expected for two different binaries rather than two implementations.
 
 - **Effectively equal (within about 2%):** `numeric/fib` (1.02),
   `table/array` (1.01), `table/hash` (1.00), `string/concat` (1.02),
