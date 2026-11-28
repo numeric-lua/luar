@@ -130,6 +130,8 @@ interpreter at `SCALE=1`; use `--scale` on much slower/faster machines.
 | j4 | `j4/call_leaf` | one-argument guarded leaf-call inlining in J4 |
 | j4 | `j4/call_twoarg` | two-argument guarded leaf-call inlining in J4 |
 | j4 | `j4/multi_table` | two-table body with a leaf call in J4 |
+| ffi | `ffi/array_totable` | 1M float32 cdata array materialised with `ffi.array_totable` (Luar FFI only) |
+| ffi | `ffi/array_iter_sum` | 1M float32 cdata array summed through `ffi.array_iter` (Luar FFI only) |
 
 Feature notes:
 
@@ -144,6 +146,9 @@ Feature notes:
 - The `j4` group is Luar-only: it enables `jit.opt.start("ir=1")` and is
   reported as skipped by stock Lua and LuaJIT.  These cases measure the
   opt-in tracing-IR path, not the default J2/J3 path.
+- The `ffi` group is Luar FFI-only: it is skipped when
+  `ffi.array_totable` is absent.  It measures the bulk helpers against the
+  same 1M float32 cdata array, not a general FFI benchmark.
 
 ## Timing methodology
 

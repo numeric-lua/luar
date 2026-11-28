@@ -1370,6 +1370,51 @@ def {
   end,
 }
 
+-- ffi (Luar bulk helpers) -------------------------------------------
+
+local ffi_bulk, ffi_bulk_array
+
+local function ffi_bulk_skip ()
+  local ok, ffi = pcall(require, "ffi")
+  if not ok or ffi == nil then
+    return "FFI is not available"
+  end
+  if ffi.array_totable == nil then
+    return "ffi.array_totable is not available"
+  end
+  return nil
+end
+
+local function ffi_bulk_prepare ()
+  ffi_bulk = require("ffi")
+  local n = N(1000000)
+  local a = ffi_bulk.new("float[?]", n)
+  for i = 0, n - 1 do a[i] = i * 0.5 end
+  ffi_bulk_array = a
+end
+
+def {
+  name = "ffi/array_totable", group = "ffi",
+  skip = ffi_bulk_skip,
+  prepare = ffi_bulk_prepare,
+  run = function ()
+    return #ffi_bulk.array_totable(ffi_bulk_array)
+  end,
+}
+
+def {
+  name = "ffi/array_iter_sum", group = "ffi",
+  skip = ffi_bulk_skip,
+  prepare = ffi_bulk_prepare,
+  run = function ()
+    local s = 0
+    for _, v in ffi_bulk.array_iter(ffi_bulk_array) do
+      s = s + v
+    end
+    return s
+  end,
+}
+
 -- string ------------------------------------------------------------
 
 def {

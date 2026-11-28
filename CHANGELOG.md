@@ -4,6 +4,13 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tooling
+
+- Add the `ffi/array_totable` and `ffi/array_iter_sum` benchmarks for the
+  bulk array helpers; they are skipped outside a Luar FFI build.
+
 ## [0.243.0] — 2026-11-28
 
 ### Added
