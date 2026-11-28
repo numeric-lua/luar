@@ -6,6 +6,22 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Changed
+
+- Numeric cdata array/pointer reads take a VM fast path that skips the
+  `__index` C call.  `_Bool`, enum, 1/2/4-byte integer and float/double
+  elements are handled directly; 8-byte integers, aggregates, NULL or
+  out-of-bounds indexes, metatypes, callback cdata and non-cdata userdata
+  keep the regular path, so values and errors are unchanged.  Interpreted
+  read loops drop from ~120 ms to ~25/21 ms per 1M elements, and a
+  `luatorch` `tensor:iter`/`totable` check drops from ~293 ms to ~182/184 ms.
+
+### Tests
+
+- `tests/ffi/316_cdata_fast_index.lua` covers the fast path across
+  narrow/unsigned/float/double/bool/enum elements, pointers, int64 and
+  aggregate fallbacks, bounds/NULL errors, metatypes and writes.
+
 ### Tooling
 
 - Add the `ffi/array_totable` and `ffi/array_iter_sum` benchmarks for the

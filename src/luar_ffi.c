@@ -22,8 +22,10 @@
 #include "lua.h"
 
 #include "lauxlib.h"
+#include "lstate.h"
 #include "luar.h"
 #include "luar_ffi.h"
+#include "luar_ffi_hooks.h"
 #include "luar_ffi_internal.h"
 
 
@@ -1415,6 +1417,92 @@ static int cdata_get_index (lua_State *L, FFIState *S, CData *cd,
     ffi_push_value(L, S, elem, p, 1);
   }
   return 1;
+}
+
+
+/* LUAR: fast path for a numeric cdata array/pointer read.  The VM calls
+** this before the general __index metamethod.  Only successful scalar
+** reads are handled; bounds, NULL, 8-byte scalars, aggregates, metatypes
+** and every error fall back to cdata_index, which keeps the exact error
+** messages and observable behaviour. */
+int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
+                      TValue *out) {
+  Udata *u;
+  CData *cd;
+  CType *ct, *elem;
+  void *base;
+  size_t esz;
+  char *p;
+  if (!ttisfulluserdata(t))
+    return 0;
+  u = uvalue(t);
+  if (u->metatable == NULL || (void *)u->metatable != G(L)->luar_ffi_mt ||
+      u->len < sizeof(CData))
+    return 0;
+  cd = (CData *)getudatamem(u);
+  if (cd->magic != LUAR_FFI_MAGIC ||
+      (cd->flags & (CDATA_CTYPE | CDATA_CALLBACK)) != 0 ||
+      cd->ct == NULL)
+    return 0;
+  ct = cd->ct;
+  if (ct->kind == CT_ARRAY) {
+    size_t len = ct->vla ? cd->len : ct->length;
+    elem = ct->child;
+    base = value_addr(cd);
+    if (key < 0 || (uint64_t)key >= (uint64_t)len)
+      return 0;
+  }
+  else if (ct->kind == CT_POINTER) {
+    elem = ct->child;
+    base = cd->v.p;
+    if (base == NULL)
+      return 0;
+  }
+  else
+    return 0;
+  if (elem == NULL || elem->kind == CT_FUNC)
+    return 0;
+  esz = ffi_type_size(elem);
+  if (esz == FFI_SIZE_UNKNOWN || esz == 0)
+    return 0;
+  p = (char *)base + (ptrdiff_t)key * (ptrdiff_t)esz;
+  switch (elem->kind) {
+    case CT_BOOL:
+      if (ffi_load_uint(p, elem->size) != 0)
+        setbtvalue(out);
+      else
+        setbfvalue(out);
+      return 1;
+    case CT_ENUM:
+      setivalue(out, (lua_Integer)ffi_load_uint(p, elem->size));
+      return 1;
+    case CT_INT:
+      if (elem->size == 8)
+        return 0;
+      if (elem->is_unsigned) {
+        setivalue(out, (lua_Integer)ffi_load_uint(p, elem->size));
+      }
+      else {
+        setivalue(out, (lua_Integer)ffi_load_int(p, elem->size));
+      }
+      return 1;
+    case CT_FLOAT:
+      if (elem->size == 4) {
+        float f;
+        memcpy(&f, p, sizeof(f));
+        setfltvalue(out, (lua_Number)f);
+        return 1;
+      }
+      if (elem->size == 8) {
+        double d;
+        memcpy(&d, p, sizeof(d));
+        setfltvalue(out, (lua_Number)d);
+        return 1;
+      }
+      return 0;
+    default:
+      return 0;
+  }
 }
 
 
@@ -3331,6 +3419,7 @@ static void create_metatables (lua_State *L) {
   lua_pushinteger(L, 0x4C554652);
   lua_pushboolean(L, 1);
   lua_settable(L, -3);
+  G(L)->luar_ffi_mt = (void *)lua_topointer(L, -1);
   lua_pop(L, 1);
 
   ffi_clib_initmt(L);

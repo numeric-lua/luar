@@ -350,6 +350,16 @@ Out-of-bounds writes on owned arrays, `ffi.string`, `ffi.copy`, and
 `ffi.fill` are rejected, including for fixed-size character arrays.  This
 is intentionally stricter (safer) than LuaJIT for array-backed objects.
 
+A narrow VM fast path handles successful scalar reads from a cdata array
+or pointer with an integer key, skipping the `__index` C call.  It covers
+`_Bool`, enum, 1/2/4-byte integer and 4/8-byte float elements; 8-byte
+integers, aggregates, NULL/out-of-bounds indexes, metatypes, callback
+cdata and non-cdata userdata fall back to the regular path, so the
+observable values and error messages are unchanged.  On the 1M-element
+microbenchmark an interpreted integer/double read loop drops from ~120 ms
+to ~25/21 ms; a `luatorch` `tensor:iter`/`totable` check drops from ~293 ms
+to ~182/184 ms, while simple J2-compiled loop reads stay at ~1.7 ns.
+
 ### scalars, pointers, int64 and comparison semantics
 
 C conversions follow C truncation/width rules: `ffi.new("uint8_t", 300)`

@@ -22,9 +22,17 @@
 #include "lualib.h"
 #include "luar.h"
 #include "lobject.h"
+#include "luar_ffi_hooks.h"
 
 
 LUA_API int luar_has_ffi (void) {
+  return 0;
+}
+
+
+int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
+                      TValue *out) {
+  (void)L; (void)t; (void)key; (void)out;
   return 0;
 }
 

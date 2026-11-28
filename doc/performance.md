@@ -1,4 +1,15 @@
-> **Unreleased bulk-array check (2026-11-28).**  On a 1M-element float32
+> **0.244.0 cdata-index check (2026-11-28, development host).**
+> Successful numeric reads from cdata arrays/pointers now take a VM fast
+> path instead of the `__index` C call.  On 1M elements an interpreted
+> `int32_t` sum drops from 120.4 to 25.3 ms (4.8x) and a `double` sum from
+> 116.8 to 21.2 ms (5.5x).  On the real luatorch 0.34 tensor,
+> `tensor:iter` drops from 292.8 to 182.1 ms and `tensor:totable` from
+> 292.7 to 184.4 ms (1.6x each); direct `p[i]` over the tensor storage
+> drops from 134.8 to 36.2 ms (3.7x).  Simple J2-compiled array loops
+> already read at ~1.7 ns and are unchanged; error, 8-byte, aggregate,
+> metatype and non-cdata cases stay on the regular path.
+>
+> **0.243.0 bulk-array check (2026-11-28).**  On a 1M-element float32
 > luatorch tensor, `ffi.array_iter` sums in 39.6 ms versus 288.6 ms for
 > `tensor:iter`, and `ffi.array_totable` materialises the table in 5.65 ms
 > versus 297.1 ms for `tensor:totable` (7.3x and 52x).  The helpers are

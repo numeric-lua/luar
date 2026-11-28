@@ -30,6 +30,7 @@
 #include "ltable.h"
 #include "ltm.h"
 #include "lvm.h"
+#include "luar_ffi_hooks.h"
 #include "luar_jit.h"
 
 
@@ -298,6 +299,17 @@ lu_byte luaV_finishget (lua_State *L, const TValue *t, TValue *key,
                                       StkId val, lu_byte tag) {
   int loop;  /* counter to avoid infinite loops */
   const TValue *tm;  /* metamethod */
+#if defined(LUAR_FFI_HOOKS)
+  /* LUAR: scalar cdata array/pointer reads bypass the __index call.  The
+  ** hook only accepts a successful in-bounds scalar read; everything else
+  ** (bounds, NULL, 8-byte scalars, aggregates, metatypes, non-cdata) stays
+  ** on the regular metamethod path below. */
+  if (tag == LUA_VNOTABLE && ttisfulluserdata(t) && ttisinteger(key)) {
+    TValue *out = s2v(val);
+    if (luar_ffi_try_get(L, t, ivalue(key), out))
+      return ttypetag(out);
+  }
+#endif
   for (loop = 0; loop < MAXTAGLOOP; loop++) {
     if (tag == LUA_VNOTABLE) {  /* 't' is not a table? */
       lua_assert(!ttistable(t));

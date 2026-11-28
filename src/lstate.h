@@ -373,6 +373,7 @@ typedef struct global_State {
   void *ud_warn;         /* auxiliary data to 'warnf' */
   LX mainth;  /* main thread of this state */
   struct LuaR_JIT *luar_jit;  /* LUAR: J1 trace recorder state (or NULL) */
+  void *luar_ffi_mt;  /* LUAR: cdata metatable for the VM index fast path */
 } global_State;
 
 
