@@ -14,6 +14,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -3016,6 +3017,228 @@ static int ffi_lua_type (lua_State *L) {
 
 
 /* ------------------------------------------------------------------ */
+/* Bulk array access (Luar extension)                                */
+/* ------------------------------------------------------------------ */
+
+/*
+** ffi.array_totable(ct [, count]) and ffi.array_iter(ct [, count]) read a
+** cdata array or pointer in one C pass.  They are additive Luar helpers
+** for the numeric ecosystem (tensor data, image buffers); LuaJIT has no
+** equivalent.  Only element types that convert to a Lua number are
+** accepted, except 8-byte integers, which keep the cdata scalar result of
+** a normal FFI read.  Structs, pointers and function pointers are
+** rejected instead of materialising references.
+*/
+
+enum {
+  LUAR_ARR_BOOL,
+  LUAR_ARR_ENUM,
+  LUAR_ARR_INT,
+  LUAR_ARR_UINT,
+  LUAR_ARR_I64,
+  LUAR_ARR_F32,
+  LUAR_ARR_F64
+};
+
+
+static CType *array_view (lua_State *L, CData *cd, const char *what,
+                          void **base, size_t *maxlen, int *bounded) {
+  CType *ct = cd->ct;
+  CType *elem;
+  if (ct->kind == CT_ARRAY) {
+    elem = ct->child;
+    *base = value_addr(cd);
+    *maxlen = ct->vla ? cd->len : ct->length;
+    *bounded = 1;
+  }
+  else if (ct->kind == CT_POINTER) {
+    elem = ct->child;
+    *base = cd->v.p;
+    *maxlen = 0;
+    *bounded = 0;
+  }
+  else {
+    luaL_error(L, "ffi.%s: cdata array or pointer expected", what);
+    return NULL;
+  }
+  if (elem == NULL) {
+    luaL_error(L, "ffi.%s: element type is missing", what);
+    return NULL;
+  }
+  if (elem->kind == CT_FUNC) {
+    luaL_error(L, "ffi.%s: cannot iterate a function pointer", what);
+    return NULL;
+  }
+  if (ffi_type_size(elem) == FFI_SIZE_UNKNOWN || ffi_type_size(elem) == 0) {
+    luaL_error(L, "ffi.%s: element type has unknown size", what);
+    return NULL;
+  }
+  return elem;
+}
+
+
+static size_t array_count (lua_State *L, int arg, size_t maxlen,
+                           int bounded, const char *what) {
+  lua_Integer n;
+  if (lua_isnoneornil(L, arg)) {
+    if (!bounded) {
+      luaL_error(L, "ffi.%s: count required for a pointer", what);
+      return 0;
+    }
+    n = (lua_Integer)maxlen;
+  }
+  else {
+    n = luaL_checkinteger(L, arg);
+    if (n < 0)
+      luaL_error(L, "ffi.%s: count must be non-negative", what);
+  }
+  if (bounded && (uint64_t)n > (uint64_t)maxlen)
+    luaL_error(L, "ffi.%s: count exceeds array length", what);
+  if (n > (lua_Integer)INT_MAX)
+    luaL_error(L, "ffi.%s: count is too large", what);
+  return (size_t)n;
+}
+
+
+static int array_kind (lua_State *L, FFIState *S, CType *elem,
+                       const char *what) {
+  switch (elem->kind) {
+    case CT_BOOL:
+      return LUAR_ARR_BOOL;
+    case CT_ENUM:
+      return LUAR_ARR_ENUM;
+    case CT_INT:
+      if (elem->size == 8)
+        return LUAR_ARR_I64;
+      if (elem->size == 1 || elem->size == 2 || elem->size == 4)
+        return elem->is_unsigned ? LUAR_ARR_UINT : LUAR_ARR_INT;
+      break;
+    case CT_FLOAT:
+      if (elem->size == 4)
+        return LUAR_ARR_F32;
+      if (elem->size == 8)
+        return LUAR_ARR_F64;
+      break;
+    default:
+      break;
+  }
+  luaL_error(L, "ffi.%s: unsupported element type '%s'",
+             what, ffi_type_repr(S, elem));
+  return 0;
+}
+
+
+static int array_push_value (lua_State *L, FFIState *S, CType *elem,
+                             int kind, const char *p) {
+  switch (kind) {
+    case LUAR_ARR_BOOL:
+      lua_pushboolean(L, ffi_load_uint(p, elem->size) != 0);
+      break;
+    case LUAR_ARR_ENUM:
+      lua_pushinteger(L, (lua_Integer)ffi_load_uint(p, elem->size));
+      break;
+    case LUAR_ARR_INT:
+      lua_pushinteger(L, (lua_Integer)ffi_load_int(p, elem->size));
+      break;
+    case LUAR_ARR_UINT:
+      lua_pushinteger(L, (lua_Integer)ffi_load_uint(p, elem->size));
+      break;
+    case LUAR_ARR_I64: {
+      CData *cd = ffi_push_scalar(L, S, elem);
+      memcpy(&cd->v, p, 8);
+      break;
+    }
+    case LUAR_ARR_F32: {
+      float f;
+      memcpy(&f, p, 4);
+      lua_pushnumber(L, (lua_Number)f);
+      break;
+    }
+    case LUAR_ARR_F64: {
+      double d;
+      memcpy(&d, p, 8);
+      lua_pushnumber(L, (lua_Number)d);
+      break;
+    }
+    default:
+      return 0;
+  }
+  return 1;
+}
+
+
+static int ffi_array_totable (lua_State *L) {
+  FFIState *S = ffi_getstate(L);
+  CData *cd = ffi_checkcdata(L, 1, "array_totable");
+  void *base;
+  size_t maxlen;
+  int bounded;
+  CType *elem = array_view(L, cd, "array_totable", &base, &maxlen, &bounded);
+  int kind = array_kind(L, S, elem, "array_totable");
+  size_t n = array_count(L, 2, maxlen, bounded, "array_totable");
+  size_t esz = ffi_type_size(elem);
+  size_t i;
+  if (n > 0 && base == NULL)
+    luaL_error(L, "ffi.array_totable: NULL pointer");
+  lua_createtable(L, (int)n, 0);
+  for (i = 0; i < n; i++) {
+    if (!array_push_value(L, S, elem, kind, (const char *)base + i * esz))
+      return luaL_error(L, "ffi.array_totable: unsupported element type");
+    lua_seti(L, -2, (lua_Integer)i + 1);
+  }
+  return 1;
+}
+
+
+static int array_iter_next (lua_State *L) {
+  lua_Integer *idx =
+    (lua_Integer *)lua_touserdata(L, lua_upvalueindex(5));
+  lua_Integer count = lua_tointeger(L, lua_upvalueindex(2));
+  void *base = lua_touserdata(L, lua_upvalueindex(1));
+  size_t esz = (size_t)lua_tointeger(L, lua_upvalueindex(4));
+  int kind = (int)lua_tointeger(L, lua_upvalueindex(3));
+  CType *elem = (CType *)lua_touserdata(L, lua_upvalueindex(7));
+  FFIState *S = (FFIState *)lua_touserdata(L, lua_upvalueindex(8));
+  char *p;
+  if (idx == NULL || *idx >= count)
+    return 0;
+  p = (char *)base + (size_t)(*idx) * esz;
+  (*idx)++;
+  lua_pushinteger(L, *idx);
+  if (!array_push_value(L, S, elem, kind, p))
+    return luaL_error(L, "ffi.array_iter: unsupported element type");
+  return 2;
+}
+
+
+static int ffi_array_iter (lua_State *L) {
+  FFIState *S = ffi_getstate(L);
+  CData *cd = ffi_checkcdata(L, 1, "array_iter");
+  void *base;
+  size_t maxlen;
+  int bounded;
+  CType *elem = array_view(L, cd, "array_iter", &base, &maxlen, &bounded);
+  int kind = array_kind(L, S, elem, "array_iter");
+  size_t n = array_count(L, 2, maxlen, bounded, "array_iter");
+  size_t esz = ffi_type_size(elem);
+  lua_Integer *idx;
+  if (n > 0 && base == NULL)
+    luaL_error(L, "ffi.array_iter: NULL pointer");
+  lua_pushlightuserdata(L, base);
+  lua_pushinteger(L, (lua_Integer)n);
+  lua_pushinteger(L, kind);
+  lua_pushinteger(L, (lua_Integer)esz);
+  idx = (lua_Integer *)lua_newuserdatauv(L, sizeof(lua_Integer), 0);
+  *idx = 0;
+  lua_pushvalue(L, 1);                  /* keep the source cdata alive */
+  lua_pushlightuserdata(L, elem);
+  lua_pushlightuserdata(L, S);
+  lua_pushcclosure(L, array_iter_next, 8);
+  return 1;
+}
+
+
+/* ------------------------------------------------------------------ */
 /* Library registration                                              */
 /* ------------------------------------------------------------------ */
 
@@ -3048,6 +3271,8 @@ static const luaL_Reg ffi_lib[] = {
   {"string", ffi_string},
   {"copy", ffi_copy},
   {"fill", ffi_fill},
+  {"array_totable", ffi_array_totable},
+  {"array_iter", ffi_array_iter},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},
   {"errno", ffi_errno},

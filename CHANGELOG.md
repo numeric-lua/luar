@@ -8,6 +8,19 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+#### FFI
+
+- `ffi.array_totable(a [, count])` materialises a cdata array or pointer
+  as a Lua table in one C pass, and `ffi.array_iter(a [, count])` returns a
+  generic-for iterator over the same data.  Bool, enum, 1/2/4-byte integer
+  and float/double elements convert like a normal FFI read; 8-byte integers
+  keep their cdata scalar; struct, pointer and function elements are
+  rejected.  Arrays default to their length, pointers require a count.
+- `tests/ffi/315_array_bulk.lua` covers both helpers, pointers, prefixes,
+  VLA/fixed arrays, bool/enum/int64 elements and the error paths.
+
+#### Tooling
+
 - `make release-check` (`tools/release-check.sh`) verifies every
   current-version site, the release-notes file, the upstream baseline and
   the clean tree before a tag; `--allow-dirty` is for preparing the bump.
@@ -69,9 +82,10 @@ the runtime, while the Lua language surface follows upstream Lua.
   signed/unsigned boundaries), register/upvalue forms, sibling
   preservation and interpreter fallbacks.
 - `tests/consumer/luatorch.lua` now loads the full `luatorch` 0.34 Lua
-  layer (with a test-only `bit` shim and a single-return `require`) and
-  exercises tensor add/sum, matmul and `nn.Linear` through the FFI, in
-  addition to the direct `lt_tensor` C ABI checks.
+  layer (with a test-only `bit` shim and a single-return `require`),
+  exercises tensor add/sum, matmul and `nn.Linear` through the FFI, and
+  materialises the tensor's float32 storage with `ffi.array_totable` /
+  `ffi.array_iter`, in addition to the direct `lt_tensor` C ABI checks.
 - `tests/ffi/196_j2_i64_update.lua` extended with signed/unsigned
   register/upvalue-array divide/modulo and zero-scalar cases.
 - `tests/jit/222_meta_upval_index.lua` covers the pure `__index`

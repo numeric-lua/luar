@@ -1,0 +1,103 @@
+-- ffi/315_array_bulk.lua -- ffi.array_totable / ffi.array_iter (Luar
+-- extension) over cdata arrays and pointers.
+local H = dofile("tests/helpers.lua")
+local ffi = require("ffi")
+
+ffi.cdef[[
+typedef enum { E315_A = 1, E315_B = 7 } E315;
+]]
+
+local function values (t)
+  local out = {}
+  for i = 1, #t do out[i] = tostring(t[i]) end
+  return table.concat(out, ",")
+end
+
+-- Fixed and variable-length arrays.
+local i32 = ffi.new("int32_t[5]", {1, 2, 3, 4, 5})
+H.eq(values(ffi.array_totable(i32)), "1,2,3,4,5", "int32 full")
+H.eq(values(ffi.array_totable(i32, 3)), "1,2,3", "int32 prefix")
+H.eq(#ffi.array_totable(i32, 0), 0, "int32 empty prefix")
+
+local f64 = ffi.new("double[?]", 4)
+for i = 0, 3 do f64[i] = i + 0.5 end
+H.eq(values(ffi.array_totable(f64)), "0.5,1.5,2.5,3.5", "double VLA")
+
+local f32 = ffi.new("float[3]", {1.5, 2.5, 3.5})
+H.eq(values(ffi.array_totable(f32)), "1.5,2.5,3.5", "float32")
+
+local bools = ffi.new("_Bool[3]", {true, false, true})
+local bt = ffi.array_totable(bools)
+H.eq(bt[1], true, "bool 1")
+H.eq(bt[2], false, "bool 2")
+H.eq(bt[3], true, "bool 3")
+
+local enums = ffi.new("E315[2]")
+enums[0], enums[1] = 7, 1
+H.eq(values(ffi.array_totable(enums)), "7,1", "enum")
+
+-- 8-byte elements keep the cdata-scalar result of a normal FFI read.
+local i64 = ffi.new("int64_t[2]", {1, -2})
+local it = ffi.array_totable(i64)
+H.eq(tonumber(it[1]), 1, "int64 1")
+H.eq(tonumber(it[2]), -2, "int64 2")
+
+-- Pointers need an explicit count; bounded arrays reject an oversized one.
+local p = ffi.cast("int32_t *", i32)
+H.eq(values(ffi.array_totable(p, 3)), "1,2,3", "pointer prefix")
+H.eq(#ffi.array_totable(p, 0), 0, "pointer empty")
+
+H.raises(function () ffi.array_totable(p) end, "count required")
+H.raises(function () ffi.array_totable(i32, 6) end, "exceeds array length")
+H.raises(function () ffi.array_totable(i32, -1) end, "non%-negative")
+H.raises(function () ffi.array_totable(ffi.cast("int32_t *", 0), 1) end,
+         "NULL pointer")
+H.raises(function () ffi.array_totable(ffi.new("int32_t", 1)) end,
+         "array or pointer")
+H.raises(function ()
+  ffi.array_totable(ffi.new("struct { int x; }[2]"))
+end, "unsupported element type")
+H.raises(function ()
+  ffi.array_totable(ffi.cast("int (*)(void)", 0), 1)
+end, "function pointer")
+
+-- Iterator: 1-based control, values in order, pointer and array forms.
+local sum = 0
+local seen = 0
+for i, v in ffi.array_iter(i32) do
+  seen = seen + 1
+  H.eq(i, seen, "iterator index")
+  sum = sum + v
+end
+H.eq(seen, 5, "iterator count")
+H.eq(sum, 15, "iterator sum")
+
+local psum = 0
+for _, v in ffi.array_iter(p, 3) do psum = psum + v end
+H.eq(psum, 6, "pointer iterator sum")
+
+local fsum = 0.0
+for _, v in ffi.array_iter(f64) do fsum = fsum + v end
+H.eq(fsum, 8.0, "double iterator sum")
+
+local empty = 0
+for _ in ffi.array_iter(i32, 0) do empty = empty + 1 end
+H.eq(empty, 0, "empty iterator")
+
+-- The iterator keeps the source array alive through its upvalue.
+local kept
+do
+  local a = ffi.new("int32_t[3]", {2, 3, 4})
+  kept = ffi.array_iter(a)
+end
+collectgarbage("collect")
+local kept_sum = 0
+for _, v in kept do kept_sum = kept_sum + v end
+H.eq(kept_sum, 9, "iterator keeps source alive")
+
+H.raises(function () ffi.array_iter(p) end, "count required")
+H.raises(function () ffi.array_iter(i32, 6) end, "exceeds array length")
+H.raises(function () ffi.array_iter(ffi.cast("int (*)(void)", 0), 1) end,
+         "function pointer")
+
+print("ffi/315_array_bulk ok")

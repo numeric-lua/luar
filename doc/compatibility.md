@@ -92,7 +92,8 @@ members, enums and their constants, pointers, fixed and variable-length
 arrays, function types, extern variables),
 `typeof`/`istype`/`sizeof`/`alignof`/`offsetof`, `new` (scalars, arrays,
 VLAs, structs/unions; table, string and positional initializers), `cast`,
-`string`, `copy`, `fill`, `gc` (Lua or C finalizer), `metatype` (including
+`string`, `copy`, `fill`, `array_totable`/`array_iter` bulk array access
+(a Luar extension), `gc` (Lua or C finalizer), `metatype` (including
 `__eq`/`__lt`/`__le`/`__len`/`__pairs`, arithmetic/bitwise/`__unm`/`__concat`
 and default `__gc` dispatch, including self-comparison and pointer
 forwarding for unary handlers), array-to-pointer decay for arithmetic and

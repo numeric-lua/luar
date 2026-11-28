@@ -1,3 +1,10 @@
+> **Unreleased bulk-array check (2026-11-28).**  On a 1M-element float32
+> luatorch tensor, `ffi.array_iter` sums in 39.6 ms versus 288.6 ms for
+> `tensor:iter`, and `ffi.array_totable` materialises the table in 5.65 ms
+> versus 297.1 ms for `tensor:totable` (7.3x and 52x).  The helpers are
+> additive and do not change direct indexing; a J2 numeric loop remains
+> faster for plain arrays.
+>
 > **0.242.0 consumer and gate check (2026-11-28, development host).**
 > The `luatorch` Lua layer (0.34.0 over libtorch 2.5.1) runs end to end
 > under Luar after two source-compatibility fixes in a scratch copy: a

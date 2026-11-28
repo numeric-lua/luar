@@ -54,6 +54,8 @@ ffi.cast(ct, value)         -- scalar/pointer/aggregate conversion
 ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
+ffi.array_totable(a [, n])  -- bulk array/pointer -> Lua table (Luar extension)
+ffi.array_iter(a [, n])     -- iterator over an array/pointer (Luar extension)
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
 ffi.load(name [, global])   -- open a shared library namespace
@@ -415,6 +417,35 @@ Converted Lua strings are not anchored by the cdata.  When a string is
 cast/assigned to a `char *`, keep the Lua string alive for as long as the
 pointer is used.
 
+### bulk array access (Luar extension)
+
+`ffi.array_totable(a [, count])` and `ffi.array_iter(a [, count])` read a
+cdata array or pointer in one C pass.  `a` must be an owned cdata array
+(fixed or VLA) or a pointer:
+
+* an array defaults to its current length; an explicit `count` must not
+  exceed it;
+* a pointer requires an explicit `count`; the caller owns the pointed
+  memory and must keep it alive for the duration;
+* `_Bool`, enum, 1/2/4-byte integer and 4/8-byte float elements convert to
+  the same Lua values as a normal FFI element read.  An 8-byte integer
+  element keeps the cdata-scalar result, and struct, union, pointer and
+  function-pointer elements are rejected instead of materialising
+  references.
+
+`array_totable` returns a table indexed from 1.  `array_iter` returns a
+closure for a generic `for`, yielding a 1-based index and the value:
+
+```lua
+local a = ffi.new("float[?]", n)
+for i, v in ffi.array_iter(a) do total = total + v end
+local t = ffi.array_totable(a)
+```
+
+For a plain numeric loop over an array, direct indexing remains faster
+because J2 compiles the loop; the bulk helpers target iterator/`totable`
+patterns and data materialisation.
+
 ### finalizers and metatypes
 
 `ffi.gc(cdata, finalizer)` attaches a finalizer and returns the cdata.
@@ -698,7 +729,10 @@ probes, and variadic probes.  Coverage includes:
   variadic arguments, integer widths, floats, runtime-built strings,
   booleans, `nil`, cdata scalars/pointers/arrays, fixed struct/enum/bool/
   64-bit arguments, aggregate rejection, two consecutive calls, and
-  `ffi.C`/`ffi.load` parity.
+  `ffi.C`/`ffi.load` parity;
+* bulk `ffi.array_totable`/`ffi.array_iter`: fixed and VLA arrays,
+  pointer+count, prefixes and empty runs, bool/enum/int64 elements, source
+  lifetime across a collection, and the error paths.
 
 ## Known crash/edge cases
 

@@ -211,9 +211,11 @@ drops from ~135 ns to ~11 ns, and a bounded cdata array sum is ~1 ns
 under default J2.  What is missing is (a) `OP_TFORLOOP` as a root and
 (b) tracing through Lua-to-Lua calls; J4's C-call matrix covers only
 scalar 0–3 argument functions and its leaf inliner requires zero-upvalue
-one/two-argument bodies.  The first generic win is TFOR/CALL inlining; a
-`ffi.array_iter`/`array_totable` bulk API is the additive alternative
-for the iterator paths.
+one/two-argument bodies.  The first generic win is TFOR/CALL inlining.
+The additive `ffi.array_iter`/`array_totable` helpers are implemented for
+the iterator paths; adopting them in luatorch's `iter`/`totable` is a
+consumer-side change, while TFOR/CALL remains the route for generic Lua
+code.
 
 * Inline cdata loads/stores, struct field offsets, array bounds guards.
 * Direct C calls for common signatures, bypassing libffi when statically

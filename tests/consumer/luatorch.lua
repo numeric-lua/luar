@@ -146,6 +146,17 @@ local y = torch.ones(8, 8)
 H.eq((x + y):sum():item(), 128, "tensor add/sum")
 H.eq(x:mm(y):sum():item(), 512, "tensor matmul/sum")
 
+-- Bulk Luar helpers over the tensor's float32 storage.
+local xp = ffi.cast("float *", lib.lt_data_ptr(x:contiguous().h))
+local flat = ffi.array_totable(xp, 64)
+H.eq(#flat, 64, "array_totable length")
+local flat_sum = 0
+for i = 1, #flat do flat_sum = flat_sum + flat[i] end
+H.eq(flat_sum, 64, "array_totable sum")
+local iter_sum = 0
+for _, v in ffi.array_iter(xp, 64) do iter_sum = iter_sum + v end
+H.eq(iter_sum, 64, "array_iter sum")
+
 local model = nn.Linear(4, 3)
 H.check(model ~= nil, "Linear constructor")
 H.eq(model.weight:dim(), 2, "Linear weight rank")
