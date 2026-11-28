@@ -195,6 +195,8 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
 - [doc/performance.md](doc/performance.md) — measured baseline and honest
   interpretation.
 - [doc/testing.md](doc/testing.md) — suites, differential testing, sanitizers.
+- [doc/release-process.md](doc/release-process.md) — version sites,
+  verification matrix, tag/tarball and publication checklist.
 - [CHANGELOG.md](CHANGELOG.md) — what 0.242.0 contains.
 - [doc/release-notes-0.242.md](doc/release-notes-0.242.md) — highlights,
   verification and known limitations for this release.

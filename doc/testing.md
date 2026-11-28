@@ -207,7 +207,9 @@ or slower than its documented limit.  The limits are intentionally looser
 than the current snapshot (see `doc/performance.md`) so they catch a tier
 falling back to the interpreter rather than run-to-run noise; tightening a
 limit is a deliberate release decision.  Results are written to
-`tests/tmp/bench-gate.md` and are not committed.
+`tests/tmp/bench-gate.md` and are not committed.  The full release
+sequence, including version sites, baseline refresh and tarball checks,
+is in `doc/release-process.md`.
 
 `bench/compare.sh` remains the full measurement tool.  It preserves the
 current `src/.ffi`/`src/.jit` build stamps; `make bench` and `make
