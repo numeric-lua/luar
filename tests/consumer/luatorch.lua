@@ -1,8 +1,20 @@
--- consumer/luatorch.lua -- real-world FFI consumer from the numeric-lua stack.
+-- consumer/luatorch.lua -- real-world consumer from the numeric-lua stack.
 --
--- Loads the C ABI of luatorch (libtorch-backed) with ffi.load and runs a few
--- tensor operations.  Skipped when the sibling luatorch checkout has not been
+-- Loads the full luatorch 0.34 Lua layer (tensor API, nn, libtorch-backed
+-- kernels) on top of the Luar FFI, then checks the same C ABI directly.
+-- luatorch targets LuaJIT, so the test supplies two small compatibility
+-- shims *in the test*, not in the runtime:
+--
+--   * a two-function `bit` module (Luar intentionally has no `bit`
+--     library; native 5.5 operators do the work), and
+--   * a `require` wrapper that returns one value, because luatorch's table
+--     constructors rely on LuaJIT's single-return `require`.  Lua 5.5
+--     expands the last call into the module and its loader data.
+--
+-- Skipped when the sibling luatorch checkout or its shared library is not
 -- built, so the suite stays self-contained.
+
+local H = dofile("tests/helpers.lua")
 
 local okffi, ffi = pcall(require, "ffi")
 if not okffi then
@@ -10,16 +22,36 @@ if not okffi then
   return
 end
 
+local function exists (path)
+  local f = io.open(path, "rb")
+  if f then f:close(); return true end
+  return false
+end
+
+local root = os.getenv("LUATORCH_LUA")
+if not root or root == "" then
+  for _, p in ipairs({
+    "../luatorch/lua",
+    "../../luatorch/lua",
+    "/home/machine/Códigos/numeric-lua/luatorch/lua",
+  }) do
+    if exists(p .. "/torch/init.lua") then root = p; break end
+  end
+end
+if not root then
+  print("consumer/luatorch: skipped (luatorch/lua not found)")
+  return
+end
+
 local so = os.getenv("LUATORCH_SO")
 if not so or so == "" then
-  local candidates = {
+  for _, p in ipairs({
+    root .. "/../build/libluatorch.so",
     "../luatorch/build/libluatorch.so",
     "../../luatorch/build/libluatorch.so",
     "/home/machine/Códigos/numeric-lua/luatorch/build/libluatorch.so",
-  }
-  for _, p in ipairs(candidates) do
-    local f = io.open(p, "rb")
-    if f then f:close(); so = p; break end
+  }) do
+    if exists(p) then so = p; break end
   end
 end
 if not so then
@@ -27,32 +59,62 @@ if not so then
   return
 end
 
-local ok, lib = pcall(ffi.load, so)
-if not ok then
-  print("consumer/luatorch: skipped (" .. tostring(lib) .. ")")
+local saved_require = require
+local saved_path = package.path
+local saved_bit = package.preload["bit"]
+
+local function restore ()
+  require = saved_require
+  package.path = saved_path
+  if saved_bit == nil then
+    package.preload["bit"] = nil
+  else
+    package.preload["bit"] = saved_bit
+  end
+end
+
+local loaded, torch, nn = pcall(function ()
+  package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
+  if package.preload["bit"] == nil then
+    package.preload["bit"] = function ()
+      local function tobit (x)
+        x = x & 0xffffffff
+        if x >= 0x80000000 then x = x - 0x100000000 end
+        return x
+      end
+      return {
+        tobit = tobit,
+        bxor = function (a, b) return tobit(a) ~ tobit(b) end,
+        band = function (a, b) return tobit(a) & tobit(b) end,
+        bor = function (a, b) return tobit(a) | tobit(b) end,
+        bnot = function (a) return tobit(~a) end,
+        lshift = function (a, n) return tobit(a) << (n & 31) end,
+        rshift = function (a, n)
+          return tobit((tobit(a) & 0xffffffff) >> (n & 31))
+        end,
+      }
+    end
+  end
+  require = function (name) return (saved_require(name)) end
+  local t = require("torch")
+  local n = require("torch.nn")
+  return t, n
+end)
+restore()
+
+if not loaded then
+  print("consumer/luatorch: skipped (" .. tostring(torch) .. ")")
   return
 end
 
-ffi.cdef[[
-typedef struct lt_tensor lt_tensor;
-const char* lt_version(void);
-const char* lt_last_error(void);
-void lt_free(lt_tensor* t);
-lt_tensor* lt_zeros(int64_t ndim, const int64_t* sizes, int dtype);
-lt_tensor* lt_from_data(const void* data, int64_t ndim,
-                        const int64_t* sizes, int dtype);
-lt_tensor* lt_add(lt_tensor* a, lt_tensor* b, int inplace);
-int64_t lt_dim(const lt_tensor* t);
-int64_t lt_numel(const lt_tensor* t);
-int lt_item_f64(const lt_tensor* t, int64_t ndim, const int64_t* index,
-                double* out);
-]]
+-- The layer already declared the lt_tensor ABI through ffi.cdef; use the
+-- same library handle for the direct calls instead of declaring it twice.
+local lib = require("torch.lib").lib
+H.check(lib ~= nil, "torch.lib handle")
 
-local H = dofile("tests/helpers.lua")
-local DTYPE_F64 = 1
 local sizes = ffi.new("int64_t[2]", {2, 3})
-local a = lib.lt_zeros(2, sizes, DTYPE_F64)
-local b = lib.lt_zeros(2, sizes, DTYPE_F64)
+local a = lib.lt_zeros(2, sizes, 1)
+local b = lib.lt_zeros(2, sizes, 1)
 H.check(a ~= nil and b ~= nil, ffi.string(lib.lt_last_error()))
 H.eq(lib.lt_dim(a), 2)
 H.eq(lib.lt_numel(a), 6)
@@ -64,15 +126,28 @@ local out = ffi.new("double[1]")
 H.eq(lib.lt_item_f64(c, 2, idx, out), 0)
 H.eq(out[0], 0.0)
 
--- transfer a Lua-owned buffer into a tensor
 local data = ffi.new("double[4]", {1.5, 2.5, 3.5, 4.5})
 local one = ffi.new("int64_t[1]", {4})
-local t = lib.lt_from_data(data, 1, one, DTYPE_F64)
+local t = lib.lt_from_data(data, 1, one, 1)
 H.check(t ~= nil, ffi.string(lib.lt_last_error()))
 local i0 = ffi.new("int64_t[1]", {3})
 H.eq(lib.lt_item_f64(t, 1, i0, out), 0)
 H.eq(out[0], 4.5)
 
-H.check(#ffi.string(lib.lt_version()) > 0)
+H.check(#ffi.string(lib.lt_version()) > 0, "lt_version")
 lib.lt_free(a); lib.lt_free(b); lib.lt_free(c); lib.lt_free(t)
-print("consumer/luatorch ok (" .. ffi.string(lib.lt_version()) .. ")")
+
+-- High-level layer: creation, elementwise, matmul and a nn module.
+H.check(type(torch.randn) == "function", "torch.randn missing")
+H.check(type(nn.Linear) == "table", "torch.nn.Linear missing")
+
+local x = torch.ones(8, 8)
+local y = torch.ones(8, 8)
+H.eq((x + y):sum():item(), 128, "tensor add/sum")
+H.eq(x:mm(y):sum():item(), 512, "tensor matmul/sum")
+
+local model = nn.Linear(4, 3)
+H.check(model ~= nil, "Linear constructor")
+H.eq(model.weight:dim(), 2, "Linear weight rank")
+
+print("consumer/luatorch ok (" .. tostring(torch.VERSION) .. ")")
