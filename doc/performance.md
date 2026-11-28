@@ -1,4 +1,4 @@
-> **0.241.0 consumer and gate check (2026-11-28, development host).**
+> **0.242.0 consumer and gate check (2026-11-28, development host).**
 > The `luatorch` Lua layer (0.34.0 over libtorch 2.5.1) runs end to end
 > under Luar after two source-compatibility fixes in a scratch copy: a
 > two-function `bit` shim (Luar intentionally has no `bit` library) and
@@ -12,10 +12,12 @@
 >
 > The new `make bench-gate` corpus measured, against stock Lua on the same
 > host: `numeric/int_sum` 0.11x, `float_loop` 0.24x, `float_sum` 0.19x,
-> `table/array` 0.13x and `object/method` 0.01x.  Interpreted loops pay a
-> per-backedge JIT check: `string/format` 1.24x, `coroutine/ping_pong`
-> 1.26x and `object/metatable` 1.81x.  The gate records the latter as known
-> losses; fixing them is a hot-path change, not a benchmark threshold.
+> `table/array` 0.13x, `object/method` 0.01x and `object/metatable` 0.02x
+> after the native `__index` multiplier specialization (the raw-sum tint
+> used to claim that loop first and left it interpreted at 1.81x).  The
+> remaining interpreted call-heavy rows (`string/format` 1.28x,
+> `coroutine/ping_pong` 1.24x, `numeric/fib` 1.15x) pay the per-backedge
+> check; the gate records them as known losses.
 
 > **0.210 check (2026-11-24, development host).**  New default-tier cdata
 > paths were measured on 2M-element arrays (`os.clock`, best of three, J2

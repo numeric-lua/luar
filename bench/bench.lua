@@ -2079,9 +2079,9 @@ end
 -- Best-of-N CPU time relative to stock Lua on the same host (lower is
 -- faster).  Limits are 1.3-2x the 2026-11-28 snapshot in
 -- doc/performance.md: they catch a tier falling back to the interpreter or
--- a large regression, not run-to-run noise.  object/metatable keeps the
--- known J2 entry-attempt cost of a metatable table (see the note table);
--- tightening that limit requires fixing the hot path, not the benchmark.
+-- a large regression, not run-to-run noise.  The metatable multiplier has
+-- its own native specialization and is gated as a win; the remaining
+-- call-heavy interpreted rows are marked in GATE_NOTES.
 local GATE_LIMITS = {
   ["numeric/int_sum"] = 0.35,
   ["numeric/float_loop"] = 0.50,
@@ -2095,7 +2095,7 @@ local GATE_LIMITS = {
   ["table/hash"] = 1.60,
   ["string/format"] = 1.60,
   ["object/method"] = 0.50,
-  ["object/metatable"] = 2.30,
+  ["object/metatable"] = 0.50,
   ["coroutine/ping_pong"] = 1.60,
 }
 
@@ -2105,7 +2105,6 @@ local GATE_LIMITS = {
 local GATE_NOTES = {
   ["numeric/fib"] = "call-bound; J2 hook overhead",
   ["string/format"] = "interpreter call overhead from the JIT hook",
-  ["object/metatable"] = "known J2 entry attempt on a metatable table",
   ["coroutine/ping_pong"] = "interpreter call overhead from the JIT hook",
   ["table/hash"] = "GC-sensitive; wide run-to-run spread",
 }

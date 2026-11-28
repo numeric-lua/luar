@@ -30,9 +30,11 @@ FILTER=all ./bench/gate.sh            # measure everything, gate the set
 The gate preserves the current `src/.ffi`/`src/.jit` build stamps.  Override
 them explicitly with `WITH_FFI=0/1` or `WITH_JIT=0/1` on the environment.
 Limits are deliberately 1.3–2x the current snapshot: they catch a tier
-falling back to the interpreter, not run-to-run noise.  The
-`object/metatable` limit includes a known J2 entry-attempt cost documented
-in `doc/performance.md`; tightening it requires a hot-path fix.
+falling back to the interpreter, not run-to-run noise.
+`object/metatable` is gated as a win (0.02x) because the pure `__index`
+multiplier has a native specialization; losing it returns to the
+interpreted fallback and fails the gate.  The remaining call-heavy rows
+are marked as known losses in `bench.lua`.
 
 ## Quick start
 

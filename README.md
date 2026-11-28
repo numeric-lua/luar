@@ -37,10 +37,10 @@ checks the performance tier before a release.
 Luar is a drop-in replacement for the `lua` 5.5 interpreter and for
 `liblua`: same bytecode format, C API and module ABI. Outside the J2
 whitelist it runs the stock Lua 5.5 VM, but the per-backedge JIT check has
-a measurable cost: interpreter-bound workloads range from parity to about
-1.8x slower than stock Lua (`doc/performance.md` records the losses, and
-`make bench-gate` keeps them from growing). Compiled numeric for-loops are
-several times faster than stock Lua, and the kernel-bound
+a measurable cost: call-heavy interpreted workloads range from parity to
+about 1.3x slower than stock Lua (`doc/performance.md` records the losses,
+and `make bench-gate` keeps them from growing). Compiled numeric for-loops
+are several times faster than stock Lua, and the kernel-bound
 `luatorch` consumer is at LuaJIT parity; see `doc/performance.md` for both
 measurements, not just the wins.
 

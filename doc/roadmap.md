@@ -143,12 +143,13 @@ too.  Numeric branches and simple `while` loops are
 in; general traces/side exits, calls and table writes are still missing.  See
 `doc/adr/0004-j2-loop-level.md` for the scope decision.
 
-Known cost: the per-backedge JIT check makes interpreted loops 1.1–1.8x
-slower than stock Lua on call-heavy shapes (`object/metatable`,
-`string/format`, `coroutine/ping_pong`).  `make bench-gate` records the
-limits and `doc/performance.md` has the measurements.  Reducing that hook
-belongs to the 1.0 performance envelope; it is not a reason to add more
-intrinsics.
+Known cost: the per-backedge JIT check makes call-heavy interpreted loops
+(1.1–1.3x on `string/format`, `coroutine/ping_pong` and `numeric/fib`)
+slower than stock Lua.  The pure `__index` multiplier loop now uses its
+native specialization (0.02x), so it is no longer in this list.
+`make bench-gate` records the limits and `doc/performance.md` has the
+measurements.  Reducing the residual hook belongs to the 1.0 performance
+envelope; it is not a reason to add more intrinsics.
 
 
 * DynASM-based codegen for the numeric core of T1 loops: integer and float
