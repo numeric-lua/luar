@@ -3896,15 +3896,17 @@ static int ffi_array_fill (lua_State *L) {
   }
   else if (lua_type(L, 2) == LUA_TTABLE) {
     lua_Integer len = luaL_len(L, 2);
+    int hasidx = init_has_index(L, 2);
     if (len < 0)
       return luaL_error(L, "ffi.array_fill: invalid table length");
-    if ((uint64_t)soff > (uint64_t)len)
-      return luaL_error(L, "ffi.array_fill: source range exceeds table");
-    if (lua_isnoneornil(L, 3))
+    if (lua_isnoneornil(L, 3)) {
+      if ((uint64_t)soff > (uint64_t)len)
+        return luaL_error(L, "ffi.array_fill: source range exceeds table");
       n = (size_t)len - soff;
+    }
     else {
       n = array_count(L, 3, maxlen, bounded, "array_fill");
-      if ((uint64_t)soff + (uint64_t)n > (uint64_t)len)
+      if (!hasidx && (uint64_t)soff + (uint64_t)n > (uint64_t)len)
         return luaL_error(L, "ffi.array_fill: source range exceeds table");
     }
     if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
@@ -3919,14 +3921,7 @@ static int ffi_array_fill (lua_State *L) {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and
       ** released by the final lua_settop, including on error unwinding. */
-      int hasidx = 0;
-      char *tmp;
-      if (lua_getmetatable(L, 2)) {
-        lua_getfield(L, -1, "__index");
-        hasidx = !lua_isnil(L, -1);
-        lua_pop(L, 2);
-      }
-      tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
+      char *tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
       for (i = 0; i < n; i++) {
         if (hasidx) {
           lua_pushinteger(L, (lua_Integer)(soff + i) + 1);

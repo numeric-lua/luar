@@ -523,8 +523,9 @@ indexes start at 1).  String sources are copied bytewise and require a
 without its terminator, while an explicit count may include the trailing
 NUL (`count = #s + 1`).  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a metatable with
-`__index` uses the generic lookup, while plain tables (and metatables
-without `__index`) keep the fast integer lookup.  Values are converted into
+`__index` uses the generic lookup and, with an explicit `count`, does not
+require a raw sequence length, so lazy tables can be copied.  Plain tables
+(and metatables without `__index`) keep the fast integer lookup.  Values are converted into
 a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for
 struct and nested-array elements.  Identical scalar or exact-CType aggregate/pointer elements are
