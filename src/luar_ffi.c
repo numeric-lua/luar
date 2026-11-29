@@ -3423,6 +3423,9 @@ static int array_kind (lua_State *L, FFIState *S, CType *elem,
       return LUAR_ARR_BOOL;
     case CT_ENUM:
       return LUAR_ARR_ENUM;
+    case CT_STRUCT:
+    case CT_UNION:
+      return LUAR_ARR_AGG;
     case CT_INT:
       if (elem->size == 8)
         return LUAR_ARR_I64;
@@ -3508,6 +3511,15 @@ static int ffi_array_totable (lua_State *L) {
 }
 
 
+static void array_push_agg (lua_State *L, ArrayIterState *st,
+                           const char *p) {
+  int owner = lua_gettop(L) + 1;
+  lua_pushvalue(L, lua_upvalueindex(2));
+  ffi_push_ref(L, st->S, st->elem, (void *)p, owner, 0);
+  lua_remove(L, owner);
+}
+
+
 int luar_ffi_array_iter_next (lua_State *L) {
   ArrayIterState *st =
     (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
@@ -3517,7 +3529,9 @@ int luar_ffi_array_iter_next (lua_State *L) {
   p = (char *)st->base + (size_t)st->idx * st->esz;
   st->idx++;
   lua_pushinteger(L, st->idx);
-  if (!array_push_value(L, st->S, st->elem, st->kind, p))
+  if (st->kind == LUAR_ARR_AGG)
+    array_push_agg(L, st, p);
+  else if (!array_push_value(L, st->S, st->elem, st->kind, p))
     return luaL_error(L, "ffi.array_iter: unsupported element type");
   return 2;
 }
@@ -3531,7 +3545,9 @@ int luar_ffi_array_values_next (lua_State *L) {
     return 0;
   p = (char *)st->base + (size_t)st->idx * st->esz;
   st->idx++;
-  if (!array_push_value(L, st->S, st->elem, st->kind, p))
+  if (st->kind == LUAR_ARR_AGG)
+    array_push_agg(L, st, p);
+  else if (!array_push_value(L, st->S, st->elem, st->kind, p))
     return luaL_error(L, "ffi.array_values: unsupported element type");
   return 1;
 }
@@ -3592,8 +3608,8 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   size_t n;
   size_t esz;
   size_t off;
-  if (numeric && kind == LUAR_ARR_BOOL)
-    luaL_error(L, "ffi.%s: bool elements are not numeric", name);
+  if (numeric && (kind == LUAR_ARR_BOOL || kind == LUAR_ARR_AGG))
+    luaL_error(L, "ffi.%s: non-scalar elements are not numeric", name);
   off = array_offset(L, 3, maxlen, bounded, name);
   n = array_count_from(L, 2, maxlen, bounded, off, name);
   esz = ffi_type_size(elem);

@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_iter` and `ffi.array_values` yield struct/union elements as
+  cdata references into the source array, with the source kept alive by
+  each reference.  `array_totable` and `array_numbers` still reject
+  aggregate elements.
 - `ffi.array_string(a [, count [, offset]])` extracts a bounded Lua string
   from a 1-byte integer array/pointer, preserving embedded NULs and
   rejecting wider or boolean elements.
@@ -21,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
+  field access, pointer/offset slices, empty ranges, source lifetime and
+  the numeric/totable rejections.
 - `tests/ffi/329_bool_index_tfor.lua` and
   `tests/ffi/330_i64_index_tfor.lua` cover signed/unsigned 64-bit and bool
   index-only traces, offsets, pointers, false values, empty slices and the

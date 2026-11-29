@@ -25,7 +25,8 @@ enum {
   LUAR_ARR_UINT = 3,
   LUAR_ARR_I64 = 4,
   LUAR_ARR_F32 = 5,
-  LUAR_ARR_F64 = 6
+  LUAR_ARR_F64 = 6,
+  LUAR_ARR_AGG = 7	/* struct/union reference */
 };
 
 #define LUAR_ARRAY_ITER_MAGIC 0x41524954u  /* "ARIT" */
