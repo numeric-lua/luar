@@ -3767,6 +3767,14 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
         memcpy(&d, value_addr(src), sizeof(d));
         iszero = d == 0.0;
       }
+      else if (sct->kind == CT_STRUCT || sct->kind == CT_UNION ||
+               sct->kind == CT_ARRAY) {
+        const unsigned char *p = (const unsigned char *)value_addr(src);
+        size_t j, sz = ffi_type_size(sct);
+        iszero = (sz != FFI_SIZE_UNKNOWN);
+        for (j = 0; iszero && j < sz; j++)
+          iszero = (p[j] == 0);
+      }
     }
     if (iszero) {
       memset((char *)base + off * esz, 0, n * esz);
