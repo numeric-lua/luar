@@ -154,6 +154,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/380_array_fill_single_fuzz.lua` drives deterministic
+  one-element scalar, struct, pointer, metatable and error fills.
 - `tests/ffi/379_array_fill_table_aggregate_once.lua` covers one-lookup
   aggregate table values, offsets, exact cdata, temporary conversion and
   atomic errors.
