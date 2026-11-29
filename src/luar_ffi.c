@@ -3725,14 +3725,19 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     luaL_error(L, "ffi.array_fill: count is too large");
   if (n > 0 && soff != 0)
     luaL_error(L, "ffi.array_fill: source offset requires an array source");
-  if (n > 0 && base == NULL)
+  if (n == 0)
+    return;
+  if (base == NULL)
     luaL_error(L, "ffi.array_fill: NULL pointer");
-  for (i = 0; i < n; i++) {
-    char *dp = (char *)base + (off + i) * esz;
+  {
+    /* Convert the repeated value once, then copy the element pattern. */
+    char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
     lua_pushvalue(L, srcidx);
-    if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
-      ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
+    if (!ffi_try_set_value(elem, tmp, s2v(L->top.p - 1)))
+      ffi_convert(L, S, elem, tmp, lua_gettop(L), "array assignment");
     L->top.p--;
+    for (i = 0; i < n; i++)
+      memcpy((char *)base + (off + i) * esz, tmp, esz);
   }
 }
 

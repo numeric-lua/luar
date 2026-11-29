@@ -529,7 +529,8 @@ element by element with the same assignment rules (so `int32_t[]` can fill
 CType is rejected even when the element sizes match; object pointers and
 `void *` remain interchangeable, matching C assignment.
 `src_offset` applies to table, string and cdata-array sources; repeated
-scalars and a `nil` zero-fill reject a non-zero source offset.  `count`
+scalars and a `nil` zero-fill reject a non-zero source offset.  A repeated
+scalar is converted once and then copied as an element pattern.  `count`
 defaults to the table or bounded source length; the destination range must
 fit the array, and a NULL pointer or an unconvertible value raises an
 error; a zero-length fill skips source type/range/offset and NULL checks

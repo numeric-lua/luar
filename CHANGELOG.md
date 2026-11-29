@@ -58,6 +58,13 @@ the runtime, while the Lua language surface follows upstream Lua.
   match; the raw `memmove` path requires the exact same CType.  Object
   pointers and `void *` stay interchangeable, as in C assignment.
 
+### Changed
+
+- `ffi.array_fill` converts a repeated number/boolean/cdata scalar once and
+  fills the destination with the resulting element pattern; 1M `int32_t`
+  fills drop from ~6.7 ms to ~2.9 ms and 1M `double` fills from ~4.4 ms to
+  ~2.5 ms on this host.
+
 ### JIT
 
 - J4 TFOR accepts index-only `ffi.array_iter` loops over `_Bool`, all
@@ -74,6 +81,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/349_array_fill_scalar_pattern.lua` covers repeated scalar
+  pattern fills, offsets, cdata conversion, pointers and count errors.
 - `tests/ffi/348_array_fill_atomic.lua` covers failed scalar/struct table
   conversions leaving the destination untouched and successful offset
   fills.
