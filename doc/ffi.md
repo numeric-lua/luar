@@ -517,9 +517,11 @@ indexes start at 1).  String sources are copied bytewise and require a
 1-byte integer destination.  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values use the normal FFI assignment conversions, including
 cdata scalars and aggregate tables/strings for struct and nested-array
-elements.  Identical cdata elements are copied with `memmove`; other
-numeric scalar cdata elements are converted element by element with the
-same assignment rules (so `int32_t[]` can fill `double[]` and vice versa).
+elements.  Identical scalar or exact-CType aggregate/pointer elements are
+copied with `memmove`; other numeric scalar cdata elements are converted
+element by element with the same assignment rules (so `int32_t[]` can fill
+`double[]` and vice versa).  A different struct, union, array or pointer
+CType is rejected even when the element sizes match.
 `count` defaults to the table or bounded source length; the destination
 range must fit the array, and a NULL pointer or an unconvertible value
 raises an error.  The call returns `a`:

@@ -3821,6 +3821,11 @@ static int ffi_array_fill (lua_State *L) {
                               &sbounded);
     int same = (selem->kind == elem->kind && selem->size == elem->size &&
                 selem->is_unsigned == elem->is_unsigned);
+    /* Aggregates and pointers are only interchangeable with the exact same
+    ** CType; equal size is not enough for a raw memmove. */
+    if (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
+        elem->kind == CT_ARRAY || elem->kind == CT_POINTER)
+      same = (selem == elem);
     if (lua_isnoneornil(L, 3)) {
       if (!sbounded)
         return luaL_error(L, "ffi.array_fill: count required for a pointer");
@@ -3841,6 +3846,9 @@ static int ffi_array_fill (lua_State *L) {
       lua_settop(L, 1);
       return 1;
     }
+    if (!same && (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
+                  elem->kind == CT_ARRAY || elem->kind == CT_POINTER))
+      return luaL_error(L, "ffi.array_fill: incompatible source element type");
     if (same) {
       memmove((char *)base + off * esz,
               (char *)sbase + soff * esz, sn * esz);

@@ -19,6 +19,12 @@ the runtime, while the Lua language surface follows upstream Lua.
   from a 1-byte integer array/pointer, preserving embedded NULs and
   rejecting wider or boolean elements.
 
+### Fixed
+
+- `ffi.array_fill` rejects cdata sources whose struct, union, array or
+  pointer element type differs from the destination, even when the sizes
+  match; the raw `memmove` path now requires the exact same CType.
+
 ### JIT
 
 - J4 TFOR accepts index-only `ffi.array_iter` loops over `_Bool`, all
@@ -35,6 +41,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/338_array_fill_type_check.lua` covers same-size but
+  different struct/union/array/pointer element types, plus the same-type
+  copy path.
 - `tests/ffi/337_funcptr_iter.lua` covers callable function-pointer
   elements in all three bulk APIs, pointers/offsets, NULL entries and
   numeric rejection.
