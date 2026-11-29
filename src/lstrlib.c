@@ -24,6 +24,8 @@
 
 #include "lauxlib.h"
 #include "lualib.h"
+
+#include "luar_core_hooks.h"
 #include "llimits.h"
 
 
@@ -1898,3 +1900,14 @@ LUAMOD_API int luaopen_string (lua_State *L) {
   return 1;
 }
 
+
+
+/* LUAR: identity/call helpers for the FFI string.format wrapper. */
+LUAI_FUNC int luar_strlib_is_builtin_format (lua_State *L, int idx) {
+  return lua_tocfunction(L, idx) == str_format;
+}
+
+
+LUAI_FUNC int luar_strlib_format (lua_State *L) {
+  return str_format(L);
+}

@@ -376,6 +376,7 @@ typedef struct global_State {
   void *luar_ffi_mt;  /* LUAR: cdata metatable for the VM index fast path */
   lu_byte luar_ffi_type_fast;  /* LUAR: global type() is the builtin */
   lu_byte luar_ffi_tonumber_fast;  /* LUAR: global tonumber() is builtin */
+  lu_byte luar_ffi_format_fast;  /* LUAR: string.format is builtin */
 } global_State;
 
 

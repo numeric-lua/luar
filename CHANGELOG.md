@@ -4,6 +4,17 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.248.0] — 2026-11-28
+
+### Changed
+
+- When `string.format` is still the base builtin, the FFI wrapper calls the
+  formatter directly after its cdata rewrite instead of going through
+  `lua_call`/the registry.  The 50,000-call gate workload drops from
+  ~35.2 to ~30.7 ms, and argument errors name `format` instead of `?`,
+  matching stock Lua.  Cdata formatting and non-builtin overrides are
+  unchanged.
+
 ## [0.247.0] — 2026-11-28
 
 ### Changed

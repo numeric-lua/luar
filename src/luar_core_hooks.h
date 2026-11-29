@@ -12,5 +12,7 @@
 /* True when the value at 'idx' is the base library's built-in type(). */
 int luar_baselib_is_builtin_type (lua_State *L, int idx);
 int luar_baselib_is_builtin_tonumber (lua_State *L, int idx);
+int luar_strlib_is_builtin_format (lua_State *L, int idx);
+int luar_strlib_format (lua_State *L);
 
 #endif

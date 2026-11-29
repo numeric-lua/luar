@@ -383,6 +383,13 @@ drops from ~84 ms to ~47 ms, `tonumber` on numbers from ~109 to ~40 ms and
 on strings from ~112 to ~49 ms; a luatorch `tensor:iter`/`totable` check
 drops further from ~175/186 ms to ~137/144 ms.
 
+The `string.format` wrapper also calls the builtin formatter directly when
+`string.format` is still the base function, after any cdata rewrite.  This
+removes the `lua_call`/registry round trip and makes argument errors name
+`format` instead of `?`, matching stock Lua.  The 50,000-call gate
+benchmark drops from ~35.2 ms to ~30.7 ms; cdata `%d`/`%s`/`%q` rewriting
+and non-builtin overrides are unchanged.
+
 ### scalars, pointers, int64 and comparison semantics
 
 C conversions follow C truncation/width rules: `ffi.new("uint8_t", 300)`

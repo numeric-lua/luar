@@ -33,4 +33,7 @@ H.raises(function () return string.format("%f", d) end, "number expected")
 H.raises(function () return string.format("%d", 1.5) end,
          "number has no integer representation")
 
+-- The builtin fast path reports the stock function name, not '?'.
+H.raises(function () return string.format("%d", "x") end, "to 'format'")
+
 print("ffi/09_format ok")

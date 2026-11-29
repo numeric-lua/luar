@@ -3659,7 +3659,7 @@ static int ffi_lua_tonumber (lua_State *L) {
 ** cdata arguments according to their conversion specifier, then delegate.
 */
 static int ffi_lua_format (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
+  FFIState *S;
   int n = lua_gettop(L);
   size_t len = 0, i = 0;
   const char *fmt = NULL;
@@ -3676,6 +3676,7 @@ static int ffi_lua_format (lua_State *L) {
     if (!hascdata)
       goto callorig;
   }
+  S = ffi_getstate(L);
   while (fmt != NULL && i < len) {
     char conv;
     if (fmt[i] != '%') { i++; continue; }
@@ -3717,6 +3718,8 @@ static int ffi_lua_format (lua_State *L) {
     arg++;
   }
 callorig:
+  if (G(L)->luar_ffi_format_fast)
+    return luar_strlib_format(L);
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_format");
   lua_insert(L, 1);
   lua_call(L, n, LUA_MULTRET);
@@ -3771,6 +3774,7 @@ static void install_type_wrapper (lua_State *L) {
       (lu_byte)luar_baselib_is_builtin_tonumber(L, -1);
     lua_pop(L, 1);
   }
+  G(L)->luar_ffi_format_fast = 0;
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_format");
   if (!lua_isfunction(L, -1)) {
     lua_pop(L, 1);
@@ -3778,6 +3782,8 @@ static void install_type_wrapper (lua_State *L) {
     if (lua_istable(L, -1)) {
       lua_getfield(L, -1, "format");
       if (lua_isfunction(L, -1)) {
+        G(L)->luar_ffi_format_fast =
+          (lu_byte)luar_strlib_is_builtin_format(L, -1);
         lua_pushvalue(L, -1);
         lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_format");
         lua_pushcfunction(L, ffi_lua_format);
@@ -3788,6 +3794,8 @@ static void install_type_wrapper (lua_State *L) {
     lua_pop(L, 1);
   }
   else {
+    G(L)->luar_ffi_format_fast =
+      (lu_byte)luar_strlib_is_builtin_format(L, -1);
     lua_pop(L, 1);
   }
 }

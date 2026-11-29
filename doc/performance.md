@@ -1,3 +1,11 @@
+> **0.248.0 string.format check (2026-11-28, development host).**
+> When `string.format` is still the base builtin, the FFI wrapper calls
+> the formatter directly after its cdata rewrite, avoiding the
+> `lua_call`/registry round trip.  The 50,000-call `string/format` gate
+> workload drops from 35.2 to 30.7 ms (~13%), and argument errors now name
+> `format` instead of `?`, matching stock Lua.  Cdata formatting and user
+> overrides are unchanged.
+>
 > **0.247.0 type/tonumber check (2026-11-28, development host).**
 > When the globals are still the builtins at FFI install time, the wrappers
 > avoid the original `lua_call`: 1M `type` calls drop from 84.2 to 47.2 ms,
