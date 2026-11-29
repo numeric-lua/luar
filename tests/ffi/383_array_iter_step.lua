@@ -34,7 +34,7 @@ do
   for _, v in ffi.array_iter(p, 2, 2, 2) do sum = sum + v end
   H.eq(sum, 6, "pointer step sum")
   H.raises(function () ffi.array_iter(p, 2, 0, 0) end,
-           "step must be positive")
+           "step must be non%-zero")
 end
 
 do

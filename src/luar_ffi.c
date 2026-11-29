@@ -3504,45 +3504,6 @@ static size_t array_count_signed (lua_State *L, int arg, size_t maxlen,
 }
 
 
-static size_t array_step (lua_State *L, int arg, const char *what) {
-  lua_Integer step;
-  if (lua_isnoneornil(L, arg))
-    return 1;
-  step = luaL_checkinteger(L, arg);
-  if (step < 1)
-    luaL_error(L, "ffi.%s: step must be positive", what);
-  if ((uint64_t)step > (uint64_t)INT_MAX)
-    luaL_error(L, "ffi.%s: step is too large", what);
-  return (size_t)step;
-}
-
-
-static size_t array_count_strided (lua_State *L, int arg, size_t maxlen,
-                                   int bounded, size_t off, size_t step,
-                                   const char *what) {
-  lua_Integer n;
-  if (lua_isnoneornil(L, arg)) {
-    if (!bounded) {
-      luaL_error(L, "ffi.%s: count required for a pointer", what);
-      return 0;
-    }
-    return (maxlen - off + step - 1) / step;
-  }
-  n = luaL_checkinteger(L, arg);
-  if (n < 0)
-    luaL_error(L, "ffi.%s: count must be non-negative", what);
-  if (n > (lua_Integer)INT_MAX)
-    luaL_error(L, "ffi.%s: count is too large", what);
-  if (n > 0 && bounded &&
-      (uint64_t)off + ((uint64_t)n - 1) * (uint64_t)step >= (uint64_t)maxlen) {
-    if (step == 1)
-      luaL_error(L, "ffi.%s: count exceeds array length", what);
-    luaL_error(L, "ffi.%s: range exceeds array length", what);
-  }
-  return (size_t)n;
-}
-
-
 static int array_kind (lua_State *L, FFIState *S, CType *elem,
                        const char *what) {
   switch (elem->kind) {
@@ -3682,7 +3643,8 @@ int luar_ffi_array_iter_next (lua_State *L) {
   char *p;
   if (st == NULL || st->idx >= st->count)
     return 0;
-  p = (char *)st->base + (size_t)st->idx * st->step * st->esz;
+  p = (char *)st->base +
+      (ptrdiff_t)st->idx * (ptrdiff_t)st->step * (ptrdiff_t)st->esz;
   st->idx++;
   lua_pushinteger(L, st->idx);
   if (st->kind == LUAR_ARR_AGG)
@@ -3701,7 +3663,8 @@ int luar_ffi_array_values_next (lua_State *L) {
   char *p;
   if (st == NULL || st->idx >= st->count)
     return 0;
-  p = (char *)st->base + (size_t)st->idx * st->step * st->esz;
+  p = (char *)st->base +
+      (ptrdiff_t)st->idx * (ptrdiff_t)st->step * (ptrdiff_t)st->esz;
   st->idx++;
   if (st->kind == LUAR_ARR_AGG)
     array_push_agg(L, st, p);
@@ -3748,7 +3711,8 @@ int luar_ffi_array_numbers_next (lua_State *L) {
   char *p;
   if (st == NULL || st->idx >= st->count)
     return 0;
-  p = (char *)st->base + (size_t)st->idx * st->step * st->esz;
+  p = (char *)st->base +
+      (ptrdiff_t)st->idx * (ptrdiff_t)st->step * (ptrdiff_t)st->esz;
   st->idx++;
   if (!array_push_number(L, st, p))
     return luaL_error(L, "ffi.array_numbers: unsupported element type");
@@ -3767,13 +3731,14 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   int kind = array_kind(L, S, elem, name);
   size_t n;
   size_t esz;
-  size_t off, step;
+  size_t off;
+  ptrdiff_t step;
   if (numeric && (kind == LUAR_ARR_BOOL || kind == LUAR_ARR_AGG ||
                   kind == LUAR_ARR_PTR))
     luaL_error(L, "ffi.%s: non-scalar elements are not numeric", name);
   off = array_offset(L, 3, maxlen, bounded, name);
-  step = array_step(L, 4, name);
-  n = array_count_strided(L, 2, maxlen, bounded, off, step, name);
+  step = array_step_signed(L, 4, name);
+  n = array_count_signed(L, 2, maxlen, bounded, off, step, name);
   esz = ffi_type_size(elem);
   ArrayIterState *st;
   if (n > 0 && base == NULL)
@@ -3788,7 +3753,7 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   st->idx = 0;
   st->count = (lua_Integer)n;
   st->esz = esz;
-  st->step = step;
+  st->step = (lua_Integer)step;
   st->kind = kind;
   st->width = (uint8_t)elem->size;
   st->is_unsigned = elem->is_unsigned;

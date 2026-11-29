@@ -365,7 +365,8 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   }
   if (st->kind == LUAR_ARR_I64 && !is_numbers)
     return 0;  /* needs a cdata allocation */
-  p = (const char *)st->base + (size_t)st->idx * st->step * st->esz;
+  p = (const char *)st->base +
+      (ptrdiff_t)st->idx * (ptrdiff_t)st->step * (ptrdiff_t)st->esz;
   if (is_numbers && st->kind == LUAR_ARR_I64) {
     if (st->is_unsigned) {
       uint64_t u;

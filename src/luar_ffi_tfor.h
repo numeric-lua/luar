@@ -40,7 +40,7 @@ typedef struct ArrayIterState {
   lua_Integer idx;
   lua_Integer count;
   size_t esz;
-  size_t step;		/* element stride, default 1 */
+  lua_Integer step;	/* signed element stride, default 1 */
   int kind;
   uint8_t width;	/* element width in bytes (1/2/4/8) */
   uint8_t is_unsigned;
