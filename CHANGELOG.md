@@ -22,9 +22,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### JIT
 
 - J4 TFOR accepts index-only `ffi.array_iter` loops over `_Bool`, all
-  64-bit elements and struct/union arrays.  Those shapes never materialise
-  the element value, so the native step only advances the slice-relative
-  index.  Value loops keep their existing interpreter/reference paths.
+  64-bit elements, pointer arrays and struct/union arrays.  Those shapes
+  never materialise the element value, so the native step only advances
+  the slice-relative index.  Value loops keep their existing
+  interpreter/reference paths.
 
 ### Tests
 
@@ -34,6 +35,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/335_pointer_index_tfor.lua` covers index-only pointer traces,
+  pointer sources, offsets, empty slices and the unchanged value path.
 - `tests/ffi/334_pointer_iter.lua` covers pointer elements in
   `array_iter`/`array_values`/`array_totable`, NULL entries, offsets,
   pointer sources and the numeric/function-pointer rejections.
