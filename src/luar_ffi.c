@@ -3951,9 +3951,15 @@ static int ffi_array_fill (lua_State *L) {
         return luaL_error(L, "ffi.array_fill: invalid table length");
     }
     if (lua_isnoneornil(L, 3)) {
-      if ((uint64_t)soff > (uint64_t)len)
-        return luaL_error(L, "ffi.array_fill: source range exceeds table");
-      n = (size_t)len - soff;
+      if (hasidx && bounded && len == 0) {
+        /* A lazy __index table without __len fills the destination. */
+        n = maxlen - off;
+      }
+      else {
+        if ((uint64_t)soff > (uint64_t)len)
+          return luaL_error(L, "ffi.array_fill: source range exceeds table");
+        n = (size_t)len - soff;
+      }
     }
     else {
       n = array_count(L, 3, maxlen, bounded, "array_fill");
