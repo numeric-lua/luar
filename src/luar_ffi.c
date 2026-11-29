@@ -3456,7 +3456,10 @@ static int ffi_array_totable (lua_State *L) {
 }
 
 
+#define LUAR_ARRAY_ITER_MAGIC 0x41524954u  /* "ARIT" */
+
 typedef struct ArrayIterState {
+  uint32_t magic;
   void *base;
   FFIState *S;
   CType *elem;
@@ -3511,6 +3514,7 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.%s: NULL pointer", name);
   st = (ArrayIterState *)lua_newuserdatauv(L, sizeof(ArrayIterState), 0);
+  st->magic = LUAR_ARRAY_ITER_MAGIC;
   st->base = base;
   st->S = S;
   st->elem = elem;
@@ -3531,6 +3535,107 @@ static int ffi_array_iter (lua_State *L) {
 
 static int ffi_array_values (lua_State *L) {
   return array_iter_create(L, array_values_next, "array_values");
+}
+
+
+/* LUAR: interpreter fast path for the generic-for call of our bulk
+** iterators.  The C closure is recognized by function pointer and state
+** magic; only scalar elements are handled.  This avoids luaD_call and the
+** Lua stack conversion for every element while preserving the TFORCALL
+** result-slot protocol.  8-byte elements (cdata allocation) fall back. */
+static int ffi_tfor_value (ArrayIterState *st, const char *p, TValue *out) {
+  switch (st->kind) {
+    case LUAR_ARR_BOOL:
+      if (ffi_load_uint(p, st->elem->size) != 0)
+        setbtvalue(out);
+      else
+        setbfvalue(out);
+      return 1;
+    case LUAR_ARR_ENUM:
+      setivalue(out, (lua_Integer)ffi_load_uint(p, st->elem->size));
+      return 1;
+    case LUAR_ARR_INT:
+      setivalue(out, (lua_Integer)ffi_load_int(p, st->elem->size));
+      return 1;
+    case LUAR_ARR_UINT:
+      setivalue(out, (lua_Integer)ffi_load_uint(p, st->elem->size));
+      return 1;
+    case LUAR_ARR_F32: {
+      float f;
+      memcpy(&f, p, sizeof(f));
+      setfltvalue(out, (lua_Number)f);
+      return 1;
+    }
+    case LUAR_ARR_F64: {
+      double d;
+      memcpy(&d, p, sizeof(d));
+      setfltvalue(out, (lua_Number)d);
+      return 1;
+    }
+    default:
+      return 0;
+  }
+}
+
+
+int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
+  TValue *fv = s2v(ra);
+  /* A call/return debug hook must see the iterator call; fall back. */
+  if ((L->hookmask & (LUA_MASKCALL | LUA_MASKRET)) != 0)
+    return 0;
+  CClosure *cl;
+  TValue *uv;
+  Udata *u;
+  ArrayIterState *st;
+  const char *p;
+  int j;
+  if (nres < 1 || !ttisCclosure(fv))
+    return 0;
+  cl = clCvalue(fv);
+  if (cl->f == array_values_next) {
+    if (nres < 1) return 0;
+  }
+  else if (cl->f == array_iter_next) {
+    if (nres < 2) return 0;
+  }
+  else
+    return 0;
+  if (cl->nupvalues < 1)
+    return 0;
+  uv = &cl->upvalue[0];
+  if (!ttisfulluserdata(uv))
+    return 0;
+  u = uvalue(uv);
+  if (u->len < sizeof(ArrayIterState))
+    return 0;
+  st = (ArrayIterState *)getudatamem(u);
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind == LUAR_ARR_I64)
+    return 0;
+  if (st->idx >= st->count) {
+    setnilvalue(s2v(ra + 3));
+    for (j = 4; j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+    L->top.p = ra + 3 + nres;
+    return 1;
+  }
+  p = (const char *)st->base + (size_t)st->idx * st->esz;
+  if (cl->f == array_values_next) {
+    if (!ffi_tfor_value(st, p, s2v(ra + 3)))
+      return 0;
+    for (j = 4; j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+  }
+  else {
+    lua_Integer idx = st->idx + 1;
+    if (!ffi_tfor_value(st, p, s2v(ra + 4)))
+      return 0;
+    setivalue(s2v(ra + 3), idx);
+    for (j = 5; j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+  }
+  st->idx++;
+  L->top.p = ra + 3 + nres;
+  return 1;
 }
 
 

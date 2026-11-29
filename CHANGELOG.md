@@ -17,6 +17,24 @@ the runtime, while the Lua language surface follows upstream Lua.
   iterator and `ffi/cdata_index_sum` for the interpreted cdata index fast
   path; both are skipped outside a Luar FFI build.
 
+## Unreleased
+
+### Changed
+
+- The interpreter recognizes generic-for calls of `ffi.array_values` and
+  `ffi.array_iter` in `OP_TFORCALL` and produces their result slots
+  directly, bypassing `luaD_call` for scalar elements.  1M float32:
+  `array_values` 17.6 -> 10.2 ms, `array_iter` 19.8 -> 10.5 ms.  8-byte
+  elements, other iterators and active call/return debug hooks use the
+  regular C call; manual iteration and variable-count semantics are
+  unchanged.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` covers one/two/three-variable
+  generic-for loops, break, int64 fallback and the debug-hook fallback in
+  addition to the bulk iterator cases.
+
 ## [0.251.0] — 2026-11-28
 
 ### Added

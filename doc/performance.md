@@ -1,3 +1,12 @@
+> **0.252.0 bulk TFORCALL check (2026-11-28, development host).**
+> The interpreter now recognizes the `ffi.array_values`/`ffi.array_iter`
+> C closures in `OP_TFORCALL` and produces their result slots directly.
+> On 1M float32 `array_values` sums in 10.2 ms (from 17.6) and
+> `array_iter` in 10.5 ms (from 19.8), about 10 ns/element and ~13x faster
+> than luatorch's `tensor:iter` on the same data.  This is a narrow bulk-
+> iterator path, not a generic TFOR trace; 8-byte elements and active
+> call/return debug hooks fall back to the regular C call.
+>
 > **0.251.0 value-iterator check (2026-11-28, development host).**
 > `ffi.array_values` is the value-only companion of `ffi.array_iter` for
 > `for v in ...` loops.  On 1M float32 it sums in 17.6 ms (17.6 ns/element)

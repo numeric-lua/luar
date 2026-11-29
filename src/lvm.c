@@ -2069,6 +2069,16 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
            return will be the new value for the control variable.
         */
         StkId ra = RA(i);
+#if defined(LUAR_FFI_HOOKS)
+        /* LUAR: the bulk array iterators are simple C closures whose state
+        ** is self-contained.  Produce their TFORCALL results directly and
+        ** fall back to the generic call for every other iterator. */
+        if (luar_ffi_try_tforcall(L, ra, GETARG_C(i))) {
+          i = *(pc++);
+          lua_assert(GET_OPCODE(i) == OP_TFORLOOP && ra == RA(i));
+          goto l_tforloop;
+        }
+#endif
         setobjs2s(L, ra + 5, ra + 3);  /* copy the control variable */
         setobjs2s(L, ra + 4, ra + 1);  /* copy state */
         setobjs2s(L, ra + 3, ra);  /* copy function */

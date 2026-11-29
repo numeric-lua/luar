@@ -496,6 +496,15 @@ the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
+The interpreter recognizes generic-for calls of these two closures in
+`OP_TFORCALL` and advances their state directly, bypassing `luaD_call` and
+the Lua stack conversion for scalar elements.  It is not a general TFOR
+trace: 8-byte elements fall back to the regular C call, and a call/return
+debug hook also forces the regular path so hooks still see the iterator.
+On 1M float32 this takes `array_values` from ~17.6 to ~10.2 ms and
+`array_iter` from ~19.8 to ~10.5 ms (~10 ns/element); manual iteration and
+all result-slot/variable-count semantics are unchanged.
+
 For a plain numeric loop over an array, direct indexing remains faster
 because J2 compiles the loop; the bulk helpers target iterator/`totable`
 patterns and data materialisation.  The iterator keeps its entire state in

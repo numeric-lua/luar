@@ -119,6 +119,47 @@ for _ = 1, 4 do vit() end
 H.eq(select("#", vit()), 0, "values exhausted")
 H.raises(function () ffi.array_values(p) end, "count required")
 
+-- Generic-for variable counts and results.
+local v3a, v3b, v3c = 0, 0, 0
+for a, b, c in ffi.array_values(i32) do
+  v3a, v3b, v3c = v3a + a, v3b + (b or 0), v3c + (c or 0)
+end
+H.eq(v3a, 15, "values first var")
+H.eq(v3b, 0, "values second var nil")
+H.eq(v3c, 0, "values third var nil")
+
+local i3a, i3b, i3c = 0, 0, 0
+for a, b, c in ffi.array_iter(i32) do
+  i3a, i3b, i3c = i3a + a, i3b + b, i3c + (c or 0)
+end
+H.eq(i3a, 15, "iter index sum")
+H.eq(i3b, 15, "iter value sum")
+H.eq(i3c, 0, "iter third var nil")
+
+local broke = 0
+for v in ffi.array_values(i32) do
+  broke = broke + 1
+  if broke == 2 then break end
+end
+H.eq(broke, 2, "values break")
+
+-- 8-byte elements fall back to the regular C call.
+local i64sum = 0
+for _, v in ffi.array_iter(i64) do i64sum = i64sum + tonumber(v) end
+H.eq(i64sum, -1, "iter int64 fallback")
+local i64vals = 0
+for v in ffi.array_values(i64) do i64vals = i64vals + tonumber(v) end
+H.eq(i64vals, -1, "values int64 fallback")
+
+-- With a call hook active, the iterator call must still be visible.
+local hook_calls = 0
+debug.sethook(function (ev) if ev == "call" then hook_calls = hook_calls + 1 end end, "c")
+local hooked_sum = 0
+for v in ffi.array_values(i32) do hooked_sum = hooked_sum + v end
+debug.sethook()
+H.eq(hooked_sum, 15, "hooked values sum")
+H.check(hook_calls > 0, "iterator call hook visible")
+
 -- The iterator keeps the source array alive through its upvalue.
 local kept
 do

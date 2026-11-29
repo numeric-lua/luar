@@ -58,6 +58,12 @@ int luar_ffi_try_set_field (lua_State *L, const TValue *t, const char *name,
 }
 
 
+int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
+  (void)L; (void)ra; (void)nres;
+  return 0;
+}
+
+
 LUALIB_API int luaopen_ffi (lua_State *L) {
   return luaL_error(L, "Luar: this build has no FFI support "
                        "(rebuild with WITH_FFI=1 and libffi)");
