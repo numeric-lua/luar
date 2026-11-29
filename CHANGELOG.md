@@ -29,8 +29,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Fixed
 
 - `ffi.array_fill` reads table sources through normal Lua indexing, so
-  `__len`/`__index` metamethods are honoured while plain tables keep the
-  fast path.
+  `__index` is honoured; plain tables and metatables without `__index`
+  keep the fast integer lookup.
 
 - `ffi.array_fill` converts table elements into a temporary buffer before
   committing, so a failed conversion no longer leaves a partially written
@@ -85,8 +85,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
-- `tests/ffi/351_array_fill_atomic_offsets.lua` covers metamethod table
-  sources, offsets, atomic errors and short-source rejection.
+- `tests/ffi/351_array_fill_atomic_offsets.lua` covers `__index`/`__len`
+  table sources, metatables without `__index`, offsets, atomic errors and
+  short-source rejection.
 - `tests/ffi/350_array_fill_pattern_double.lua` covers the doubling path
   for scalar, struct and small/odd ranges plus offsets and bounds.
 - `tests/ffi/349_array_fill_scalar_pattern.lua` covers repeated scalar

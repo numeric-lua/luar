@@ -46,6 +46,14 @@ do
 end
 
 do
+  local base = setmetatable({1, 2}, {__len = function () return 2 end})
+  local a = ffi.new("int[2]")
+  ffi.array_fill(a, base)
+  H.eq(a[0], 1, "metatable without __index first")
+  H.eq(a[1], 2, "metatable without __index second")
+end
+
+do
   local base = setmetatable({}, {
     __len = function () return 2 end,
     __index = function (_, k) if k == 1 then return 4 end return nil end,

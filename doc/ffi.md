@@ -519,9 +519,10 @@ indexes start at 1).  String sources are copied bytewise and require a
 1-byte integer destination; the default `count` copies the string bytes
 without its terminator, while an explicit count may include the trailing
 NUL (`count = #s + 1`).  A repeated source defaults to the remaining
-destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing (including `__len` and
-`__index`) and converted into a temporary buffer first, so a bad element
-leaves the destination untouched; they use the normal FFI assignment
+destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a metatable with
+`__index` uses the generic lookup, while plain tables (and metatables
+without `__index`) keep the fast integer lookup.  Values are converted into
+a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for
 struct and nested-array elements.  Identical scalar or exact-CType aggregate/pointer elements are
 copied with `memmove`; other numeric scalar cdata elements are converted

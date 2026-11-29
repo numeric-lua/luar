@@ -3893,13 +3893,16 @@ static int ffi_array_fill (lua_State *L) {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and
       ** released by the final lua_settop, including on error unwinding. */
-      int hasmt = lua_getmetatable(L, 2);
+      int hasidx = 0;
       char *tmp;
-      if (hasmt)
-        lua_pop(L, 1);
+      if (lua_getmetatable(L, 2)) {
+        lua_getfield(L, -1, "__index");
+        hasidx = !lua_isnil(L, -1);
+        lua_pop(L, 2);
+      }
       tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
       for (i = 0; i < n; i++) {
-        if (hasmt) {
+        if (hasidx) {
           lua_pushinteger(L, (lua_Integer)(soff + i) + 1);
           lua_gettable(L, 2);
         }
