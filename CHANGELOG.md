@@ -132,6 +132,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/371_init_fuzz.lua` drives deterministic randomized array,
+  struct, union, nested and empty-array initializer checks.
 - `tests/ffi/370_funcptr_bulk.lua` covers function-pointer arrays in
   `array_iter`/`array_values`/`array_totable`, the index-only J4 trace and
   same-type `array_fill` block copies.
