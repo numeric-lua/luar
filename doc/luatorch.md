@@ -9,7 +9,9 @@ A ready-to-apply copy is `contrib/luatorch-bulk.patch` (run
 `git -C luatorch apply ../luar/contrib/luatorch-bulk.patch`; the patch was
 checked with `git apply --check` against luatorch 0.34).  It was also
 applied on the real checkout at `luatorch` main `e8c3af4`, branch
-`luar-bulk-adoption` (commit `1221238`), with Luar 0.260.1: the semantic
+`luar-bulk-adoption` (commit `1221238`, pushed to
+<https://github.com/numeric-lua/luatorch/tree/luar-bulk-adoption>), with
+Luar 0.260.1: the semantic
 checks passed and the measured int64 path was `iter` 11.7 ms and
 `totable` 7.2 ms on 1M elements (12.2 -> 2.6 ms for `iter` with
 `jit.opt.start("ir=1")`, ~4.7x).  The full luatorch benchmark was not run
