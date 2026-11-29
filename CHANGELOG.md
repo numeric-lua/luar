@@ -4,6 +4,14 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tooling
+
+- Add `table/ipairs` and `table/pairs` benchmarks (1M array) to record the
+  baseline for future TFOR work.  A direct `OP_TFORCALL` experiment for
+  these builtins showed no gain and was reverted.
+
 ## [0.255.0] — 2026-11-28
 
 ### Changed

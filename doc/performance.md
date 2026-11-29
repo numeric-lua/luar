@@ -1,3 +1,9 @@
+> **Rejected TFOR builtin hooks (2026-11-28).**  Direct `OP_TFORCALL`
+> hooks for `next`/`ipairsaux` were tried and reverted: 1M array
+> `ipairs` 22.3 -> 22.5 ms and `pairs` 27.8 -> 28.4 ms, so the table
+> lookup/`luaH_next` dominates and the C call was already cheap.  The
+> `table/ipairs`/`table/pairs` benchmarks now record the baseline.
+>
 > **0.255.0 direct-type check (2026-11-28, development host).**
 > When `type` is the base builtin, Luar no longer installs a wrapper:
 > `luaB_type` calls a narrow FFI cdata check for userdata.  1M `type`

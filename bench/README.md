@@ -114,6 +114,8 @@ interpreter at `SCALE=1`; use `--scale` on much slower/faster machines.
 | numeric | `numeric/mandel` | 320×320 Mandelbrot inner loop, 60 iterations max |
 | table | `table/array` | 1,400,000-element array fill + read |
 | table | `table/hash` | 60,000 pre-built string keys, insert + lookup |
+| table | `table/ipairs` | 1,000,000-element array summed through `ipairs` |
+| table | `table/pairs` | 1,000,000-element array summed through `pairs` |
 | table | `table/new_clear` | `table.new(500000,0)` + fill + `table.clear` + refill (guarded) |
 | string | `string/concat` | 20,000 `s = s .. "x"` concatenations |
 | string | `string/format` | 50,000 `string.format("%d:%s:%.3f", ...)` calls |

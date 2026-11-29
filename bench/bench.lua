@@ -1444,6 +1444,35 @@ def {
   end,
 }
 
+local table_iter_array
+
+local function table_iter_prepare ()
+  local n = N(1000000)
+  local t = {}
+  for i = 1, n do t[i] = i end
+  table_iter_array = t
+end
+
+def {
+  name = "table/ipairs", group = "table",
+  prepare = table_iter_prepare,
+  run = function ()
+    local s = 0
+    for _, v in ipairs(table_iter_array) do s = s + v end
+    return s
+  end,
+}
+
+def {
+  name = "table/pairs", group = "table",
+  prepare = table_iter_prepare,
+  run = function ()
+    local s = 0
+    for _, v in pairs(table_iter_array) do s = s + v end
+    return s
+  end,
+}
+
 -- string ------------------------------------------------------------
 
 def {

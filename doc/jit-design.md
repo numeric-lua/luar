@@ -652,6 +652,13 @@ Guards and exits for either increment:
   stack and never keep a Lua frame in registers across the call;
 - a `yield`/`__close`/error exit must restore the exact PC and stack top.
 
+Rejected experiment (2026-11-28): direct `OP_TFORCALL` hooks for the
+builtin `next` and `ipairsaux` C functions.  They produced the same table
+iteration but no gain (1M array: `ipairs` 22.3 -> 22.5 ms, `pairs` 27.8 ->
+28.4 ms), because the table lookup/`luaH_next` dominates and the C call is
+cheap.  Both hooks were reverted; the new `table/ipairs` and `table/pairs`
+benchmarks keep the baseline for future work.
+
 First test corpus: a C iterator with zero/one/many results, a Lua leaf
 iterator with captured numbers/tables, iterator rebinding, nil control,
 early break, error, and GC between iterations; then the existing
