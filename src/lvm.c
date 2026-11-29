@@ -478,6 +478,14 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
     case LUAR_ARR_F64:
       *tag = LUAR_IR_TAG_FLOAT;
       break;
+    case LUAR_ARR_I64:
+      /* Signed 64-bit values always fit a Lua integer.  array_values/
+      ** array_iter would need a cdata, and unsigned values can switch to
+      ** float above maxinteger, so only signed array_numbers qualifies. */
+      if (m != 2 || st->is_unsigned)
+        return 0;
+      *tag = LUAR_IR_TAG_INT;
+      break;
     default:
       return 0;
   }

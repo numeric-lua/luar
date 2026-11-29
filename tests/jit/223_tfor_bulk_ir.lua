@@ -150,8 +150,9 @@ One[0] = 42
 H.check(same(sum_values(One, 1), 42), "single element")
 H.check(same(sum_iter(One, 1), 42 + 1 % 7), "single element array_iter")
 
--- 8-byte elements are deliberately not traced (their result tag can switch
--- between integer and float); results must still be exact.
+-- Signed 8-byte array_numbers values are covered by
+-- jit/224_tfor_int64_ir.lua; unsigned 64-bit values can switch between
+-- integer and float and stay exact through the fallback here.
 local Q = ffi.new("int64_t[?]", 8)
 for i = 0, 7 do Q[i] = -(i * 1000000007) end
 local want_q = 0

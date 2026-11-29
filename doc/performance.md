@@ -1,3 +1,11 @@
+> **0.260.0 J4 signed-int64 TFOR check (2026-11-29, development host).**
+> `array_numbers` over signed `int64_t` is now a J4 TFOR root: the inline
+> step loads the full 64-bit integer and writes a Lua integer.  On 1M
+> elements a sum drops from 10.23 ms interpreted to 2.51 ms with `ir=1`
+> (~4.1x).  Unsigned `uint64_t` above `math.maxinteger` is not traced and
+> stays exact on the fallback path; `tests/jit/224_tfor_int64_ir.lua`
+> covers limits, trace counters and unsigned fallback.
+>
 > **0.259.0 J4 TFORNEXT inline check (2026-11-29, development host).**
 > The state pointer is extracted once per trace entry and cached; the
 > per-element loop now reads/advances `ArrayIterState` natively instead of

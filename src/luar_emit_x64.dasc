@@ -3312,6 +3312,10 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
               | movq r10, xmm0
               | mov edx, LUA_VNUMFLT
               break;
+            case LUAR_ARR_I64:
+              | mov r10, qword [r9]
+              | mov edx, LUA_VNUMINT
+              break;
             default:
               return 0;
           }

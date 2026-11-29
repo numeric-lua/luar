@@ -4,6 +4,17 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.260.0] — 2026-11-29
+
+### Changed
+
+- J4 TFOR also inlines signed `int64_t` values from `ffi.array_numbers`.
+  The step loads 8 bytes and writes a Lua integer; 1M-element sums drop
+  from 10.23 ms interpreted to 2.51 ms with `ir=1` (~4.1x).  Unsigned
+  `uint64_t` values above `math.maxinteger`, bool elements and arbitrary
+  iterators stay interpreted.  Covered by `tests/jit/224_tfor_int64_ir.lua`
+  (limits, trace counters, unsigned fallback).
+
 ## [0.259.0] — 2026-11-29
 
 ### Changed
