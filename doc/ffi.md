@@ -524,8 +524,9 @@ NUL (`count = #s + 1`).  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a table with `__index`
 and an explicit `count` does not consult `__len` or require a raw sequence
 length, so lazy tables can be copied without a length probe.  With no
-`count`, an `__index` table whose raw length is zero fills the destination
-range; a pointer still requires an explicit `count`.  The per-element lookup always uses the integer
+`count`, an `__index` table with no `__len` and raw length zero fills the
+destination range; an explicit `__len` (even zero) is authoritative, and a
+pointer still requires an explicit `count`.  The per-element lookup always uses the integer
 fast path.  Values are converted into
 a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for

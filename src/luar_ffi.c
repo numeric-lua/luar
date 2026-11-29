@@ -623,14 +623,19 @@ int ffi_convert (lua_State *L, FFIState *S, CType *ct, void *dst,
 
 /* lua_geti's integer fast path does not reach __index for an absent key;
 ** fall back to normal Lua indexing so initializer tables behave like t[k]. */
-static int init_has_index (lua_State *L, int idx) {
-  int hasidx = 0;
+static int init_has_metafield (lua_State *L, int idx, const char *name) {
+  int has = 0;
   if (lua_getmetatable(L, idx)) {
-    lua_getfield(L, -1, "__index");
-    hasidx = !lua_isnil(L, -1);
-    lua_pop(L, 2);              /* __index value and metatable */
+    lua_getfield(L, -1, name);
+    has = !lua_isnil(L, -1);
+    lua_pop(L, 2);              /* field value and metatable */
   }
-  return hasidx;
+  return has;
+}
+
+
+static int init_has_index (lua_State *L, int idx) {
+  return init_has_metafield(L, idx, "__index");
 }
 
 
@@ -3944,6 +3949,7 @@ static int ffi_array_fill (lua_State *L) {
   }
   else if (lua_type(L, 2) == LUA_TTABLE) {
     int hasidx = init_has_index(L, 2);
+    int haslen = hasidx ? init_has_metafield(L, 2, "__len") : 0;
     lua_Integer len = 0;
     if (!hasidx || lua_isnoneornil(L, 3)) {
       len = luaL_len(L, 2);
@@ -3953,7 +3959,7 @@ static int ffi_array_fill (lua_State *L) {
     if (lua_isnoneornil(L, 3)) {
       if (hasidx && !bounded && len == 0)
         return luaL_error(L, "ffi.array_fill: count required for a pointer");
-      if (hasidx && bounded && len == 0) {
+      if (hasidx && !haslen && bounded && len == 0) {
         /* A lazy __index table without __len fills the destination. */
         n = maxlen - off;
       }

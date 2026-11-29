@@ -30,7 +30,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `ffi.array_fill` with an `__index` table, no `__len`, and no explicit
   `count` now fills the destination range instead of treating the table as
-  empty; pointer destinations require `count` in that case.
+  empty; an explicit `__len` (including zero) remains authoritative, and
+  pointer destinations require `count`.
 
 - `ffi.array_fill` validates the full destination range
   `(offset + count) * element-size`, not just `count * element-size`, for
@@ -119,6 +120,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/364_array_fill_lazy_len_presence.lua` covers explicit
+  `__len` zero/two versus an absent `__len`, pointer counts and atomic
+  nil errors.
 - `tests/ffi/363_array_fill_lazy_default.lua` covers lazy no-length
   defaults, source offsets, empty plain tables, the pointer count error and
   atomic nil errors.
