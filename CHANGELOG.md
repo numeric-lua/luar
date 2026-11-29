@@ -4,13 +4,29 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## Unreleased
+## [0.256.0] — 2026-11-28
 
 ### Tooling
 
 - Add `table/ipairs` and `table/pairs` benchmarks (1M array) to record the
   baseline for future TFOR work.  A direct `OP_TFORCALL` experiment for
   these builtins showed no gain and was reverted.
+
+## Unreleased
+
+### Changed
+
+- The VM inlines the bulk-iterator state read in `OP_TFORCALL` for bool,
+  enum, 1/2/4-byte integer and float/double elements, including index-only
+  iteration and int64 index-only.  1M float32 `array_values`/`array_iter`
+  drop from ~10.3/10.6 to ~9.3/9.4 ms; int32 index-only 8.2 -> 7.3 ms and
+  index+value 15.7 -> 11.3 ms.  Int64 values and active call/return debug
+  hooks keep the regular call.
+
+### Tests
+
+- `tests/ffi/320_bulk_fuzz.lua` fuzzes the iterators/materializer across
+  int32/double/float/bool/int64, JIT on/off and GC during iteration.
 
 ## [0.255.0] — 2026-11-28
 

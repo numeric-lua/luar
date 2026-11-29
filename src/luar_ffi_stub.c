@@ -23,6 +23,7 @@
 #include "luar.h"
 #include "lobject.h"
 #include "luar_ffi_hooks.h"
+#include "luar_ffi_tfor.h"
 
 
 LUA_API int luar_has_ffi (void) {
@@ -67,6 +68,18 @@ int luar_ffi_try_set_field (lua_State *L, const TValue *t,
 
 int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
   (void)L; (void)ra; (void)nres;
+  return 0;
+}
+
+
+int luar_ffi_array_iter_next (lua_State *L) {
+  (void)L;
+  return 0;
+}
+
+
+int luar_ffi_array_values_next (lua_State *L) {
+  (void)L;
   return 0;
 }
 

@@ -504,12 +504,15 @@ end of the range does).
 
 The interpreter recognizes generic-for calls of these two closures in
 `OP_TFORCALL` and advances their state directly, bypassing `luaD_call` and
-the Lua stack conversion for scalar elements.  It is not a general TFOR
-trace: 8-byte elements fall back to the regular C call, and a call/return
-debug hook also forces the regular path so hooks still see the iterator.
-On 1M float32 this takes `array_values` from ~17.6 to ~10.2 ms and
-`array_iter` from ~19.8 to ~10.5 ms (~10 ns/element); manual iteration and
-all result-slot/variable-count semantics are unchanged.
+the Lua stack conversion for scalar elements.  The VM inlines the state
+read for bool, enum and 1/2/4-byte integer and float/double elements,
+including the index-only form (and int64 index-only, which needs no cdata);
+the generic path remains for int64 values/iterator values and for a
+call/return debug hook.  On 1M elements float32 `array_values`/`array_iter`
+are ~9.3/9.4 ms, int32 index-only ~7.3 ms and int32 index+value ~11.3 ms.
+This is not a general TFOR trace: other iterators, int64 values and active
+debug hooks still use `luaD_call`; manual iteration and all result-slot/
+variable-count semantics are unchanged.
 
 The same path also serves the one-variable `for i in ffi.array_iter(a)`
 form, where only the index is consumed: 1M int32 iterations drop from

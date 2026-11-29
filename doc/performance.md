@@ -1,3 +1,10 @@
+> **0.256.0 inline bulk TFOR check (2026-11-28, development host).**
+> The VM now reads the bulk iterator state directly for all scalar kinds
+> instead of calling the FFI hook.  1M float32 `array_values` 10.3 -> 9.3 ms
+> and `array_iter` 10.6 -> 9.4 ms; int32 index-only 8.2 -> 7.3 ms and
+> index+value 15.7 -> 11.3 ms (28%).  Int64 index-only is also inline;
+> int64 values and call/return debug hooks still use the regular call.
+>
 > **Rejected TFOR builtin hooks (2026-11-28).**  Direct `OP_TFORCALL`
 > hooks for `next`/`ipairsaux` were tried and reverted: 1M array
 > `ipairs` 22.3 -> 22.5 ms and `pairs` 27.8 -> 28.4 ms, so the table

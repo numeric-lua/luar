@@ -28,6 +28,7 @@
 #include "luar_ffi.h"
 #include "luar_ffi_hooks.h"
 #include "luar_ffi_internal.h"
+#include "luar_ffi_tfor.h"
 
 
 static void init_array_to (lua_State *L, FFIState *S, CType *ct,
@@ -3319,17 +3320,6 @@ static int ffi_lua_type (lua_State *L) {
 ** rejected instead of materialising references.
 */
 
-enum {
-  LUAR_ARR_BOOL,
-  LUAR_ARR_ENUM,
-  LUAR_ARR_INT,
-  LUAR_ARR_UINT,
-  LUAR_ARR_I64,
-  LUAR_ARR_F32,
-  LUAR_ARR_F64
-};
-
-
 static CType *array_view (lua_State *L, CData *cd, const char *what,
                           void **base, size_t *maxlen, int *bounded) {
   CType *ct = cd->ct;
@@ -3479,21 +3469,7 @@ static int ffi_array_totable (lua_State *L) {
 }
 
 
-#define LUAR_ARRAY_ITER_MAGIC 0x41524954u  /* "ARIT" */
-
-typedef struct ArrayIterState {
-  uint32_t magic;
-  void *base;
-  FFIState *S;
-  CType *elem;
-  lua_Integer idx;
-  lua_Integer count;
-  size_t esz;
-  int kind;
-} ArrayIterState;
-
-
-static int array_iter_next (lua_State *L) {
+int luar_ffi_array_iter_next (lua_State *L) {
   ArrayIterState *st =
     (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
   char *p;
@@ -3508,7 +3484,7 @@ static int array_iter_next (lua_State *L) {
 }
 
 
-static int array_values_next (lua_State *L) {
+int luar_ffi_array_values_next (lua_State *L) {
   ArrayIterState *st =
     (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
   char *p;
@@ -3545,6 +3521,8 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   st->count = (lua_Integer)n;
   st->esz = esz;
   st->kind = kind;
+  st->width = (uint8_t)elem->size;
+  st->is_unsigned = elem->is_unsigned;
   lua_pushvalue(L, 1);                  /* keep the source cdata alive */
   lua_pushcclosure(L, next, 2);
   return 1;
@@ -3552,12 +3530,12 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
 
 
 static int ffi_array_iter (lua_State *L) {
-  return array_iter_create(L, array_iter_next, "array_iter");
+  return array_iter_create(L, luar_ffi_array_iter_next, "array_iter");
 }
 
 
 static int ffi_array_values (lua_State *L) {
-  return array_iter_create(L, array_values_next, "array_values");
+  return array_iter_create(L, luar_ffi_array_values_next, "array_values");
 }
 
 
@@ -3615,7 +3593,7 @@ int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
   if (nres < 1 || !ttisCclosure(fv))
     return 0;
   cl = clCvalue(fv);
-  if (cl->f != array_values_next && cl->f != array_iter_next)
+  if (cl->f != luar_ffi_array_values_next && cl->f != luar_ffi_array_iter_next)
     return 0;
   if (cl->nupvalues < 1)
     return 0;
@@ -3636,7 +3614,7 @@ int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
     return 1;
   }
   p = (const char *)st->base + (size_t)st->idx * st->esz;
-  if (cl->f == array_values_next) {
+  if (cl->f == luar_ffi_array_values_next) {
     if (!ffi_tfor_value(st, p, s2v(ra + 3)))
       return 0;
     for (j = 4; j < 3 + nres; j++)

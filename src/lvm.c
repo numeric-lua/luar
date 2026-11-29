@@ -31,6 +31,9 @@
 #include "ltm.h"
 #include "lvm.h"
 #include "luar_ffi_hooks.h"
+#if defined(LUAR_FFI_HOOKS)
+#include "luar_ffi_tfor.h"
+#endif
 #include "luar_jit.h"
 
 
@@ -290,6 +293,125 @@ static int floatforloop (lua_State *L, StkId ra) {
   else
     return 0;  /* finish the loop */
 }
+
+
+#if defined(LUAR_FFI_HOOKS)
+/*
+** Inline float32/float64 fast path for the bulk iterators.  It recognizes
+** the same closures as luar_ffi_try_tforcall but avoids the cross-TU call
+** and only reads the shared state header; other element kinds fall through.
+*/
+static lua_Integer luar_bulk_load_int (const char *p, int width) {
+  if (width == 1) { int8_t v; memcpy(&v, p, 1); return (lua_Integer)v; }
+  if (width == 2) { int16_t v; memcpy(&v, p, 2); return (lua_Integer)v; }
+  if (width == 4) { int32_t v; memcpy(&v, p, 4); return (lua_Integer)v; }
+  return 0;
+}
+
+
+static lua_Integer luar_bulk_load_uint (const char *p, int width) {
+  if (width == 1) { uint8_t v; memcpy(&v, p, 1); return (lua_Integer)v; }
+  if (width == 2) { uint16_t v; memcpy(&v, p, 2); return (lua_Integer)v; }
+  if (width == 4) { uint32_t v; memcpy(&v, p, 4); return (lua_Integer)v; }
+  return 0;
+}
+
+
+static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
+  TValue *fv = s2v(ra);
+  CClosure *cl;
+  TValue *uv;
+  Udata *u;
+  ArrayIterState *st;
+  const char *p;
+  TValue value;
+  int is_values, is_iter, j;
+  lua_Integer idx;
+  if (nres < 1 ||
+      (L->hookmask & (LUA_MASKCALL | LUA_MASKRET)) != 0)
+    return 0;
+  if (!ttisCclosure(fv))
+    return 0;
+  cl = clCvalue(fv);
+  is_values = (cl->f == luar_ffi_array_values_next);
+  is_iter = (cl->f == luar_ffi_array_iter_next);
+  if (!is_values && !is_iter)
+    return 0;
+  if (cl->nupvalues < 1)
+    return 0;
+  uv = &cl->upvalue[0];
+  if (!ttisfulluserdata(uv))
+    return 0;
+  u = uvalue(uv);
+  if (u->len < sizeof(ArrayIterState))
+    return 0;
+  st = (ArrayIterState *)getudatamem(u);
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC)
+    return 0;
+  if (st->idx >= st->count) {
+    setnilvalue(s2v(ra + 3));
+    for (j = 4; j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+    L->top.p = ra + 3 + nres;
+    return 1;
+  }
+  if (is_iter && nres == 1) {  /* index-only: no need to load the value */
+    setivalue(s2v(ra + 3), st->idx + 1);
+    st->idx++;
+    L->top.p = ra + 4;
+    return 1;
+  }
+  if (st->kind == LUAR_ARR_I64)
+    return 0;  /* needs a cdata allocation */
+  p = (const char *)st->base + (size_t)st->idx * st->esz;
+  switch (st->kind) {
+    case LUAR_ARR_BOOL:
+      if (p[0] != 0)
+        setbtvalue(&value);
+      else
+        setbfvalue(&value);
+      break;
+    case LUAR_ARR_ENUM:
+      setivalue(&value, luar_bulk_load_uint(p, st->width));
+      break;
+    case LUAR_ARR_INT:
+      setivalue(&value, luar_bulk_load_int(p, st->width));
+      break;
+    case LUAR_ARR_UINT:
+      setivalue(&value, luar_bulk_load_uint(p, st->width));
+      break;
+    case LUAR_ARR_F32: {
+      float f;
+      memcpy(&f, p, sizeof(f));
+      setfltvalue(&value, (lua_Number)f);
+      break;
+    }
+    case LUAR_ARR_F64: {
+      double d;
+      memcpy(&d, p, sizeof(d));
+      setfltvalue(&value, (lua_Number)d);
+      break;
+    }
+    default:
+      return 0;
+  }
+  if (is_values) {
+    setobj(L, s2v(ra + 3), &value);
+    for (j = 4; j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+  }
+  else {
+    setivalue(s2v(ra + 3), st->idx + 1);
+    if (nres >= 2)
+      setobj(L, s2v(ra + 4), &value);
+    for (j = (nres >= 2 ? 5 : 4); j < 3 + nres; j++)
+      setnilvalue(s2v(ra + j));
+  }
+  st->idx++;
+  L->top.p = ra + 3 + nres;
+  return 1;
+}
+#endif
 
 
 /*
@@ -2070,6 +2192,11 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         */
         StkId ra = RA(i);
 #if defined(LUAR_FFI_HOOKS)
+        if (luar_try_bulk_tforcall(L, ra, GETARG_C(i))) {
+          i = *(pc++);
+          lua_assert(GET_OPCODE(i) == OP_TFORLOOP && ra == RA(i));
+          goto l_tforloop;
+        }
         /* LUAR: the bulk array iterators are simple C closures whose state
         ** is self-contained.  Produce their TFORCALL results directly and
         ** fall back to the generic call for every other iterator. */
