@@ -3747,6 +3747,8 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     return;
   if (base == NULL)
     luaL_error(L, "ffi.array_fill: NULL pointer");
+  if (esz != 0 && n > (size_t)-1 / esz)
+    luaL_error(L, "ffi.array_fill: allocation size overflow");
   {
     /* Convert the repeated value once, then copy the element pattern. */
     char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
@@ -3979,6 +3981,8 @@ static int ffi_array_fill (lua_State *L) {
     if (!same && (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
                   elem->kind == CT_ARRAY || elem->kind == CT_POINTER))
       return luaL_error(L, "ffi.array_fill: incompatible source element type");
+    if (esz != 0 && sn > (size_t)-1 / esz)
+      return luaL_error(L, "ffi.array_fill: allocation size overflow");
     if (same) {
       memmove((char *)base + off * esz,
               (char *)sbase + soff * esz, sn * esz);

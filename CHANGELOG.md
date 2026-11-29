@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.array_fill` validates element-count multiplication before scalar
+  pattern and cdata block fills, rejecting size overflow instead of
+  wrapping the byte count.
+
 - An empty table source in `ffi.array_fill` is a no-op returned before the
   temporary buffer and commit, avoiding a zero-length `memmove` from a
   NULL destination.
@@ -103,6 +107,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/358_array_fill_large.lua` exercises 100k/20k element pattern,
+  struct, offset block and same-type fills.
 - `tests/ffi/357_array_fill_empty_table.lua` covers empty table sources
   on NULL/array destinations, offsets, `__len` zero and empty cdata.
 - `tests/ffi/356_array_fill_lazy_len.lua` covers explicit-count lazy
