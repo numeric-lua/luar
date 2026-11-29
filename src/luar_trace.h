@@ -139,6 +139,9 @@ typedef enum {
   LUAR_IR_CGUARD,	/* a = slot, ival = expected closure pointer */
   LUAR_IR_CALLEXIT,	/* terminal: resume interpreter at CALL pc */
   LUAR_IR_FORLOOP,	/* a = control base slot */
+  LUAR_IR_TFORNEXT,	/* bulk generic-for step: a = TFOR base slot,
+			** b = result count, ival = ArrayIterState*; runs
+			** TFORCALL and TFORLOOP, exits when exhausted */
   LUAR_IR_EXIT,		/* a = exit index */
   LUAR_IR_RET
 } LuaR_IRKind;
@@ -201,6 +204,9 @@ int luar_trace_record_suffix (Proto *p, int start, int backedge,
 int luar_trace_record_call_prefix (Proto *p, int start, int backedge,
                                    TValue *base, lua_State *L,
                                    LuaR_TraceIR *t, int *callpc);
+/* Bulk generic-for iterators (ffi.array_values/array_iter/array_numbers). */
+int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag);
+int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L);
 int luar_ffi_trace_kind (TValue *tv);
 int64_t luar_ffi_trace_cget_int (TValue *cdv, TValue *kt, TValue *out);
 int64_t luar_ffi_trace_cget_double (TValue *cdv, TValue *kt, TValue *out);

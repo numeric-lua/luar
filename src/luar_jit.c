@@ -9973,18 +9973,26 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
       p->luar_ir_base = -1;
       p->luar_ir_partial = 0;
       p->luar_ir_call_pc = -1;
+      p->luar_ir_tfor = 0;
     }
     else if (p->luar_ir_pc == pc && p->luar_ir_base == expected_base) {
       int cb = p->luar_ir_base;
       /* J4 roots only integer-controlled FORLOOPs.  A float-controlled
       ** loop can reach the same pc with the same base, so re-check the
       ** control triplet at entry instead of trusting the record-time
-      ** values. */
+      ** values.  A TFOR root has the iterator function in that slot; its
+      ** CGUARD (and the bulk fast path) validate the closure instead. */
       if (cb >= 0) {
         TValue *bv = (TValue *)base;
-        if (cb + 2 >= p->maxstacksize ||
-            !ttisinteger(&bv[cb]) || !ttisinteger(&bv[cb + 1]) ||
-            !ttisinteger(&bv[cb + 2])) {
+        if (p->luar_ir_tfor) {
+          if (cb + 3 >= p->maxstacksize) {
+            J->ir_entry_failures++;
+            return 0;
+          }
+        }
+        else if (cb + 2 >= p->maxstacksize ||
+                 !ttisinteger(&bv[cb]) || !ttisinteger(&bv[cb + 1]) ||
+                 !ttisinteger(&bv[cb + 2])) {
           J->ir_entry_failures++;
           return 0;
         }
@@ -10007,6 +10015,22 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
         if (p->luar_ir_partial && expc == p->luar_ir_call_pc) {
           J->ir_call_exits++;
           return irr;
+        }
+        if (p->luar_ir_tfor && expc == p->luar_ir_start) {
+          /* LUAR: the entry guards rejected the live element shape before
+          ** the trace changed anything.  A generic-for over a bulk
+          ** iterator has no other side-trace shape to fall back to, so
+          ** drop the trace and let the interpreter finish this loop
+          ** instead of paying one failed entry per iteration. */
+          p->luar_ir_code = NULL;
+          p->luar_ir_size = 0;
+          p->luar_ir_pc = -1;
+          p->luar_ir_start = -1;
+          p->luar_ir_base = -1;
+          p->luar_ir_partial = 0;
+          p->luar_ir_call_pc = -1;
+          p->luar_ir_tfor = 0;
+          return 0;
         }
         {
         int sr = jit_ir_side(J, p, pc, base, expc, L);
@@ -12217,6 +12241,13 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       sawtable = 1;
       continue;
     }
+    if (op->kind == LUAR_IR_TFORNEXT) {
+      /* The bulk-iterator helper writes the next element with its own tag;
+      ** the body guards that follow validate it on every iteration.  It is
+      ** outside the float chain, like a cdata read. */
+      sawtable = 1;
+      continue;
+    }
     if (op->kind == LUAR_IR_FORLOOP || op->kind == LUAR_IR_RET ||
         op->kind == LUAR_IR_EXIT || op->kind == LUAR_IR_CGUARD)
       continue;
@@ -12453,7 +12484,8 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
           p->luar_ir_call_pc = -1;
         }
         if (J->enable_ir && p->luar_ir_code == NULL &&
-            GET_OPCODE(ins) == OP_FORLOOP && (intok || fltok)) {
+            (GET_OPCODE(ins) == OP_FORLOOP ||
+             GET_OPCODE(ins) == OP_TFORLOOP) && (intok || fltok)) {
           if (luari_emit_trace_ir(&ir, &p->luar_ir_code,
                                   &p->luar_ir_size)) {
             p->luar_ir_float = fltok;
@@ -12473,6 +12505,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
         p->luar_ir_start = (int)target;
         p->luar_ir_partial = partial;
         p->luar_ir_call_pc = callpc;
+        p->luar_ir_tfor = (GET_OPCODE(ins) == OP_TFORLOOP);
         p->luar_ir_table_slot = -1;
         p->luar_ir_key_slot = -1;
         p->luar_ir_elem_tag = 0;

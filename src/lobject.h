@@ -655,6 +655,7 @@ typedef struct Proto {
   int luar_ir_elem_tag;
   int luar_ir_partial;
   int luar_ir_call_pc;
+  int luar_ir_tfor;	/* LUAR: root is an OP_TFORLOOP bulk iterator */
   void *luar_cont_code;
   size_t luar_cont_size;
   int luar_cont_call_pc;

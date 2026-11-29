@@ -35,6 +35,7 @@
 #include "luar_ffi_tfor.h"
 #endif
 #include "luar_jit.h"
+#include "luar_trace.h"
 
 
 /*
@@ -326,6 +327,7 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   const char *p;
   TValue value;
   int is_values, is_iter, is_numbers, j;
+  setnilvalue(&value);  /* LUAR: keep the inlined helper warning-free */
   if (nres < 1 ||
       (L->hookmask & (LUA_MASKCALL | LUA_MASKRET)) != 0)
     return 0;
@@ -427,6 +429,62 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   st->idx++;
   L->top.p = ra + 3 + nres;
   return 1;
+}
+
+
+/* LUAR: J4 roots a generic-for loop on OP_TFORLOOP when its TFORCALL
+** targets one of the bulk iterators above.  The recorder asks whether the
+** live iterator is traceable and which IR tag its value slot carries;
+** only the scalar kinds whose result tag is stable for the whole loop are
+** accepted (8-byte values can switch between integer and float, and bool
+** values are not arithmetic operands). */
+int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag) {
+  const CClosure *cl;
+  const TValue *uv;
+  const Udata *u;
+  const ArrayIterState *st;
+  if (nres < 1 || ra == NULL || tag == NULL || !ttisCclosure(ra))
+    return 0;
+  cl = clCvalue(ra);
+  if (cl->f != luar_ffi_array_values_next &&
+      cl->f != luar_ffi_array_iter_next &&
+      cl->f != luar_ffi_array_numbers_next)
+    return 0;
+  if (cl->nupvalues < 1)
+    return 0;
+  uv = &cl->upvalue[0];
+  if (!ttisfulluserdata(uv))
+    return 0;
+  u = uvalue(uv);
+  if (u->len < sizeof(ArrayIterState))
+    return 0;
+  st = (const ArrayIterState *)getudatamem(u);
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC)
+    return 0;
+  switch (st->kind) {
+    case LUAR_ARR_ENUM:
+    case LUAR_ARR_INT:
+    case LUAR_ARR_UINT:
+      *tag = LUAR_IR_TAG_INT;
+      return 1;
+    case LUAR_ARR_F32:
+    case LUAR_ARR_F64:
+      *tag = LUAR_IR_TAG_FLOAT;
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+
+/* LUAR: one native TFORCALL+TFORLOOP step for a traced bulk iterator.
+** Returns 0 when the fast path cannot run (the trace resumes at TFORCALL),
+** 2 when the iterator is exhausted (the trace resumes at TFORLOOP), and 1
+** when the next element was written to the result slots. */
+int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L) {
+  if (!luar_try_bulk_tforcall(L, ra, nres))
+    return 0;
+  return ttisnil(s2v(ra + 3)) ? 2 : 1;
 }
 #endif
 
@@ -2238,7 +2296,23 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         StkId ra = RA(i);
         if (!ttisnil(s2v(ra + 3))) {  /* continue loop? */
           pc -= GETARG_Bx(i);  /* jump back */
-          LUAR_JIT_HOT(L, cl->p, pc + GETARG_Bx(i) - 1, (void *)base);  /* LUAR */
+#if !defined(LUAR_JIT_DISABLE)
+          {
+            const Instruction *luart = pc + GETARG_Bx(i) - 1;
+            int luarjr;
+            LUAR_JIT_HOT(L, cl->p, luart, (void *)base);  /* LUAR */
+            updatebase(ci);
+            luarjr = LUAR_JIT_RUN(L, cl->p, (int)(luart - cl->p->code),
+                                  (void *)base, GETARG_A(i));
+            updatebase(ci);
+            if (luarjr > 0)
+              pc = luart + 1;  /* LUAR: the native loop finished it */
+            else if (luarjr < -1)
+              LUAR_JIT_SET_EXIT_PC(cl->p, pc, luarjr);
+          }
+#else
+          LUAR_JIT_HOT(L, cl->p, pc + GETARG_Bx(i) - 1, (void *)base);
+#endif
         }
         vmbreak;
       }}

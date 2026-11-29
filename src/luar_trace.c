@@ -468,6 +468,13 @@ int luar_trace_ir_verify (const LuaR_TraceIR *t, char *err, size_t errlen) {
           return 0;
         }
         break;
+      case LUAR_IR_TFORNEXT:
+        if (!valid_slot(t, in->a) || in->b == 0 ||
+            !valid_slot(t, in->a + 2 + in->b)) {
+          if (err != NULL && errlen > 0) snprintf(err, errlen, "bad tfornext");
+          return 0;
+        }
+        break;
       case LUAR_IR_EXIT:
         if (in->a >= t->nexits) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad exit");
@@ -2186,6 +2193,7 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
   LuaR_IRIns in;
   LuaR_IRExitState ex;
   int sawloop = 0, partial_done = 0;
+  int tfor_a = -1, tfor_nres = 0;
   if (callpc != NULL) *callpc = -1;
   if (ns > LUAR_IR_MAX_SLOTS) ns = LUAR_IR_MAX_SLOTS;
   luar_trace_ir_init(t, p, start, ns, 0);
@@ -2195,6 +2203,34 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
   memset(known_fn, 0, sizeof(known_fn));
   memset(known_cval, 0, sizeof(known_cval));
   memset(&in, 0, sizeof(in));
+  /* LUAR: a generic-for loop over a bulk FFI iterator is a valid J4 root.
+  ** The body runs between the TFORLOOP target and the TFORCALL right
+  ** before the backedge, so the trace re-runs the interpreter's bulk fast
+  ** path at the end of every iteration.  Only the exact body start is
+  ** accepted: a side or suffix segment starting at TFORCALL has no valid
+  ** TFORLOOP entry state. */
+  if (GET_OPCODE(p->code[backedge]) == OP_TFORLOOP) {
+    Instruction tc = (backedge > start) ? p->code[backedge - 1] : 0;
+    int tag = 0;
+    if (partial || suffix || backedge <= start)
+      return 0;
+    if (GET_OPCODE(tc) != OP_TFORCALL ||
+        GETARG_A(tc) != GETARG_A(p->code[backedge]) ||
+        start != backedge + 1 - (int)GETARG_Bx(p->code[backedge]))
+      return 0;
+    tfor_a = GETARG_A(tc);
+    tfor_nres = GETARG_C(tc);
+    if (tfor_a + 2 + tfor_nres >= ns ||
+        !luar_trace_bulk_tfor_ok(&base[tfor_a], tfor_nres, &tag))
+      return 0;
+    /* The body's guards are taken from the live slot holding the current
+    ** element; it must already carry the iterator's stable tag.  The
+    ** iterator closure itself is not guarded: a generic-for rebuilds it on
+    ** every call, and the bulk helper re-validates it on each native step,
+    ** so the trace stays usable across closures of the same kind. */
+    if (ir_tag(&base[tfor_a + (tfor_nres >= 2 ? 4 : 3)]) != tag)
+      return 0;
+  }
   for (pc = start; pc <= backedge; pc++) {
     Instruction ins = p->code[pc];
     int a = GETARG_A(ins), b = GETARG_B(ins), c = GETARG_C(ins);
@@ -4828,6 +4864,21 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         r = 1;
         break;
       }
+      case OP_TFORCALL:
+        /* Only the single TFORCALL that ends the traced body is supported;
+        ** a nested generic-for loop stays on the interpreter. */
+        if (tfor_a < 0 || pc != backedge - 1)
+          return 0;
+        in.kind = LUAR_IR_TFORNEXT; in.a = (uint8_t)tfor_a;
+        in.b = (uint8_t)tfor_nres; in.pc = pc;
+        r = luar_trace_ir_emit(t, &in);
+        break;
+      case OP_TFORLOOP:
+        if (tfor_a < 0 || pc != backedge)
+          return 0;
+        sawloop = 1;
+        r = 1;
+        break;
       case OP_FORLOOP:
         /* LUAR: J4 has no float FORLOOP form.  The emitter's integer
         ** decrement/add path reads the raw slot payloads, so recording a
@@ -4847,7 +4898,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         return 0;
     }
     if (!r) return 0;
-    if (partial_done || GET_OPCODE(ins) == OP_FORLOOP)
+    if (partial_done || GET_OPCODE(ins) == OP_FORLOOP ||
+        GET_OPCODE(ins) == OP_TFORLOOP)
       break;
   }
   if (t->partial) {

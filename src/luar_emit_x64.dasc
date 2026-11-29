@@ -3223,6 +3223,26 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         | jz >6
         | jmp <1
         break;
+      case LUAR_IR_TFORNEXT:
+        /* Run one bulk TFORCALL+TFORLOOP step.  0 means the fast path
+        ** declined (resume at TFORCALL).  2 means the iterator is
+        ** exhausted: it wrote nil into the control slot, which is exactly
+        ** the state where the interpreter leaves the loop, so finish it
+        ** successfully instead of re-testing the slot. */
+        | lea rdi, [rbx + ((int)LUAR_SLOT(in->a))]
+        | mov esi, ((int)in->b)
+        | mov rdx, r12
+        | mov64 rax, (int64_t)(intptr_t)&luar_trace_bulk_tforcall
+        | call rax
+        | mov r11d, ((int)in->pc)
+        | test eax, eax
+        | jz >8
+        | cmp eax, 2
+        | je >3
+        | dec r15d
+        | jz >6
+        | jmp <1
+        break;
       case LUAR_IR_EXIT:
       case LUAR_IR_RET:
         break;

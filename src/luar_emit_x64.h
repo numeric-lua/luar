@@ -40,7 +40,7 @@
 #define DASM_MAXSECTION		1
 #line 27 "src/luar_emit_x64.dasc"
 //|.actionlist luar_emit_actions
-static const unsigned char luar_emit_actions[4111] = {
+static const unsigned char luar_emit_actions[4157] = {
   128,187,233,235,15,133,244,249,255,72,139,131,233,252,242,72,15,42,192,255,
   252,242,15,16,131,233,255,252,242,15,17,131,233,198,131,233,235,255,72,139,
   131,233,72,137,131,233,138,131,233,136,131,233,255,72,184,237,237,72,137,
@@ -236,12 +236,15 @@ static const unsigned char luar_emit_actions[4111] = {
   196,16,91,65,95,65,92,195,248,5,184,1,0,0,0,72,131,196,16,91,65,95,65,92,
   195,255,72,139,131,233,72,133,192,15,132,244,249,72,252,255,200,72,137,131,
   233,72,139,139,233,72,3,139,233,72,137,139,233,65,252,255,207,15,132,244,
-  252,252,233,244,1,255,248,3,184,1,0,0,0,72,131,196,16,91,65,95,65,92,195,
-  248,2,255,68,137,216,252,247,216,131,232,2,255,72,131,196,16,91,65,95,65,
-  92,195,248,6,184,2,0,0,0,72,131,196,16,91,65,95,65,92,195,248,8,68,137,216,
-  252,247,216,131,232,2,72,131,196,16,91,65,95,65,92,195,255,72,129,192,239,
-  255,72,185,237,237,72,1,200,255,72,129,232,239,255,72,185,237,237,72,41,200,
-  255,72,105,192,239,255,72,185,237,237,72,15,175,193,255
+  252,252,233,244,1,255,72,141,187,233,190,237,76,137,226,72,184,237,237,252,
+  255,208,65,187,237,133,192,15,132,244,254,131,252,248,2,15,132,244,249,65,
+  252,255,207,15,132,244,252,252,233,244,1,255,248,3,184,1,0,0,0,72,131,196,
+  16,91,65,95,65,92,195,248,2,255,68,137,216,252,247,216,131,232,2,255,72,131,
+  196,16,91,65,95,65,92,195,248,6,184,2,0,0,0,72,131,196,16,91,65,95,65,92,
+  195,248,8,68,137,216,252,247,216,131,232,2,72,131,196,16,91,65,95,65,92,195,
+  255,72,129,192,239,255,72,185,237,237,72,1,200,255,72,129,232,239,255,72,
+  185,237,237,72,41,200,255,72,105,192,239,255,72,185,237,237,72,15,175,193,
+  255
 };
 
 #line 28 "src/luar_emit_x64.dasc"
@@ -4337,6 +4340,28 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         dasm_put(Dst, 3948, ((int)LUAR_SLOT(forslot)), ((int)LUAR_SLOT(forslot)), ((int)LUAR_SLOT(forslot + 2)), ((int)LUAR_SLOT(forslot + 1)), ((int)LUAR_SLOT(forslot + 2)));
 #line 3225 "src/luar_emit_x64.dasc"
         break;
+      case LUAR_IR_TFORNEXT:
+        /* Run one bulk TFORCALL+TFORLOOP step.  0 means the fast path
+        ** declined (resume at TFORCALL).  2 means the iterator is
+        ** exhausted: it wrote nil into the control slot, which is exactly
+        ** the state where the interpreter leaves the loop, so finish it
+        ** successfully instead of re-testing the slot. */
+        //| lea rdi, [rbx + ((int)LUAR_SLOT(in->a))]
+        //| mov esi, ((int)in->b)
+        //| mov rdx, r12
+        //| mov64 rax, (int64_t)(intptr_t)&luar_trace_bulk_tforcall
+        //| call rax
+        //| mov r11d, ((int)in->pc)
+        //| test eax, eax
+        //| jz >8
+        //| cmp eax, 2
+        //| je >3
+        //| dec r15d
+        //| jz >6
+        //| jmp <1
+        dasm_put(Dst, 3992, ((int)LUAR_SLOT(in->a)), ((int)in->b), (unsigned int)((int64_t)(intptr_t)&luar_trace_bulk_tforcall), (unsigned int)(((int64_t)(intptr_t)&luar_trace_bulk_tforcall)>>32), ((int)in->pc));
+#line 3245 "src/luar_emit_x64.dasc"
+        break;
       case LUAR_IR_EXIT:
       case LUAR_IR_RET:
         break;
@@ -4352,21 +4377,21 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
   //| pop r12
   //| ret
   //|2:
-  dasm_put(Dst, 3992);
-#line 3241 "src/luar_emit_x64.dasc"
+  dasm_put(Dst, 4038);
+#line 3261 "src/luar_emit_x64.dasc"
   if (side) {
     //| mov eax, r11d
     //| neg eax
     //| sub eax, 2
-    dasm_put(Dst, 4012);
-#line 3245 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4058);
+#line 3265 "src/luar_emit_x64.dasc"
   }
   else {
     //| mov eax, r11d
     //| neg eax
     //| sub eax, 2
-    dasm_put(Dst, 4012);
-#line 3250 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4058);
+#line 3270 "src/luar_emit_x64.dasc"
   }
   //| add rsp, 16
   //| pop rbx
@@ -4389,8 +4414,8 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
   //| pop r15
   //| pop r12
   //| ret
-  dasm_put(Dst, 4022);
-#line 3272 "src/luar_emit_x64.dasc"
+  dasm_put(Dst, 4068);
+#line 3292 "src/luar_emit_x64.dasc"
   return 1;
 }
 
@@ -4510,13 +4535,13 @@ static void emit_add_imm (dasm_State **Dst, int64_t imm)
 {
   if (imm32(imm))
     //| add rax, imm
-    dasm_put(Dst, 4071, imm);
-#line 3391 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4117, imm);
+#line 3411 "src/luar_emit_x64.dasc"
   else {
     //| mov64 rcx, imm
     //| add rax, rcx
-    dasm_put(Dst, 4076, (unsigned int)(imm), (unsigned int)((imm)>>32));
-#line 3394 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4122, (unsigned int)(imm), (unsigned int)((imm)>>32));
+#line 3414 "src/luar_emit_x64.dasc"
   }
 }
 
@@ -4524,13 +4549,13 @@ static void emit_sub_imm (dasm_State **Dst, int64_t imm)
 {
   if (imm32(imm))
     //| sub rax, imm
-    dasm_put(Dst, 4084, imm);
-#line 3401 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4130, imm);
+#line 3421 "src/luar_emit_x64.dasc"
   else {
     //| mov64 rcx, imm
     //| sub rax, rcx
-    dasm_put(Dst, 4089, (unsigned int)(imm), (unsigned int)((imm)>>32));
-#line 3404 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4135, (unsigned int)(imm), (unsigned int)((imm)>>32));
+#line 3424 "src/luar_emit_x64.dasc"
   }
 }
 
@@ -4538,12 +4563,12 @@ static void emit_mul_imm (dasm_State **Dst, int64_t imm)
 {
   if (imm32(imm))
     //| imul rax, imm
-    dasm_put(Dst, 4097, imm);
-#line 3411 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4143, imm);
+#line 3431 "src/luar_emit_x64.dasc"
   else {
     //| mov64 rcx, imm
     //| imul rax, rcx
-    dasm_put(Dst, 4102, (unsigned int)(imm), (unsigned int)((imm)>>32));
-#line 3414 "src/luar_emit_x64.dasc"
+    dasm_put(Dst, 4148, (unsigned int)(imm), (unsigned int)((imm)>>32));
+#line 3434 "src/luar_emit_x64.dasc"
   }
 }
