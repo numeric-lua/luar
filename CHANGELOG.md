@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.array_fill` validates the full destination range
+  `(offset + count) * element-size`, not just `count * element-size`, for
+  nil, scalar, table and cdata sources.
+
 - `ffi.array_fill` validates element-count multiplication before scalar
   pattern and cdata block fills, rejecting size overflow instead of
   wrapping the byte count.
@@ -111,6 +115,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/362_array_fill_range.lua` covers destination boundaries at
+  `offset + count == length` for scalar, nil, cdata and table sources.
 - `tests/ffi/361_array_fill_zero_aggregate.lua` covers zero struct/union
   cdata fills, offsets and nonzero aggregates.
 - `tests/ffi/360_array_fill_zero_cdata.lua` covers zero/false cdata

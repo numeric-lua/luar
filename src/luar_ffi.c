@@ -3722,6 +3722,14 @@ static int ffi_array_string (lua_State *L) {
 }
 
 
+static void array_fill_check_range (lua_State *L, size_t off, size_t n,
+                                   size_t esz) {
+  if (esz != 0 && (n > (size_t)-1 / esz ||
+                   off > (size_t)-1 / esz - n))
+    luaL_error(L, "ffi.array_fill: allocation size overflow");
+}
+
+
 static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t off, size_t esz, int srcidx,
@@ -3747,8 +3755,7 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     return;
   if (base == NULL)
     luaL_error(L, "ffi.array_fill: NULL pointer");
-  if (esz != 0 && n > (size_t)-1 / esz)
-    luaL_error(L, "ffi.array_fill: allocation size overflow");
+  array_fill_check_range(L, off, n, esz);
   {
     CData *src = ffi_tocdata(L, srcidx);
     int iszero = 0;
@@ -3898,8 +3905,10 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: source offset requires an array source");
     if (n > 0 && base == NULL)
       return luaL_error(L, "ffi.array_fill: NULL pointer");
-    if (n > 0)
+    if (n > 0) {
+      array_fill_check_range(L, off, n, esz);
       memset((char *)base + off * esz, 0, n * esz);
+    }
   }
   else   if (lua_type(L, 2) == LUA_TSTRING) {
     const char *sp;
@@ -3961,8 +3970,7 @@ static int ffi_array_fill (lua_State *L) {
       lua_settop(L, 1);
       return 1;
     }
-    if (esz != 0 && n > (size_t)-1 / esz)
-      return luaL_error(L, "ffi.array_fill: allocation size overflow");
+    array_fill_check_range(L, off, n, esz);
     {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and
@@ -4026,8 +4034,7 @@ static int ffi_array_fill (lua_State *L) {
     if (!same && (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
                   elem->kind == CT_ARRAY || elem->kind == CT_POINTER))
       return luaL_error(L, "ffi.array_fill: incompatible source element type");
-    if (esz != 0 && sn > (size_t)-1 / esz)
-      return luaL_error(L, "ffi.array_fill: allocation size overflow");
+    array_fill_check_range(L, off, sn, esz);
     if (same) {
       memmove((char *)base + off * esz,
               (char *)sbase + soff * esz, sn * esz);
