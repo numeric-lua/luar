@@ -109,9 +109,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
-- `ffi.array_fill` writes a one-element plain-table scalar directly to the
-  destination, bypassing the temporary atomic buffer; metatable tables keep
-  the buffered path.
+- `ffi.array_fill` writes a one-element table scalar directly to the
+  destination for any table source, bypassing the temporary atomic buffer;
+  invalid conversions still fail before writing.
 
 - `ffi.array_fill` writes a single scalar element directly to the
   destination instead of allocating and copying a one-element pattern.
@@ -139,8 +139,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
-- `tests/ffi/374_array_fill_table_single.lua` covers one-element table
-  scalar fills, offsets, metatable fallback and atomic errors.
+- `tests/ffi/374_array_fill_table_single.lua` and
+  `375_array_fill_table_single_all.lua` cover one-element table scalar
+  fills, metatables, cdata values, offsets and atomic errors.
 - `tests/ffi/373_array_fill_single.lua` covers direct one-element
   int/double/bool fills, struct temp path and atomic conversion errors.
 - `tests/ffi/372_nested_base0.lua` covers cached key 0 across one/two-level
