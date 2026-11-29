@@ -58,7 +58,7 @@ ffi.array_totable(a [, n [, off [, step]]]) -- bulk array/pointer -> table
 ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
 ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
 ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
-ffi.array_iter(a [, n [, off]]) -- iterator over an array/pointer (Luar extension)
+ffi.array_iter(a [, n [, off [, step]]]) -- iterator over an array/pointer
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
 ffi.load(name [, global])   -- open a shared library namespace
@@ -478,10 +478,11 @@ pointer is used.
 ### bulk array access (Luar extension)
 
 `ffi.array_totable(a [, count [, offset [, step]]])` and
-`ffi.array_iter(a [, count [, offset]])` read a cdata array or pointer in
-one C pass, starting at the zero-based `offset` (default 0).  `totable`
-also accepts a positive `step` (default 1); `count` defaults to the number
-of strided elements remaining in the array.  `a` must be
+`ffi.array_iter(a [, count [, offset [, step]]])` read a cdata array or
+pointer in one C pass, starting at the zero-based `offset` (default 0).
+All of `totable`, `iter`, `values` and `numbers` accept a positive `step`
+(default 1); `count` defaults to the number of strided elements remaining
+in the array.  `a` must be
 an owned cdata array (fixed or VLA) or a pointer:
 
 * an array defaults to the remaining length after `offset`; an explicit
@@ -510,8 +511,8 @@ for v in ffi.array_values(a) do total = total + v end
 local t = ffi.array_totable(a)
 ```
 
-`array_values` accepts the same array/pointer, optional count and offset,
-applies the same element conversions and keeps the source alive; it returns one
+`array_values` accepts the same array/pointer, optional count, offset and
+step, applies the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
@@ -593,7 +594,7 @@ ffi.array_cstring(s, 2, 1)    -- "bc"
 ```
 
 `array_numbers` is the numeric value-only form: it accepts the same
-arrays/pointers, counts and offsets but converts every scalar numeric element to a
+arrays/pointers, counts, offsets and steps but converts every scalar numeric element to a
 Lua number, including 8-byte integers.  `array_number_table` is its
 materialising counterpart: it returns a table indexed from 1 in one C
 pass (accepting `offset`/`step` like `array_totable`), using the same

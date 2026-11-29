@@ -365,7 +365,7 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   }
   if (st->kind == LUAR_ARR_I64 && !is_numbers)
     return 0;  /* needs a cdata allocation */
-  p = (const char *)st->base + (size_t)st->idx * st->esz;
+  p = (const char *)st->base + (size_t)st->idx * st->step * st->esz;
   if (is_numbers && st->kind == LUAR_ARR_I64) {
     if (st->is_unsigned) {
       uint64_t u;
@@ -467,7 +467,7 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
   if (u->len < sizeof(ArrayIterState))
     return 0;
   st = (const ArrayIterState *)getudatamem(u);
-  if (st->magic != LUAR_ARRAY_ITER_MAGIC)
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->step != 1)
     return 0;
   switch (st->kind) {
     case LUAR_ARR_ENUM:
@@ -549,8 +549,8 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
   if (u->len < sizeof(ArrayIterState))
     return NULL;
   st = (const ArrayIterState *)getudatamem(u);
-  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind != kind ||
-      st->width != width || st->is_unsigned != uns)
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->step != 1 ||
+      st->kind != kind || st->width != width || st->is_unsigned != uns)
     return NULL;
   return (void *)st;
 }
