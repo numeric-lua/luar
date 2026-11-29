@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tests
+
+- `tests/ffi/324_array_offsets_jit.lua` drives `array_iter`, `array_values`
+  and `array_numbers` offsets through the J4 TFOR fast path, asserting
+  that a trace compiles and executes and that the advanced base plus the
+  slice-relative index stay correct.
+
 ## [0.261.0] — 2026-11-29
 
 ### Changed
