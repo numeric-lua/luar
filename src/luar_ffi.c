@@ -628,10 +628,15 @@ static void init_geti (lua_State *L, int idx, lua_Integer key) {
   if (!lua_isnil(L, -1))
     return;
   if (lua_getmetatable(L, idx)) {
-    lua_pop(L, 1);
-    lua_pop(L, 1);              /* remove the nil from lua_geti */
-    lua_pushinteger(L, key);
-    lua_gettable(L, idx);
+    int hasidx;
+    lua_getfield(L, -1, "__index");
+    hasidx = !lua_isnil(L, -1);
+    lua_pop(L, 2);              /* __index value and metatable */
+    if (hasidx) {
+      lua_pop(L, 1);            /* remove the nil from lua_geti */
+      lua_pushinteger(L, key);
+      lua_gettable(L, idx);
+    }
   }
 }
 

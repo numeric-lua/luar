@@ -273,7 +273,8 @@ Struct/union definitions cannot be redefined in the same Lua state.
 * Structs and unions are zero-initialized and can be initialized from a
   table with named and/or positional fields, or from positional arguments;
   array/struct initializer tables read missing numeric keys through
-  `__index`, like ordinary Lua indexing
+  `__index` when present, while metatables without `__index` keep the raw
+  integer lookup
   (`ffi.new("struct P", 1, 2)` fills the first two named fields; omitted
   fields are zero).  Nested aggregate members can be initialized with
   nested tables.  A union table initializer selects the first named member
