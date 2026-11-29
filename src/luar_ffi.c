@@ -3652,6 +3652,36 @@ static int ffi_array_string (lua_State *L) {
 }
 
 
+static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
+                                void *base, size_t maxlen, int bounded,
+                                size_t off, size_t esz, int srcidx) {
+  size_t n, i;
+  if (lua_isnoneornil(L, 3)) {
+    if (!bounded)
+      luaL_error(L, "ffi.array_fill: count required for a pointer");
+    if ((uint64_t)off > (uint64_t)maxlen)
+      luaL_error(L, "ffi.array_fill: range exceeds array");
+    n = maxlen - off;
+  }
+  else {
+    n = array_count(L, 3, maxlen, bounded, "array_fill");
+    if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
+      luaL_error(L, "ffi.array_fill: range exceeds array");
+  }
+  if (n > (size_t)INT_MAX)
+    luaL_error(L, "ffi.array_fill: count is too large");
+  if (n > 0 && base == NULL)
+    luaL_error(L, "ffi.array_fill: NULL pointer");
+  for (i = 0; i < n; i++) {
+    char *dp = (char *)base + (off + i) * esz;
+    lua_pushvalue(L, srcidx);
+    if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
+      ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
+    L->top.p--;
+  }
+}
+
+
 static int ffi_array_fill (lua_State *L) {
   FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, "array_fill");
@@ -3701,29 +3731,7 @@ static int ffi_array_fill (lua_State *L) {
   }
   else if (lua_type(L, 2) == LUA_TNUMBER ||
            lua_type(L, 2) == LUA_TBOOLEAN) {
-    if (lua_isnoneornil(L, 3)) {
-      if (!bounded)
-        return luaL_error(L, "ffi.array_fill: count required for a pointer");
-      if ((uint64_t)off > (uint64_t)maxlen)
-        return luaL_error(L, "ffi.array_fill: range exceeds array");
-      n = maxlen - off;
-    }
-    else {
-      n = array_count(L, 3, maxlen, bounded, "array_fill");
-      if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
-        return luaL_error(L, "ffi.array_fill: range exceeds array");
-    }
-    if (n > (size_t)INT_MAX)
-      return luaL_error(L, "ffi.array_fill: count is too large");
-    if (n > 0 && base == NULL)
-      return luaL_error(L, "ffi.array_fill: NULL pointer");
-    for (i = 0; i < n; i++) {
-      char *dp = (char *)base + (off + i) * esz;
-      lua_pushvalue(L, 2);
-      if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
-        ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
-      L->top.p--;
-    }
+    array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2);
   }
   else if (lua_type(L, 2) == LUA_TTABLE) {
     lua_Integer len = luaL_len(L, 2);
@@ -3756,6 +3764,11 @@ static int ffi_array_fill (lua_State *L) {
   else {
     CData *src = ffi_checkcdata(L, 2, "array_fill");
     void *sbase;
+    if (src->ct->kind != CT_ARRAY && src->ct->kind != CT_POINTER) {
+      array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2);
+      lua_settop(L, 1);
+      return 1;
+    }
     size_t smaxlen, sn;
     int sbounded;
     CType *selem = array_view(L, src, "array_fill", &sbase, &smaxlen,

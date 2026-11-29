@@ -14,6 +14,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/328_array_fill_scalar_cdata.lua` covers repeated `int64_t`,
+  `uint64_t` and `double` scalars, conversion into narrower elements,
+  offsets and pointer/range errors.
 - `tests/ffi/327_array_string.lua` covers full/prefix/offset extraction,
   embedded NULs, signed bytes, pointers and range/type errors.
 - `tests/ffi/326_array_fill_aggregate.lua` covers struct, nested-array and
@@ -90,7 +93,8 @@ the runtime, while the Lua language surface follows upstream Lua.
   zero-based source offset, defaulting to the remaining length.
 - `ffi.array_fill(a, src [, count [, dst_offset [, src_offset]]])` copies
   a Lua table, Lua string or numeric cdata array/pointer, or repeats a
-  Lua number/boolean, into a cdata array or pointer in one C pass, with
+  Lua number/boolean or cdata scalar, into a cdata array or pointer in one
+  C pass, with
   zero-based destination/source offsets, bytewise string copies and normal
   assignment conversions (including cdata-scalar table values and mixed
   numeric cdata widths).
