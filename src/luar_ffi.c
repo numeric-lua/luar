@@ -3503,7 +3503,10 @@ static int ffi_array_totable (lua_State *L) {
   base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
-    if (!array_push_value(L, S, elem, kind, (const char *)base + i * esz))
+    const char *p = (const char *)base + i * esz;
+    if (kind == LUAR_ARR_AGG)
+      ffi_push_ref(L, S, elem, (void *)p, 1, 0);
+    else if (!array_push_value(L, S, elem, kind, p))
       return luaL_error(L, "ffi.array_totable: unsupported element type");
     lua_seti(L, -2, (lua_Integer)i + 1);
   }
@@ -3846,6 +3849,8 @@ static int ffi_array_number_table (lua_State *L) {
   size_t n, off;
   if (kind == LUAR_ARR_BOOL)
     luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
+  if (kind == LUAR_ARR_AGG)
+    luaL_error(L, "ffi.array_number_table: non-scalar elements are not numeric");
   off = array_offset(L, 3, maxlen, bounded, "array_number_table");
   n = array_count_from(L, 2, maxlen, bounded, off, "array_number_table");
   esz = ffi_type_size(elem);

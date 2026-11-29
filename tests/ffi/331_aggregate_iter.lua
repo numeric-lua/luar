@@ -60,7 +60,8 @@ do
   H.eq(empty, 0, "aggregate empty slice")
   H.raises(function () for _ in ffi.array_numbers(a) do end end,
            "not numeric")
-  H.raises(function () ffi.array_totable(a) end, "unsupported element type")
+  local t = ffi.array_totable(a, 2, 1)
+  H.eq(t[1].x, 2, "aggregate totable offset")
 end
 
 print("ffi/331_aggregate_iter ok")

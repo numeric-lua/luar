@@ -54,9 +54,10 @@ H.raises(function () ffi.array_totable(ffi.cast("int32_t *", 0), 1) end,
          "NULL pointer")
 H.raises(function () ffi.array_totable(ffi.new("int32_t", 1)) end,
          "array or pointer")
-H.raises(function ()
-  ffi.array_totable(ffi.new("struct { int x; }[2]"))
-end, "unsupported element type")
+local st = ffi.new("struct { int x; }[2]", {{x = 3}, {x = 4}})
+local stt = ffi.array_totable(st)
+H.eq(stt[1].x, 3, "aggregate table first")
+H.eq(stt[2].x, 4, "aggregate table second")
 H.raises(function ()
   ffi.array_totable(ffi.cast("int (*)(void)", 0), 1)
 end, "function pointer")
