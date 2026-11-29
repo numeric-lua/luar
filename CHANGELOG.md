@@ -12,8 +12,19 @@ the runtime, while the Lua language surface follows upstream Lua.
   from a 1-byte integer array/pointer, preserving embedded NULs and
   rejecting wider or boolean elements.
 
+### JIT
+
+- J4 TFOR accepts index-only `ffi.array_iter` loops over `_Bool` and all
+  64-bit elements.  Those shapes never materialise the element value, so
+  the native step only advances the slice-relative index.  Value loops
+  keep their existing interpreter/cdata paths.
+
 ### Tests
 
+- `tests/ffi/329_bool_index_tfor.lua` and
+  `tests/ffi/330_i64_index_tfor.lua` cover signed/unsigned 64-bit and bool
+  index-only traces, offsets, pointers, false values, empty slices and the
+  unchanged value loops.
 - `tests/ffi/328_array_fill_scalar_cdata.lua` covers repeated `int64_t`,
   `uint64_t` and `double` scalars, conversion into narrower elements,
   offsets and pointer/range errors.

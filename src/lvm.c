@@ -479,12 +479,25 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
     case LUAR_ARR_F64:
       *tag = LUAR_IR_TAG_FLOAT;
       break;
+    case LUAR_ARR_BOOL:
+      /* Index-only loops never load the value, so a bool array is as
+      ** traceable as an integer one in that shape. */
+      if (m != 1 || nres != 1)
+        return 0;
+      *tag = LUAR_IR_TAG_INT;
+      break;
     case LUAR_ARR_I64:
-      /* 64-bit array_numbers only.  Signed values always fit a Lua
-      ** integer.  Unsigned values are accepted when the current one is an
-      ** integer; the native step checks every following element and exits
-      ** before writing if it exceeds maxinteger.  array_values/array_iter
-      ** would need a cdata. */
+      /* An index-only loop never materialises the 64-bit value, so it is
+      ** traceable for any signedness.  Value loops are limited to
+      ** array_numbers: signed values always fit a Lua integer, and
+      ** unsigned values are accepted when the current one is an integer;
+      ** the native step checks every following element and exits before
+      ** writing if it exceeds maxinteger.  array_values/array_iter with a
+      ** value would need a cdata. */
+      if (m == 1 && nres == 1) {
+        *tag = LUAR_IR_TAG_INT;
+        break;
+      }
       if (m != 2)
         return 0;
       *tag = LUAR_IR_TAG_INT;
