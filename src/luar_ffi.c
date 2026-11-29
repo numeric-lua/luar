@@ -802,7 +802,7 @@ static void field_convert (lua_State *L, FFIState *S, CField *f, void *p,
 ** as initialized when one of their members is. */
 static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, int base, int *pos,
-                            int allow_pos, const char *what) {
+                            int allow_pos, const char *what, int firstidx) {
   int did = 0;
   uint16_t i;
   idx = lua_absindex(L, idx);
@@ -814,22 +814,28 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
       if (f->type->kind == CT_STRUCT || f->type->kind == CT_UNION)
         field_did = init_struct_pos(L, S, f->type,
                                     (char *)dst + f->offset,
-                                    idx, base, pos, use_pos, what);
+                                    idx, base, pos, use_pos, what,
+                                    *pos == 0 ? firstidx : 0);
       if (field_did) {
         did = 1;
+        firstidx = 0;
         if (ct->kind == CT_UNION)
           break;
       }
       continue;
     }
     if (use_pos) {
-      init_geti(L, idx, (lua_Integer)(base + *pos));
+      if (*pos == 0 && firstidx != 0)
+        lua_pushvalue(L, firstidx);
+      else
+        init_geti(L, idx, (lua_Integer)(base + *pos));
       if (!lua_isnil(L, -1)) {
         (*pos)++;
         field_convert(L, S, f, (char *)dst + f->offset, -1, what);
         field_did = 1;
       }
       lua_pop(L, 1);
+      firstidx = 0;
     }
     if (!field_did) {
       lua_getfield(L, idx, f->name);
@@ -852,13 +858,22 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
 static void init_struct_to (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, const char *what) {
   int base, pos = 0;
-  int has0;
+  int has0, firstidx;
   idx = lua_absindex(L, idx);
   init_geti(L, idx, 0);
   has0 = !lua_isnil(L, -1);
-  lua_pop(L, 1);
-  base = has0 ? 0 : 1;
-  init_struct_pos(L, S, ct, dst, idx, base, &pos, 1, what);
+  if (has0) {
+    base = 0;
+    firstidx = lua_gettop(L);
+  }
+  else {
+    lua_pop(L, 1);
+    base = 1;
+    firstidx = 0;
+  }
+  init_struct_pos(L, S, ct, dst, idx, base, &pos, 1, what, firstidx);
+  if (has0)
+    lua_pop(L, 1);
 }
 
 
