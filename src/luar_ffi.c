@@ -3657,7 +3657,30 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: source offset is too large");
     soff = (size_t)o;
   }
-  if (lua_type(L, 2) == LUA_TTABLE) {
+  if (lua_type(L, 2) == LUA_TSTRING) {
+    const char *sp;
+    size_t slen;
+    sp = luaL_checklstring(L, 2, &slen);
+    if (elem->kind != CT_INT || elem->size != 1)
+      return luaL_error(L,
+                        "ffi.array_fill: string source requires a char array");
+    if ((uint64_t)soff > (uint64_t)slen)
+      return luaL_error(L, "ffi.array_fill: source range exceeds string");
+    if (lua_isnoneornil(L, 3))
+      n = slen - soff;
+    else {
+      n = array_count(L, 3, maxlen, bounded, "array_fill");
+      if ((uint64_t)soff + (uint64_t)n > (uint64_t)slen)
+        return luaL_error(L, "ffi.array_fill: source range exceeds string");
+    }
+    if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
+      return luaL_error(L, "ffi.array_fill: range exceeds array");
+    if (n > 0 && base == NULL)
+      return luaL_error(L, "ffi.array_fill: NULL pointer");
+    if (n > 0)
+      memmove((char *)base + off * esz, sp + soff, n);
+  }
+  else if (lua_type(L, 2) == LUA_TTABLE) {
     lua_Integer len = luaL_len(L, 2);
     if (len < 0)
       return luaL_error(L, "ffi.array_fill: invalid table length");
