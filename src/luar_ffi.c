@@ -3823,8 +3823,17 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
       return;
     }
   }
+  if (n == 1 && (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
+                 elem->kind == CT_ARRAY)) {
+    CData *src = ffi_tocdata(L, srcidx);
+    if (src != NULL && (src->flags & CDATA_CTYPE) == 0 && src->ct == elem) {
+      memcpy((char *)base + off * esz, value_addr(src), esz);
+      return;
+    }
+  }
   if (n == 1 && (elem->kind == CT_INT || elem->kind == CT_ENUM ||
-                 elem->kind == CT_BOOL || elem->kind == CT_FLOAT)) {
+                 elem->kind == CT_BOOL || elem->kind == CT_FLOAT ||
+                 elem->kind == CT_POINTER)) {
     char *dst = (char *)base + off * esz;
     lua_pushvalue(L, srcidx);
     if (!ffi_try_set_value(elem, dst, s2v(L->top.p - 1)))

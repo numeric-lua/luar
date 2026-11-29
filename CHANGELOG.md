@@ -109,6 +109,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `ffi.array_fill` copies a one-element aggregate cdata source of the
+  exact destination CType directly, including repeated scalar cdata
+  sources.
+
 - `ffi.array_fill` detects Lua number/boolean zero sources through the
   public type/value API instead of pushing the value on the Lua stack.
 
@@ -146,6 +150,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/378_array_fill_scalar_aggregate.lua` covers one-element
+  struct/union cdata repeats, pointer zero fills and offsets.
 - `tests/ffi/377_array_fill_table_single_ptr.lua` covers one-element
   table pointer values (`int *`, `void *`, function pointer), offsets and
   atomic errors.
