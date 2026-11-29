@@ -666,3 +666,12 @@ early break, error, and GC between iterations; then the existing
 criteria: native TFOR prefix for the C-iterator case with differential
 results, no regression on the 14-bench gate, and `tensor:iter` within
 3–5x of LuaJIT before claiming the Lua-closure case.
+
+Rejected experiment (2026-11-28): a C tail-sum intrinsic for a bulk
+generic-for whose body is exactly `ADD`+`MMBIN` (`acc = acc + v`).  The
+idea was to let `OP_TFORLOOP` sum the remaining elements directly and
+terminate the loop.  The prototype could re-enter `OP_TFORLOOP` without
+executing the body or advancing the iterator state, so it was reverted
+before any release.  Any future version must go through an explicit
+recorder/IR representation with tested PC/control invariants, not mutate
+`OP_TFORLOOP` control slots ad hoc.
