@@ -4,6 +4,23 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.251.0] — 2026-11-28
+
+### Added
+
+- `ffi.array_values(a [, count])` iterates a cdata array/pointer yielding
+  only the value, for `for v in ...` loops.  It accepts the same
+  arrays/pointers and counts as `ffi.array_iter`, applies the same element
+  conversions, keeps the source alive and does not stop on a `false`
+  element.  On 1M float32 it sums in ~17.6 ms versus ~19.8 ms for the
+  index+value iterator.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` covers the value iterator over arrays,
+  pointers and booleans, empty ranges, one-result manual calls, exhaustion
+  and the pointer-count error.
+
 ## [0.250.0] — 2026-11-28
 
 ### Changed

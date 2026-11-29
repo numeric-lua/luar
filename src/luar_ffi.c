@@ -3482,19 +3482,34 @@ static int array_iter_next (lua_State *L) {
 }
 
 
-static int ffi_array_iter (lua_State *L) {
+static int array_values_next (lua_State *L) {
+  ArrayIterState *st =
+    (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
+  char *p;
+  if (st == NULL || st->idx >= st->count)
+    return 0;
+  p = (char *)st->base + (size_t)st->idx * st->esz;
+  st->idx++;
+  if (!array_push_value(L, st->S, st->elem, st->kind, p))
+    return luaL_error(L, "ffi.array_values: unsupported element type");
+  return 1;
+}
+
+
+static int array_iter_create (lua_State *L, lua_CFunction next,
+                              const char *name) {
   FFIState *S = ffi_getstate(L);
-  CData *cd = ffi_checkcdata(L, 1, "array_iter");
+  CData *cd = ffi_checkcdata(L, 1, name);
   void *base;
   size_t maxlen;
   int bounded;
-  CType *elem = array_view(L, cd, "array_iter", &base, &maxlen, &bounded);
-  int kind = array_kind(L, S, elem, "array_iter");
-  size_t n = array_count(L, 2, maxlen, bounded, "array_iter");
+  CType *elem = array_view(L, cd, name, &base, &maxlen, &bounded);
+  int kind = array_kind(L, S, elem, name);
+  size_t n = array_count(L, 2, maxlen, bounded, name);
   size_t esz = ffi_type_size(elem);
   ArrayIterState *st;
   if (n > 0 && base == NULL)
-    luaL_error(L, "ffi.array_iter: NULL pointer");
+    luaL_error(L, "ffi.%s: NULL pointer", name);
   st = (ArrayIterState *)lua_newuserdatauv(L, sizeof(ArrayIterState), 0);
   st->base = base;
   st->S = S;
@@ -3504,8 +3519,18 @@ static int ffi_array_iter (lua_State *L) {
   st->esz = esz;
   st->kind = kind;
   lua_pushvalue(L, 1);                  /* keep the source cdata alive */
-  lua_pushcclosure(L, array_iter_next, 2);
+  lua_pushcclosure(L, next, 2);
   return 1;
+}
+
+
+static int ffi_array_iter (lua_State *L) {
+  return array_iter_create(L, array_iter_next, "array_iter");
+}
+
+
+static int ffi_array_values (lua_State *L) {
+  return array_iter_create(L, array_values_next, "array_values");
 }
 
 
@@ -3544,6 +3569,7 @@ static const luaL_Reg ffi_lib[] = {
   {"fill", ffi_fill},
   {"array_totable", ffi_array_totable},
   {"array_iter", ffi_array_iter},
+  {"array_values", ffi_array_values},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},
   {"errno", ffi_errno},

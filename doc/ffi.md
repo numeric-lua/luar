@@ -481,13 +481,20 @@ cdata array or pointer in one C pass.  `a` must be an owned cdata array
   references.
 
 `array_totable` returns a table indexed from 1.  `array_iter` returns a
-closure for a generic `for`, yielding a 1-based index and the value:
+closure for a generic `for`, yielding a 1-based index and the value;
+`array_values` is the value-only form for the common `for v in ...` loop:
 
 ```lua
 local a = ffi.new("float[?]", n)
 for i, v in ffi.array_iter(a) do total = total + v end
+for v in ffi.array_values(a) do total = total + v end
 local t = ffi.array_totable(a)
 ```
+
+`array_values` accepts the same array/pointer and optional count, applies
+the same element conversions and keeps the source alive; it returns one
+value per iteration, so a `false` element does not stop the loop (only the
+end of the range does).
 
 For a plain numeric loop over an array, direct indexing remains faster
 because J2 compiles the loop; the bulk helpers target iterator/`totable`

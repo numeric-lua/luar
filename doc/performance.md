@@ -1,3 +1,10 @@
+> **0.251.0 value-iterator check (2026-11-28, development host).**
+> `ffi.array_values` is the value-only companion of `ffi.array_iter` for
+> `for v in ...` loops.  On 1M float32 it sums in 17.6 ms (17.6 ns/element)
+> versus 19.8 ms for the index+value iterator, and ~7.8x faster than
+> luatorch's `tensor:iter` on the same data.  Both iterators share the
+> single-state implementation and keep the source alive.
+>
 > **0.250.0 wrapper trim (2026-11-28, development host).**
 > `type`/`tonumber` now inspect the value once and only run the heavier cdata
 > check for userdata.  On 1M calls `type` drops from 52.3 to 43.9 ms and

@@ -100,6 +100,25 @@ local empty = 0
 for _ in ffi.array_iter(i32, 0) do empty = empty + 1 end
 H.eq(empty, 0, "empty iterator")
 
+-- Value-only iterator for the common `for v in ...` pattern.
+local vsum = 0
+for v in ffi.array_values(i32) do vsum = vsum + v end
+H.eq(vsum, 15, "values sum")
+local vptr = 0
+for v in ffi.array_values(p, 3) do vptr = vptr + v end
+H.eq(vptr, 6, "values pointer sum")
+local vempty = 0
+for _ in ffi.array_values(i32, 0) do vempty = vempty + 1 end
+H.eq(vempty, 0, "values empty")
+local vbool = 0
+for _ in ffi.array_values(bools) do vbool = vbool + 1 end
+H.eq(vbool, 3, "values keeps false")
+local vit = ffi.array_values(i32)
+H.eq(select("#", vit()), 1, "values one result")
+for _ = 1, 4 do vit() end
+H.eq(select("#", vit()), 0, "values exhausted")
+H.raises(function () ffi.array_values(p) end, "count required")
+
 -- The iterator keeps the source array alive through its upvalue.
 local kept
 do
