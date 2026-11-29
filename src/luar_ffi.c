@@ -3893,9 +3893,18 @@ static int ffi_array_fill (lua_State *L) {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and
       ** released by the final lua_settop, including on error unwinding. */
-      char *tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
+      int hasmt = lua_getmetatable(L, 2);
+      char *tmp;
+      if (hasmt)
+        lua_pop(L, 1);
+      tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
       for (i = 0; i < n; i++) {
-        lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
+        if (hasmt) {
+          lua_pushinteger(L, (lua_Integer)(soff + i) + 1);
+          lua_gettable(L, 2);
+        }
+        else
+          lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
         if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
           ffi_convert(L, S, elem, tmp + i * esz,
                       lua_gettop(L), "array assignment");
