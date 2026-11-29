@@ -4019,7 +4019,8 @@ static int ffi_array_fill (lua_State *L) {
     array_fill_check_range(L, off, n, esz);
     if (n == 1 &&
         (elem->kind == CT_INT || elem->kind == CT_ENUM ||
-         elem->kind == CT_BOOL || elem->kind == CT_FLOAT)) {
+         elem->kind == CT_BOOL || elem->kind == CT_FLOAT ||
+         elem->kind == CT_POINTER)) {
       char *dst = (char *)base + off * esz;
       lua_geti(L, 2, (lua_Integer)soff + 1);
       if (!ffi_try_set_value(elem, dst, s2v(L->top.p - 1)))
