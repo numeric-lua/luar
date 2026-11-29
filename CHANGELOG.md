@@ -6,8 +6,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- `ffi.array_string(a [, count [, offset]])` extracts a bounded Lua string
+  from a 1-byte integer array/pointer, preserving embedded NULs and
+  rejecting wider or boolean elements.
+
 ### Tests
 
+- `tests/ffi/327_array_string.lua` covers full/prefix/offset extraction,
+  embedded NULs, signed bytes, pointers and range/type errors.
 - `tests/ffi/326_array_fill_aggregate.lua` covers struct, nested-array and
   string table elements in `array_fill`, plus cdata aggregate sources,
   offsets and range errors.

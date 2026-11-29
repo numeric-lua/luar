@@ -3633,6 +3633,25 @@ static int ffi_array_numbers (lua_State *L) {
 }
 
 
+static int ffi_array_string (lua_State *L) {
+  CData *cd = ffi_checkcdata(L, 1, "array_string");
+  void *base;
+  size_t maxlen, esz, off, n;
+  int bounded;
+  CType *elem = array_view(L, cd, "array_string", &base, &maxlen, &bounded);
+  if (elem->kind != CT_INT || elem->size != 1)
+    return luaL_error(L,
+                      "ffi.array_string: 1-byte integer elements required");
+  esz = ffi_type_size(elem);
+  off = array_offset(L, 3, maxlen, bounded, "array_string");
+  n = array_count_from(L, 2, maxlen, bounded, off, "array_string");
+  if (n > 0 && base == NULL)
+    return luaL_error(L, "ffi.array_string: NULL pointer");
+  lua_pushlstring(L, (const char *)base + off * esz, n);
+  return 1;
+}
+
+
 static int ffi_array_fill (lua_State *L) {
   FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, "array_fill");
@@ -3948,6 +3967,7 @@ static const luaL_Reg ffi_lib[] = {
   {"array_values", ffi_array_values},
   {"array_numbers", ffi_array_numbers},
   {"array_fill", ffi_array_fill},
+  {"array_string", ffi_array_string},
   {"array_number_table", ffi_array_number_table},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},
