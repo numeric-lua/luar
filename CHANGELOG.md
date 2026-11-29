@@ -9,8 +9,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Added
 
 - `ffi.array_totable`, `ffi.array_iter` and `ffi.array_values` also
-  yield pointer-valued elements as pointer cdata (NULL included);
-  function-pointer elements stay rejected.
+  yield pointer-valued elements as pointer cdata (NULL included),
+  including callable function pointers.
 - `ffi.array_totable`, `ffi.array_iter` and `ffi.array_values` yield
   struct/union and fixed-array elements as cdata references into the
   source array, with the source kept alive by each reference.  `array_numbers` and
@@ -35,6 +35,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/337_funcptr_iter.lua` covers callable function-pointer
+  elements in all three bulk APIs, pointers/offsets, NULL entries and
+  numeric rejection.
 - `tests/ffi/336_nested_array_iter.lua` covers fixed-array elements as
   references in all three bulk APIs, pointers/offsets, mutation through a
   reference and numeric rejection.

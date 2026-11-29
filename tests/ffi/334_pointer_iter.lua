@@ -52,8 +52,9 @@ do
            "not numeric")
   H.raises(function () ffi.array_number_table(a) end, "not numeric")
   local fp = ffi.new("int (*[2])(void)")
-  H.raises(function () for _ in ffi.array_iter(fp) do end end,
-           "function pointer")
+  local n = 0
+  for _ in ffi.array_iter(fp) do n = n + 1 end
+  H.eq(n, 2, "function pointer index")
 end
 
 print("ffi/334_pointer_iter ok")

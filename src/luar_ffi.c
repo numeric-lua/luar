@@ -3428,8 +3428,6 @@ static int array_kind (lua_State *L, FFIState *S, CType *elem,
     case CT_ARRAY:
       return LUAR_ARR_AGG;
     case CT_POINTER:
-      if (elem->child != NULL && elem->child->kind == CT_FUNC)
-        luaL_error(L, "ffi.%s: function pointer elements", what);
       return LUAR_ARR_PTR;
     case CT_INT:
       if (elem->size == 8)
@@ -3536,8 +3534,14 @@ static void array_push_agg (lua_State *L, ArrayIterState *st,
 
 static void array_push_ptr (lua_State *L, FFIState *S, CType *elem,
                            const char *p) {
-  CData *cd = ffi_push_scalar(L, S, elem);
-  memcpy(&cd->v.p, p, sizeof(cd->v.p));
+  void *ptr;
+  memcpy(&ptr, p, sizeof(ptr));
+  if (elem->child != NULL && elem->child->kind == CT_FUNC)
+    ffi_push_func(L, S, elem, ptr);
+  else {
+    CData *cd = ffi_push_scalar(L, S, elem);
+    cd->v.p = ptr;
+  }
 }
 
 

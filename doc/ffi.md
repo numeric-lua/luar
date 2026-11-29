@@ -488,8 +488,8 @@ an owned cdata array (fixed or VLA) or a pointer:
   element keeps the cdata-scalar result.  `array_totable`, `array_iter`
   and `array_values` yield struct/union and fixed-array elements as cdata
   references into the source array (each reference keeps the source alive)
-  and pointer elements as pointer cdata values (NULL included).  Function-pointer
-  elements are rejected, and the numeric APIs reject aggregates and
+  and pointer elements as pointer cdata values (NULL included), including
+  callable function pointers.  The numeric APIs reject aggregates and
   pointers.
 
 `array_totable` returns a table indexed from 1.  `array_iter` returns a
