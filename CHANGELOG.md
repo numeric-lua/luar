@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.array_fill` converts table elements into a temporary buffer before
+  committing, so a failed conversion no longer leaves a partially written
+  destination.
+
 - A zero-length `ffi.array_fill` returns early after validating only the
   destination offset, skipping source type, range, source-offset and NULL
   checks for every source form.
@@ -70,6 +74,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/348_array_fill_atomic.lua` covers failed scalar/struct table
+  conversions leaving the destination untouched and successful offset
+  fills.
 - `tests/ffi/347_array_fill_zero_early.lua` covers the zero-count early
   return across table/string/cdata/scalar/nil sources and the remaining
   non-zero errors.

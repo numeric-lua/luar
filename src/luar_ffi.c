@@ -3872,13 +3872,21 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: count is too large");
     if (n > 0 && base == NULL)
       return luaL_error(L, "ffi.array_fill: NULL pointer");
-    for (i = 0; i < n; i++) {
-      lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
-      if (!ffi_try_set_value(elem, (char *)base + (off + i) * esz,
-                             s2v(L->top.p - 1)))
-        ffi_convert(L, S, elem, (char *)base + (off + i) * esz,
-                    lua_gettop(L), "array assignment");
-      L->top.p--;
+    if (esz != 0 && n > (size_t)-1 / esz)
+      return luaL_error(L, "ffi.array_fill: allocation size overflow");
+    {
+      /* Convert into a temporary buffer so a bad element leaves the
+      ** destination untouched.  The userdata is anchored on the stack and
+      ** released by the final lua_settop, including on error unwinding. */
+      char *tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
+      for (i = 0; i < n; i++) {
+        lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
+        if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
+          ffi_convert(L, S, elem, tmp + i * esz,
+                      lua_gettop(L), "array assignment");
+        L->top.p--;
+      }
+      memmove((char *)base + off * esz, tmp, n * esz);
     }
   }
   else {
