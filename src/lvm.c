@@ -438,17 +438,24 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
 ** only the scalar kinds whose result tag is stable for the whole loop are
 ** accepted (8-byte values can switch between integer and float, and bool
 ** values are not arithmetic operands). */
-int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag) {
+int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
+                             int *mode, int *kind, int *width) {
   const CClosure *cl;
   const TValue *uv;
   const Udata *u;
   const ArrayIterState *st;
-  if (nres < 1 || ra == NULL || tag == NULL || !ttisCclosure(ra))
+  int m;
+  if (nres < 1 || nres > 2 || ra == NULL || tag == NULL ||
+      mode == NULL || kind == NULL || width == NULL || !ttisCclosure(ra))
     return 0;
   cl = clCvalue(ra);
-  if (cl->f != luar_ffi_array_values_next &&
-      cl->f != luar_ffi_array_iter_next &&
-      cl->f != luar_ffi_array_numbers_next)
+  if (cl->f == luar_ffi_array_values_next)
+    m = 0;
+  else if (cl->f == luar_ffi_array_iter_next)
+    m = 1;
+  else if (cl->f == luar_ffi_array_numbers_next)
+    m = 2;
+  else
     return 0;
   if (cl->nupvalues < 1)
     return 0;
@@ -466,14 +473,60 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag) {
     case LUAR_ARR_INT:
     case LUAR_ARR_UINT:
       *tag = LUAR_IR_TAG_INT;
-      return 1;
+      break;
     case LUAR_ARR_F32:
     case LUAR_ARR_F64:
       *tag = LUAR_IR_TAG_FLOAT;
-      return 1;
+      break;
     default:
       return 0;
   }
+  *mode = m;
+  *kind = st->kind;
+  *width = st->width;
+  return 1;
+}
+
+
+/* LUAR: extract the bulk iterator state once per J4 trace entry.  The
+** emitter caches this pointer for the trace's TFORNEXT steps, so the hot
+** per-element path is native instead of one C helper call per element. */
+void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
+  const TValue *fv = s2v(ra);
+  const CClosure *cl;
+  const TValue *uv;
+  const Udata *u;
+  const ArrayIterState *st;
+  int mode = mode_kind & 0xff;
+  int kind = (mode_kind >> 8) & 0xff;
+  if (nres < 1 || nres > 2 || !ttisCclosure(fv))
+    return NULL;
+  cl = clCvalue(fv);
+  if ((mode == 0 && cl->f != luar_ffi_array_values_next) ||
+      (mode == 1 && cl->f != luar_ffi_array_iter_next) ||
+      (mode == 2 && cl->f != luar_ffi_array_numbers_next))
+    return NULL;
+  if (cl->nupvalues < 1)
+    return NULL;
+  uv = &cl->upvalue[0];
+  if (!ttisfulluserdata(uv))
+    return NULL;
+  u = uvalue(uv);
+  if (u->len < sizeof(ArrayIterState))
+    return NULL;
+  st = (const ArrayIterState *)getudatamem(u);
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind != kind)
+    return NULL;
+  return (void *)st;
+}
+
+
+void luar_trace_bulk_exhaust (StkId ra, int nres, lua_State *L) {
+  int j;
+  setnilvalue(s2v(ra + 3));
+  for (j = 4; j < 3 + nres; j++)
+    setnilvalue(s2v(ra + j));
+  L->top.p = ra + 3 + nres;
 }
 
 

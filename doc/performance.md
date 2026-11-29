@@ -1,3 +1,13 @@
+> **0.259.0 J4 TFORNEXT inline check (2026-11-29, development host).**
+> The state pointer is extracted once per trace entry and cached; the
+> per-element loop now reads/advances `ArrayIterState` natively instead of
+> calling a C helper.  On 1M `array_values` sums (trace flushed and warm):
+> float32 11.21 -> 3.37 ms (3.3x), double 13.72 -> 3.21 ms (4.3x), int32
+> 14.27 -> 3.76 ms (3.8x).  Against 0.258's helper-per-element trace
+> (~7.3-8.0 ms) this is another ~2.2-2.4x.  `array_values` with a second
+> (nil) result, index-only `array_iter`, exhaustion, repeat calls and
+> non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
+>
 > **J4 bulk-TFOR root check (2026-11-29, development host).**
 > With `jit.opt.start("ir=1")` a generic-for loop over the bulk FFI
 > iterators is now a J4 root: the trace runs the body natively and calls the

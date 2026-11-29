@@ -4,6 +4,21 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.259.0] — 2026-11-29
+
+### Changed
+
+- J4 `TFORNEXT` no longer calls a C helper per element.  The bulk
+  iterator state is validated and extracted once per trace entry, cached
+  in a stack slot, and the loop reads/advances `ArrayIterState` natively
+  for scalar `array_values`/`array_numbers` and index/index+value
+  `array_iter`.  Exhaustion, repeat calls, a second `array_values` result
+  and index-only `array_iter` are covered by `tests/jit/223_tfor_bulk_ir.lua`.
+  On 1M elements `array_values` sums are 11.21 -> 3.37 ms (float32),
+  13.72 -> 3.21 ms (double) and 14.27 -> 3.76 ms (int32) versus the
+  interpreter (~3.3-4.3x); against the 0.258 helper path it is another
+  ~2.2-2.4x.
+
 ## [0.258.0] — 2026-11-29
 
 ### Added

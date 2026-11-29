@@ -21,6 +21,9 @@
 #include "dasm_proto.h"
 #include "dasm_x86.h"
 #include "luar_emit.h"
+#include "luar_ffi_tfor.h"
+
+#define LUAR_AI(f)	((int)offsetof(ArrayIterState, f))
 
 |.arch x64
 |.section code
@@ -2049,6 +2052,7 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
   | push r15
   | push rbx
   | sub rsp, 16
+  | mov qword [rsp], 0
   | mov rbx, rdi
   | mov r12, rsi
   | mov r15d, 256
@@ -3223,26 +3227,119 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         | jz >6
         | jmp <1
         break;
-      case LUAR_IR_TFORNEXT:
-        /* Run one bulk TFORCALL+TFORLOOP step.  0 means the fast path
-        ** declined (resume at TFORCALL).  2 means the iterator is
-        ** exhausted: it wrote nil into the control slot, which is exactly
-        ** the state where the interpreter leaves the loop, so finish it
-        ** successfully instead of re-testing the slot. */
-        | lea rdi, [rbx + ((int)LUAR_SLOT(in->a))]
-        | mov esi, ((int)in->b)
-        | mov rdx, r12
-        | mov64 rax, (int64_t)(intptr_t)&luar_trace_bulk_tforcall
+      case LUAR_IR_TFORNEXT: {
+        /* Inline one bulk TFORCALL+TFORLOOP step.  The state pointer is
+        ** extracted and validated once per trace entry (cached at [rsp]),
+        ** then the loop reads/advances the ArrayIterState directly.  The
+        ** trace is reusable across closure instances of the same kind:
+        ** the first step of every entry reloads the state pointer. */
+        int mode = (int)(in->ival & 0xff);
+        int kind = (int)((in->ival >> 8) & 0xff);
+        int nres = (int)in->b;
+        int width = (int)in->c;
+        int a = (int)in->a;
+        int dst = a + 3;
+        int mode_kind = mode | (kind << 8);
+        | mov rax, qword [rsp]
+        | test rax, rax
+        | jnz >9
+        | lea rdi, [rbx + ((int)LUAR_SLOT(a))]
+        | mov esi, mode_kind
+        | mov edx, nres
+        | mov64 rax, (int64_t)(intptr_t)&luar_trace_bulk_state
         | call rax
         | mov r11d, ((int)in->pc)
-        | test eax, eax
+        | test rax, rax
         | jz >8
-        | cmp eax, 2
-        | je >3
+        | mov qword [rsp], rax
+        |9:
+        | mov r8, qword [rax + LUAR_AI(idx)]
+        | cmp r8, qword [rax + LUAR_AI(count)]
+        | jb >4
+        | lea rdi, [rbx + ((int)LUAR_SLOT(a))]
+        | mov esi, nres
+        | mov rdx, r12
+        | mov64 rax, (int64_t)(intptr_t)&luar_trace_bulk_exhaust
+        | call rax
+        | mov r11d, ((int)in->pc)
+        | jmp >3
+        |4:
+        | mov r9, qword [rax + LUAR_AI(base)]
+        | mov rcx, qword [rax + LUAR_AI(esz)]
+        | imul rcx, r8
+        | add r9, rcx
+        if (!(mode == 1 && nres == 1)) {
+          switch (kind) {
+            case LUAR_ARR_ENUM:
+            case LUAR_ARR_INT:
+              if (width == 1) {
+                | movsx r10, byte [r9]
+              }
+              else if (width == 2) {
+                | movsx r10, word [r9]
+              }
+              else if (width == 4) {
+                | movsxd r10, dword [r9]
+              }
+              else {
+                | mov r10, qword [r9]
+              }
+              | mov edx, LUA_VNUMINT
+              break;
+            case LUAR_ARR_UINT:
+              if (width == 1) {
+                | movzx r10, byte [r9]
+              }
+              else if (width == 2) {
+                | movzx r10, word [r9]
+              }
+              else if (width == 4) {
+                | mov r10d, dword [r9]
+              }
+              else {
+                | mov r10, qword [r9]
+              }
+              | mov edx, LUA_VNUMINT
+              break;
+            case LUAR_ARR_F32:
+              | movss xmm0, dword [r9]
+              | cvtss2sd xmm0, xmm0
+              | movq r10, xmm0
+              | mov edx, LUA_VNUMFLT
+              break;
+            case LUAR_ARR_F64:
+              | movsd xmm0, qword [r9]
+              | movq r10, xmm0
+              | mov edx, LUA_VNUMFLT
+              break;
+            default:
+              return 0;
+          }
+        }
+        if (mode == 1) {
+          | lea rcx, [r8 + 1]
+          | mov qword [rbx + ((int)LUAR_SLOT(dst))], rcx
+          | mov byte [rbx + ((int)LUAR_TAG(dst))], LUA_VNUMINT
+          if (nres >= 2) {
+            | mov qword [rbx + ((int)LUAR_SLOT(dst + 1))], r10
+            | mov byte [rbx + ((int)LUAR_TAG(dst + 1))], dl
+          }
+        }
+        else {
+          | mov qword [rbx + ((int)LUAR_SLOT(dst))], r10
+          | mov byte [rbx + ((int)LUAR_TAG(dst))], dl
+          if (nres >= 2) {
+            | mov qword [rbx + ((int)LUAR_SLOT(dst + 1))], 0
+            | mov byte [rbx + ((int)LUAR_TAG(dst + 1))], LUA_VNIL
+          }
+        }
+        | add r8, 1
+        | mov qword [rax + LUAR_AI(idx)], r8
         | dec r15d
         | jz >6
         | jmp <1
         break;
+      }
       case LUAR_IR_EXIT:
       case LUAR_IR_RET:
         break;

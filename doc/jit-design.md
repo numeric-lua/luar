@@ -6,7 +6,7 @@ the JIT work.  `luaV_execute` remains the semantic authority; a trace may
 run only when it is provably observationally equivalent to that
 interpreter.
 
-## Implementation status (0.258.0)
+## Implementation status (0.259.0)
 
 - **J1 implemented.**  Hot backedges are counted per `Proto`; the bytecode
   of the loop is snapshotted into a trace; `jit.stats`/`trace`/`traces`/`ir`,
@@ -667,14 +667,19 @@ criteria: native TFOR prefix for the C-iterator case with differential
 results, no regression on the 14-bench gate, and `tensor:iter` within
 3–5x of LuaJIT before claiming the Lua-closure case.
 
-J4 TFOR root (implemented 0.258): `record_loop` accepts an
-`OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of the
-bulk FFI iterators.  The body IR ends in `LUAR_IR_TFORNEXT`, whose
-emitter calls `luar_trace_bulk_tforcall` for one validated VM step and
-exits on exhaustion/mismatch.  The per-element helper is still a C call,
-so the win is modest: 1M `array_values` sums go from ~11.1 ms to ~7.6 ms
-(~1.4-1.5x, measured on 2026-11-29).  Inlining the state read is the next
-optimization.
+J4 TFOR root (implemented 0.258, inlined 0.259): `record_loop` accepts
+an `OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of
+the bulk FFI iterators.  The body IR ends in `LUAR_IR_TFORNEXT`.  The
+emitter extracts the `ArrayIterState*` once per trace entry (validating
+the closure, function, kind and width), caches it in a stack slot, and
+then reads/advances the state natively: scalar loads, TValue writes,
+index-only and index+value `array_iter`, and value-only `array_values`/
+`array_numbers`.  Exhaustion writes nils and returns success; a failed
+entry validation or an unsupported kind exits to the interpreter.  Trace
+reuse across new closures of the same function/kind is preserved because
+the state is reloaded on each entry.  1M bulk sums are ~3.2-3.8 ms versus
+~11-14 ms interpreted; 8-byte/bool values and arbitrary iterators stay
+interpreted.
 
 Rejected experiment (2026-11-28): a C tail-sum intrinsic for a bulk
 generic-for whose body is exactly `ADD`+`MMBIN` (`acc = acc + v`).  The

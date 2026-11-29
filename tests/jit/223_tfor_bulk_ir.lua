@@ -60,6 +60,21 @@ local function sum_numbers (a, n)
   return s
 end
 
+local function sum_values2 (a, n)
+  local s = 0
+  for v, extra in ffi.array_values(a, n) do
+    H.check(extra == nil, "array_values second result")
+    s = s + v
+  end
+  return s
+end
+
+local function sum_iter1 (a, n)
+  local s = 0
+  for i in ffi.array_iter(a, n) do s = s + i end
+  return s
+end
+
 local function sum_offset (a, n, base)
   local s = base
   for v in ffi.array_values(a, n) do s = s + v end
@@ -75,6 +90,9 @@ local want_d = sum_values_f(D, N)
 local want_f = sum_values_f(F, N)
 local want_iter = sum_iter(I, N)
 local want_num = sum_numbers(I, N)
+local want_values2 = sum_values2(I, N)
+local want_iter1 = 0
+for i = 1, N do want_iter1 = want_iter1 + i end
 
 jit.flush()
 jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
@@ -86,6 +104,8 @@ H.check(same(sum_values_f(D, N), want_d), "double array_values")
 H.check(same(sum_values_f(F, N), want_f), "float array_values")
 H.check(same(sum_iter(I, N), want_iter), "array_iter two variables")
 H.check(same(sum_numbers(I, N), want_num), "array_numbers int32")
+H.check(same(sum_values2(I, N), want_values2), "array_values two variables")
+H.check(same(sum_iter1(I, N), want_iter1), "array_iter index-only")
 
 local st = jit.stats()
 H.check(st.ir_compiled >= 1, "no TFOR trace compiled")
