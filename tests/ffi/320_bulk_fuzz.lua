@@ -8,6 +8,7 @@ local was_on = jit.status()
 
 local function expected_value (kind, i)
   if kind == "int32" then return i * 37 % 101 - 50 end
+  if kind == "uint32" then return i * 37 % 101 end
   if kind == "double" then return (i * 0.25) - 3.5 end
   if kind == "float" then return (i % 17) - 8.0 end
   if kind == "bool" then return (i % 3) == 0 end
@@ -16,6 +17,7 @@ end
 
 local types = {
   {"int32", "int32_t", "int32_t *"},
+  {"uint32", "uint32_t", "uint32_t *"},
   {"double", "double", "double *"},
   {"float", "float", "float *"},
   {"bool", "_Bool", "_Bool *"},

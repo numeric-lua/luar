@@ -203,8 +203,8 @@ remaining gap is Lua-level tensor iteration, which is the generic-for/
 call-bound tracing work below.  That gap, not another scalar corner case,
 is the target for this milestone.
 
-Profile (1M float32 after the 0.244–0.248 fast paths): `tensor:iter` is
-~137 ms and `tensor:totable` ~144 ms, down from ~293/297 ms.  Direct
+Profile (1M float32 after the 0.244–0.256 fast paths): `tensor:iter` is
+~134 ms and `tensor:totable` ~138 ms, down from ~293/297 ms.  Direct
 `p[i]` reads are ~36 ns (from ~135 ns), numeric struct fields are ~3.9x/
 4.6x faster, and `type`/`tonumber` are ~1.8x/2.3–2.7x faster.  What
 remains is the three-call `next_value`→`reader`→`canonical_double` chain
@@ -214,10 +214,11 @@ and a bounded cdata array sum is ~1 ns under default J2.  What is missing
 is (a) `OP_TFORLOOP` as a root and (b) tracing through Lua-to-Lua calls;
 J4's C-call matrix covers only scalar 0–3 argument functions and its leaf
 inliner requires zero-upvalue one/two-argument bodies.  The first generic
-win is TFOR/CALL inlining.  The additive `ffi.array_iter`/`array_totable`
-helpers remain the low-risk path (39.6 ms / 5.65 ms on the same tensor);
-adopting them in luatorch's `iter`/`totable` is a consumer-side change,
-while TFOR/CALL remains the route for generic Lua code.
+win is TFOR/CALL inlining.  The additive `ffi.array_values`/`array_iter`
+bulk iterators now take an inline VM TFORCALL path (9.3/9.4 ms on the same
+float32 tensor), and `ffi.array_totable` is ~9 ms; adopting them in
+luatorch's `iter`/`totable` is a consumer-side change, while TFOR/CALL
+remains the route for generic Lua code.
 
 * Inline cdata loads/stores, struct field offsets, array bounds guards.
 * Direct C calls for common signatures, bypassing libffi when statically

@@ -154,6 +154,16 @@ H.eq(i64sum, -1, "iter int64 fallback")
 local i64vals = 0
 for v in ffi.array_values(i64) do i64vals = i64vals + tonumber(v) end
 H.eq(i64vals, -1, "values int64 fallback")
+local i64idx = 0
+for i in ffi.array_iter(i64) do i64idx = i64idx + i end
+H.eq(i64idx, 3, "iter int64 index-only")
+
+local enum_sum = 0
+for _, v in ffi.array_iter(enums) do enum_sum = enum_sum + v end
+H.eq(enum_sum, 8, "iter enum inline")
+local enum_vals = 0
+for v in ffi.array_values(enums) do enum_vals = enum_vals + v end
+H.eq(enum_vals, 8, "values enum inline")
 
 -- With a call hook active, the iterator call must still be visible.
 local hook_calls = 0
