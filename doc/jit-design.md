@@ -671,9 +671,10 @@ J4 TFOR root (implemented 0.258): `record_loop` accepts an
 `OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of the
 bulk FFI iterators.  The body IR ends in `LUAR_IR_TFORNEXT`, whose
 emitter calls `luar_trace_bulk_tforcall` for one validated VM step and
-exits on exhaustion/mismatch.  This is a correctness root, not a
-speedup: the helper is still called per element, so 1M bulk sums are
-roughly flat; inlining the state read is the next optimization.
+exits on exhaustion/mismatch.  The per-element helper is still a C call,
+so the win is modest: 1M `array_values` sums go from ~11.1 ms to ~7.6 ms
+(~1.4-1.5x, measured on 2026-11-29).  Inlining the state read is the next
+optimization.
 
 Rejected experiment (2026-11-28): a C tail-sum intrinsic for a bulk
 generic-for whose body is exactly `ADD`+`MMBIN` (`acc = acc + v`).  The

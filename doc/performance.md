@@ -1,20 +1,15 @@
 > **J4 bulk-TFOR root check (2026-11-29, development host).**
 > With `jit.opt.start("ir=1")` a generic-for loop over the bulk FFI
 > iterators is now a J4 root: the trace runs the body natively and calls the
-> same VM bulk fast path for each next element.  On 2M elements an `int32_t`
-> `array_values` sum drops from 22.4 to 14.4 ms (1.55x); `double` and
-> `float` sums drop from 22.1/22.7 to 15.5/16.2 ms (~1.4x).  The remaining
-> cost is the per-element helper call, not the body.  Loops the recorder
-> cannot express (for example a `%` in the body) and non-bulk iterators are
-> unchanged; 8-byte and boolean elements stay on the interpreter's bulk
-> path.
->
-> **0.258.0 J4 TFOR root check (2026-11-29, development host).**
-> J4 now records a TFORLOOP root for the bulk iterators.  The trace is
-> correct (223 JIT tests) but the emitter still calls one C helper per
-> element, so a 1M `array_values` sum is ~12.6 ms with `ir=1` versus
-> ~12.2 ms interpreted: no speedup yet.  Inlining the state read is the
-> next step.
+> same VM bulk fast path for each next element.  On 1M elements
+> `array_values` sums drop from 11.14/10.86/11.16 ms interpreted to
+> 7.60/7.34/7.97 ms for float32/double/int32 (~1.4-1.5x), and the
+> `j4/tfor_bulk_sum` benchmark row reports 6.9 ms versus 11.2 ms with the
+> JIT off.  On 2M elements the same loop goes from 22.4 to 14.4 ms (1.55x).
+> The remaining cost is the per-element helper call, not the body.  Loops
+> the recorder cannot express (for example a `%` in the body) and non-bulk
+> iterators are unchanged; 8-byte and boolean elements stay on the
+> interpreter's bulk path.
 >
 > **0.258.0 array_number_table check (2026-11-29, development host).**
 > `ffi.array_number_table` materialises numeric cdata into a Lua table in

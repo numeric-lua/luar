@@ -15,15 +15,14 @@ generic-for root.
   array/pointer in one C pass using the normal assignment conversions,
   including cdata-scalar, pointer and aggregate values; prefixes, empty
   tables and the usual error paths are covered.
-- **J4 TFOR root (correctness foundation).**  J4 records an
-  `OP_TFORLOOP` root when the preceding `TFORCALL` targets
-  `ffi.array_values`/`array_iter`/`array_numbers`.  The body IR ends in
-  `LUAR_IR_TFORNEXT`, which runs one validated VM step and exits on
-  exhaustion/mismatch; arbitrary iterators, 8-byte and bool values stay
-  interpreted.  1M bulk sums are flat (~12.6 ms with `ir=1` versus
-  ~12.2 ms interpreted) because the helper is still called per element;
-  inlining the state read is the next optimization, not a claim of this
-  release.
+- **J4 TFOR root.**  J4 records an `OP_TFORLOOP` root when the preceding
+  `TFORCALL` targets `ffi.array_values`/`array_iter`/`array_numbers`.  The
+  body IR ends in `LUAR_IR_TFORNEXT`, which runs one validated VM step and
+  exits on exhaustion/mismatch; arbitrary iterators, 8-byte and bool values
+  stay interpreted.  On 1M elements `array_values` sums drop from ~11.1 ms
+  interpreted to ~7.6 ms (float32/double/int32, ~1.4-1.5x); the
+  `j4/tfor_bulk_sum` benchmark reports 6.9 ms versus 11.2 ms with the JIT
+  off.  Inlining the per-element helper is the next optimization.
 - **Product patch.**  The scratch luatorch int64 path using
   `array_numbers`/`array_number_table` lowers `iter` from 577.8 to ~10 ms
   and `totable` from 509.4 to ~9.8 ms; the checked consumer patch is in
@@ -52,8 +51,10 @@ The release tarball reports `Luar 0.258.0`.
 
 ## Known limitations
 
-- J4 TFOR is a root/correctness step; it does not yet speed up bulk loops.
-  The emitter calls `luar_trace_bulk_tforcall` per element.
+- J4 TFOR roots cover only the bulk FFI iterators and scalar elements with
+  a stable tag; arbitrary iterators, 8-byte and bool values stay on the
+  interpreter.  The emitter calls `luar_trace_bulk_tforcall` per element,
+  so the win is bounded by that call.
 - `array_number_table` and `array_numbers` reject `_Bool`; use
   `array_values`/`array_totable` for boolean arrays.
 - `array_fill` now follows normal assignment conversions; a failed

@@ -15,22 +15,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `ffi.array_fill(a, t [, count])` copies a Lua table into a cdata array
   or pointer in one C pass, using the normal assignment conversions
   (including cdata-scalar values).
-- J4 roots a generic-for loop on `OP_TFORLOOP` when its `TFORCALL` targets
-  `ffi.array_values`/`array_iter`/`array_numbers`.  The IR carries one
-  `TFORNEXT` step that re-runs the validated VM fast path, guards the body
-  slot tag and exits on exhaustion/mismatch; 8-byte/bool and arbitrary
-  iterators stay interpreted.  This is a correctness/root foundation, not
-  yet a measured speedup.
 
 ### JIT
 
 - J4 (`jit.opt.start("ir=1")`) roots a generic-for loop on `OP_TFORLOOP`
   when its `TFORCALL` targets `ffi.array_values`, `ffi.array_iter` or
   `ffi.array_numbers`.  The trace runs the body natively and re-runs the
-  validated VM bulk fast path for each next element.  A 2M-element
-  `int32_t` `array_values` sum drops from ~22.4 to ~14.4 ms (1.55x);
-  double and float sums are ~1.4x.  8-byte and boolean elements and
-  arbitrary iterators stay on the interpreter.  Covered by
+  validated VM bulk fast path for each next element.  On 1M elements
+  `array_values` sums drop from ~11.1 ms interpreted to ~7.6 ms for
+  float32/double/int32 (~1.4-1.5x; the `j4/tfor_bulk_sum` row reports
+  6.9 versus 11.2 ms).  8-byte and boolean elements and arbitrary
+  iterators stay on the interpreter.  Covered by
   `tests/jit/223_tfor_bulk_ir.lua`.
 
 ### Tooling
