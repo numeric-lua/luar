@@ -3635,8 +3635,7 @@ static int ffi_lua_tonumber (lua_State *L) {
     if (t == LUA_TSTRING) {
       size_t len;
       const char *s = lua_tolstring(L, 1, &len);
-      (void)len;
-      if (lua_stringtonumber(L, s) != 0)
+      if (s != NULL && lua_stringtonumber(L, s) == len + 1)
         return 1;
     }
     lua_pushnil(L);
