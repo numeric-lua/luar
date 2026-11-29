@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.250.0] — 2026-11-28
+
+### Changed
+
+- `type` and `tonumber` now inspect the value once and only run the heavier
+  cdata check for userdata.  1M `type` calls drop from ~52.3 to ~43.9 ms,
+  `tonumber` on numbers from ~40 to ~37 ms, and a luatorch `tensor:iter`/
+  `totable` check from ~138.7/144.8 to ~133.7/137.2 ms.
+
 ## [0.249.0] — 2026-11-28
 
 ### Changed

@@ -3259,13 +3259,15 @@ static int ffi_cdef (lua_State *L) {
 /* ------------------------------------------------------------------ */
 
 static int ffi_lua_type (lua_State *L) {
-  luaL_checkany(L, 1);
-  if (ffi_iscdata(L, 1)) {
+  int t = lua_type(L, 1);
+  if (t == LUA_TNONE)
+    return luaL_argerror(L, 1, "value expected");
+  if (t == LUA_TUSERDATA && ffi_iscdata(L, 1)) {
     lua_pushliteral(L, "cdata");
     return 1;
   }
   if (G(L)->luar_ffi_type_fast) {
-    lua_pushstring(L, luaL_typename(L, 1));
+    lua_pushstring(L, lua_typename(L, t));
     return 1;
   }
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_type");
@@ -3275,7 +3277,7 @@ static int ffi_lua_type (lua_State *L) {
     return 1;
   }
   lua_pop(L, 1);
-  lua_pushstring(L, luaL_typename(L, 1));
+  lua_pushstring(L, lua_typename(L, t));
   return 1;
 }
 
@@ -3613,28 +3615,30 @@ static void create_metatables (lua_State *L) {
 
 
 static int ffi_lua_tonumber (lua_State *L) {
-  CData *cd = ffi_tocdata(L, 1);
-  if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
-      ffi_is_numeric(cd->ct)) {
-    FFIState *S = ffi_getstate(L);
-    CType *ct = cd->ct;
-    if (ct->kind == CT_FLOAT) {
-      lua_pushnumber(L, (lua_Number)ffi_to_double(L, S, 1, NULL));
+  int t = lua_type(L, 1);
+  if (t == LUA_TUSERDATA) {
+    CData *cd = ffi_tocdata(L, 1);
+    if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
+        ffi_is_numeric(cd->ct)) {
+      FFIState *S = ffi_getstate(L);
+      CType *ct = cd->ct;
+      if (ct->kind == CT_FLOAT) {
+        lua_pushnumber(L, (lua_Number)ffi_to_double(L, S, 1, NULL));
+      }
+      else if (ct->is_unsigned) {
+        uint64_t u = ffi_to_uint(L, S, 1, NULL);
+        if (u <= (uint64_t)LUA_MAXINTEGER)
+          lua_pushinteger(L, (lua_Integer)u);
+        else
+          lua_pushnumber(L, (lua_Number)u);
+      }
+      else {
+        lua_pushinteger(L, (lua_Integer)ffi_to_int(L, S, 1, NULL));
+      }
+      return 1;
     }
-    else if (ct->is_unsigned) {
-      uint64_t u = ffi_to_uint(L, S, 1, NULL);
-      if (u <= (uint64_t)LUA_MAXINTEGER)
-        lua_pushinteger(L, (lua_Integer)u);
-      else
-        lua_pushnumber(L, (lua_Number)u);
-    }
-    else {
-      lua_pushinteger(L, (lua_Integer)ffi_to_int(L, S, 1, NULL));
-    }
-    return 1;
   }
   if (G(L)->luar_ffi_tonumber_fast && lua_gettop(L) == 1) {
-    int t = lua_type(L, 1);
     if (t == LUA_TNUMBER)
       return 1;
     if (t == LUA_TSTRING) {

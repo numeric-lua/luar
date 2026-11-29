@@ -1,3 +1,10 @@
+> **0.250.0 wrapper trim (2026-11-28, development host).**
+> `type`/`tonumber` now inspect the value once and only run the heavier cdata
+> check for userdata.  On 1M calls `type` drops from 52.3 to 43.9 ms and
+> `tonumber` on numbers from ~40 to ~37 ms (strings ~45.7 ms).  On the real
+> luatorch tensor `tensor:iter`/`totable` drop from 138.7/144.8 to
+> 133.7/137.2 ms on top of the earlier fast paths.
+>
 > **0.249.0 bulk-iterator check (2026-11-28, development host).**
 > `ffi.array_iter` now keeps its base/count/index/type/state in a single
 > userdata upvalue (the source cdata is the second upvalue) instead of
