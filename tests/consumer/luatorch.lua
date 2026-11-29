@@ -169,13 +169,23 @@ local function fast_values (tensor)
   local dtype = c:dtype_id()
   if dtype == 0 then return ffi.array_values(ffi.cast("float *", p), n) end
   if dtype == 1 then return ffi.array_values(ffi.cast("double *", p), n) end
-  if dtype == 2 then return ffi.array_values(ffi.cast("int64_t *", p), n) end
+  if dtype == 2 then return ffi.array_numbers(ffi.cast("int64_t *", p), n) end
   if dtype == 3 then return ffi.array_values(ffi.cast("int32_t *", p), n) end
+  if dtype == 4 then return ffi.array_values(ffi.cast("int16_t *", p), n) end
+  if dtype == 5 then return ffi.array_values(ffi.cast("int8_t *", p), n) end
+  if dtype == 6 then return ffi.array_values(ffi.cast("uint8_t *", p), n) end
+  if dtype == 7 then return ffi.array_values(ffi.cast("_Bool *", p), n) end
   return nil
 end
 local function fast_sum (tensor)
   local s = 0
-  for v in fast_values(tensor) do s = s + tonumber(v) end
+  for v in fast_values(tensor) do
+    if type(v) == "boolean" then
+      if v then s = s + 1 end
+    else
+      s = s + tonumber(v)
+    end
+  end
   return s
 end
 
@@ -186,6 +196,14 @@ local xi = torch.IntTensor(4):fill_(3)
 H.eq(fast_sum(xi), 12, "fast_values int32")
 local xl = torch.LongTensor(4):fill_(4)
 H.eq(fast_sum(xl), 16, "fast_values int64")
+local xs = torch.ShortTensor(4):fill_(2)
+H.eq(fast_sum(xs), 8, "fast_values int16")
+local xc = torch.CharTensor(4):fill_(-2)
+H.eq(fast_sum(xc), -8, "fast_values int8")
+local xb = torch.ByteTensor(4):fill_(250)
+H.eq(fast_sum(xb), 1000, "fast_values uint8")
+local xbool = torch.BoolTensor(4):fill_(1)
+H.eq(fast_sum(xbool), 4, "fast_values bool")
 
 local model = nn.Linear(4, 3)
 H.check(model ~= nil, "Linear constructor")

@@ -13,7 +13,8 @@ luatorch.  The numbers below were measured on a scratch copy of
 ## Patch
 
 In `lua/torch/tensor.lua`, `Tensor:iter` can return a bulk iterator when
-the dtype is float32 (0), float64 (1), int64 (2) or int32 (3):
+the dtype is float32 (0), float64 (1), int64 (2), int32 (3), int16 (4),
+int8 (5), uint8 (6) or bool (7):
 
 ```lua
 function Tensor:iter()
@@ -29,6 +30,14 @@ function Tensor:iter()
     values = ffi.array_values(ffi.cast("double *", pointer), count)
   elseif dtype == 3 then
     values = ffi.array_values(ffi.cast("int32_t *", pointer), count)
+  elseif dtype == 4 then
+    values = ffi.array_values(ffi.cast("int16_t *", pointer), count)
+  elseif dtype == 5 then
+    values = ffi.array_values(ffi.cast("int8_t *", pointer), count)
+  elseif dtype == 6 then
+    values = ffi.array_values(ffi.cast("uint8_t *", pointer), count)
+  elseif dtype == 7 then
+    values = ffi.array_values(ffi.cast("_Bool *", pointer), count)
   elseif dtype == 2 then
     values = ffi.array_numbers(ffi.cast("int64_t *", pointer), count)
   end
@@ -52,6 +61,14 @@ a 1-D tensor:
     values = ffi.array_totable(ffi.cast("double *", pointer), count)
   elseif dtype == 3 then
     values = ffi.array_totable(ffi.cast("int32_t *", pointer), count)
+  elseif dtype == 4 then
+    values = ffi.array_totable(ffi.cast("int16_t *", pointer), count)
+  elseif dtype == 5 then
+    values = ffi.array_totable(ffi.cast("int8_t *", pointer), count)
+  elseif dtype == 6 then
+    values = ffi.array_totable(ffi.cast("uint8_t *", pointer), count)
+  elseif dtype == 7 then
+    values = ffi.array_totable(ffi.cast("_Bool *", pointer), count)
   elseif dtype == 2 then
     values = {}
     local n = 0
@@ -87,10 +104,13 @@ accept the extra branch.
 
 ## Caveats
 
-- Dtypes 0/1/2/3 take the bulk path; int16, uint8 and bool keep the
-  existing reader.  Extending them is a consumer change.  int64 `totable`
-  materialises numbers with a Lua loop because `array_numbers` is an
-  iterator, not a table builder.
+- All scalar dtypes (0–7) take the bulk path: float/double/int32/int16/
+  int8/uint8 use `array_values`/`array_totable`, int64 uses
+  `array_numbers` (and a Lua loop for `totable`, because `array_numbers`
+  is an iterator), and bool uses `array_values`/`array_totable`.
+  Non-scalar dtypes keep the existing reader.
+- The small dtypes were validated in the scratch copy and in
+  `tests/consumer/luatorch.lua`; only float32/int64 have timing rows.
 - The iterator must keep the tensor as its generic-for state; do not return
   only the closure if the caller may drop the tensor.
 - Direct indexing in a J2-compiled loop is still faster than a bulk
