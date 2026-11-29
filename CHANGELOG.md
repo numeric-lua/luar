@@ -124,6 +124,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/366_init_lazy.lua` covers `ffi.new` array, VLA, struct,
+  nested-array and raw-table initializers backed by `__index`.
 - `tests/ffi/365_array_fill_lazy_offset.lua` covers lazy offset bounds,
   offset-at-end, valid offset fills, pointer counts and atomic nil errors.
 - `tests/ffi/364_array_fill_lazy_len_presence.lua` covers explicit
