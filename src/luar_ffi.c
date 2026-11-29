@@ -3951,6 +3951,8 @@ static int ffi_array_fill (lua_State *L) {
         return luaL_error(L, "ffi.array_fill: invalid table length");
     }
     if (lua_isnoneornil(L, 3)) {
+      if (hasidx && !bounded && len == 0)
+        return luaL_error(L, "ffi.array_fill: count required for a pointer");
       if (hasidx && bounded && len == 0) {
         /* A lazy __index table without __len fills the destination. */
         n = maxlen - off;

@@ -35,7 +35,11 @@ end
 do
   local p = ffi.cast("int *", 0)
   local t = lazy(2)
-  H.eq(ffi.array_fill(p, t), p, "pointer lazy no count")
+  H.raises(function () ffi.array_fill(p, t) end, "count required")
+  local a = ffi.new("int[2]")
+  ffi.array_fill(a, t, 2)
+  H.eq(a[0], 2, "pointer lazy with count first")
+  H.eq(a[1], 4, "pointer lazy with count second")
 end
 
 do

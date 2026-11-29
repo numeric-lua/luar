@@ -525,7 +525,7 @@ destination length and requires an explicit `count` for a pointer.  Table values
 and an explicit `count` does not consult `__len` or require a raw sequence
 length, so lazy tables can be copied without a length probe.  With no
 `count`, an `__index` table whose raw length is zero fills the destination
-range (a pointer still does not fill without an explicit count).  The per-element lookup always uses the integer
+range; a pointer still requires an explicit `count`.  The per-element lookup always uses the integer
 fast path.  Values are converted into
 a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for
