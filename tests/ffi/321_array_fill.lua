@@ -43,8 +43,12 @@ do
   H.eq(a[1], 8, "pointer second")
   H.eq(a[2], 9, "pointer third")
   H.eq(ffi.array_fill(a, {}), a, "returns cdata")
+  local scalar = ffi.new("uint16_t", 11)
+  local one = ffi.new("uint16_t[1]")
+  ffi.array_fill(one, {scalar})
+  H.eq(one[0], 11, "cdata scalar value")
   H.raises(function () ffi.array_fill(a, {"x"}) end,
-           "unsupported value at index 1")
+           "cannot convert string to")
   H.raises(function () ffi.array_fill(a, {1, 2, 3, 4}) end,
            "exceeds array")
   H.raises(function () ffi.array_fill(ffi.cast("int32_t *", 0), {1}, 1) end,

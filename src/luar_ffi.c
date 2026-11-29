@@ -3590,6 +3590,7 @@ static int ffi_array_numbers (lua_State *L) {
 
 
 static int ffi_array_fill (lua_State *L) {
+  FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, "array_fill");
   void *base;
   size_t maxlen, esz, n, i;
@@ -3611,8 +3612,8 @@ static int ffi_array_fill (lua_State *L) {
     lua_geti(L, 2, (lua_Integer)i + 1);
     if (!ffi_try_set_value(elem, (char *)base + i * esz,
                            s2v(L->top.p - 1)))
-      return luaL_error(L, "ffi.array_fill: unsupported value at index %d",
-                        (int)i + 1);
+      ffi_convert(L, S, elem, (char *)base + i * esz,
+                  lua_gettop(L), "array assignment");
     L->top.p--;
   }
   lua_settop(L, 1);
