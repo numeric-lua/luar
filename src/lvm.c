@@ -439,14 +439,15 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
 ** accepted (8-byte values can switch between integer and float, and bool
 ** values are not arithmetic operands). */
 int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
-                             int *mode, int *kind, int *width) {
+                             int *mode, int *kind, int *width, int *uns) {
   const CClosure *cl;
   const TValue *uv;
   const Udata *u;
   const ArrayIterState *st;
   int m;
   if (nres < 1 || nres > 2 || ra == NULL || tag == NULL ||
-      mode == NULL || kind == NULL || width == NULL || !ttisCclosure(ra))
+      mode == NULL || kind == NULL || width == NULL || uns == NULL ||
+      !ttisCclosure(ra))
     return 0;
   cl = clCvalue(ra);
   if (cl->f == luar_ffi_array_values_next)
@@ -479,10 +480,12 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
       *tag = LUAR_IR_TAG_FLOAT;
       break;
     case LUAR_ARR_I64:
-      /* Signed 64-bit values always fit a Lua integer.  array_values/
-      ** array_iter would need a cdata, and unsigned values can switch to
-      ** float above maxinteger, so only signed array_numbers qualifies. */
-      if (m != 2 || st->is_unsigned)
+      /* 64-bit array_numbers only.  Signed values always fit a Lua
+      ** integer.  Unsigned values are accepted when the current one is an
+      ** integer; the native step checks every following element and exits
+      ** before writing if it exceeds maxinteger.  array_values/array_iter
+      ** would need a cdata. */
+      if (m != 2)
         return 0;
       *tag = LUAR_IR_TAG_INT;
       break;
@@ -492,6 +495,7 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
   *mode = m;
   *kind = st->kind;
   *width = st->width;
+  *uns = st->is_unsigned;
   return 1;
 }
 
@@ -508,6 +512,7 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
   int mode = mode_kind & 0xff;
   int kind = (mode_kind >> 8) & 0xff;
   int width = (mode_kind >> 16) & 0xff;
+  int uns = (mode_kind >> 24) & 1;
   if (nres < 1 || nres > 2 || !ttisCclosure(fv))
     return NULL;
   cl = clCvalue(fv);
@@ -525,7 +530,7 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
     return NULL;
   st = (const ArrayIterState *)getudatamem(u);
   if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind != kind ||
-      st->width != width)
+      st->width != width || st->is_unsigned != uns)
     return NULL;
   return (void *)st;
 }

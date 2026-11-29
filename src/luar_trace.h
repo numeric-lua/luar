@@ -206,7 +206,7 @@ int luar_trace_record_call_prefix (Proto *p, int start, int backedge,
                                    LuaR_TraceIR *t, int *callpc);
 /* Bulk generic-for iterators (ffi.array_values/array_iter/array_numbers). */
 int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
-                             int *mode, int *kind, int *width);
+                             int *mode, int *kind, int *width, int *uns);
 int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L);
 void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres);
 void luar_trace_bulk_exhaust (StkId ra, int nres, lua_State *L);

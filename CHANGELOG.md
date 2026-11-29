@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.261.0] — 2026-11-29
+
+### Changed
+
+- J4 TFOR also roots `uint64_t` from `ffi.array_numbers` while values fit
+  `lua_Integer`.  Each native step compares the 64-bit value before
+  writing; the first value above `math.maxinteger` exits to the
+  interpreter, so the fallback remains exact.  `jit/224` covers an
+  all-fitting trace and a `2^63` element.
+
 ## [0.260.1] — 2026-11-29
 
 ### Fixed

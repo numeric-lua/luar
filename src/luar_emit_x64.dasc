@@ -3237,9 +3237,10 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         int kind = (int)((in->ival >> 8) & 0xff);
         int nres = (int)in->b;
         int width = (int)in->c;
+        int uns = (int)((in->ival >> 24) & 1);
         int a = (int)in->a;
         int dst = a + 3;
-        int mode_kind = mode | (kind << 8) | (width << 16);
+        int mode_kind = mode | (kind << 8) | (width << 16) | (uns << 24);
         | mov rax, qword [rsp]
         | test rax, rax
         | jnz >9
@@ -3314,6 +3315,12 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
               break;
             case LUAR_ARR_I64:
               | mov r10, qword [r9]
+              if (uns) {
+                | mov r11d, ((int)in->pc)
+                | mov64 rcx, (int64_t)LUA_MAXINTEGER
+                | cmp r10, rcx
+                | ja >8
+              }
               | mov edx, LUA_VNUMINT
               break;
             default:

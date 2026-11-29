@@ -2194,7 +2194,7 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
   LuaR_IRExitState ex;
   int sawloop = 0, partial_done = 0;
   int tfor_a = -1, tfor_nres = 0, tfor_mode = 0, tfor_kind = 0;
-  int tfor_width = 0;
+  int tfor_width = 0, tfor_uns = 0;
   if (callpc != NULL) *callpc = -1;
   if (ns > LUAR_IR_MAX_SLOTS) ns = LUAR_IR_MAX_SLOTS;
   luar_trace_ir_init(t, p, start, ns, 0);
@@ -2223,7 +2223,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
     tfor_nres = GETARG_C(tc);
     if (tfor_a + 2 + tfor_nres >= ns ||
         !luar_trace_bulk_tfor_ok(&base[tfor_a], tfor_nres, &tag,
-                                 &tfor_mode, &tfor_kind, &tfor_width))
+                                 &tfor_mode, &tfor_kind, &tfor_width,
+                                 &tfor_uns))
       return 0;
     /* The body's guards are taken from the live slot holding the current
     ** element; it must already carry the iterator's stable tag.  The
@@ -4875,7 +4876,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         in.b = (uint8_t)tfor_nres; in.pc = pc;
         in.c = (uint8_t)tfor_width;
         in.kfloat = 0;
-        in.ival = (int64_t)tfor_mode | ((int64_t)tfor_kind << 8);
+        in.ival = (int64_t)tfor_mode | ((int64_t)tfor_kind << 8) |
+                  ((int64_t)tfor_width << 16) | ((int64_t)tfor_uns << 24);
         in.nval = 0.0;
         r = luar_trace_ir_emit(t, &in);
         break;

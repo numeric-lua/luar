@@ -6,7 +6,7 @@ the JIT work.  `luaV_execute` remains the semantic authority; a trace may
 run only when it is provably observationally equivalent to that
 interpreter.
 
-## Implementation status (0.260.1)
+## Implementation status (0.261.0)
 
 - **J1 implemented.**  Hot backedges are counted per `Proto`; the bytecode
   of the loop is snapshotted into a trace; `jit.stats`/`trace`/`traces`/`ir`,
@@ -679,8 +679,10 @@ entry validation or an unsupported kind exits to the interpreter.  Trace
 reuse across new closures of the same function/kind is preserved because
 the state is reloaded on each entry.  1M bulk sums are ~3.2-3.8 ms versus
 ~11-14 ms interpreted.  Signed `int64_t` through `array_numbers` is also
-inlined (1M sum 10.23 -> 2.51 ms); unsigned 64-bit values, bool and
-arbitrary iterators stay interpreted.
+inlined (1M sum 10.23 -> 2.51 ms).  `uint64_t` values are inlined while
+they fit `lua_Integer`; the native step checks every element and exits
+before writing when one exceeds `maxinteger`, so the fallback stays
+exact.  Bool and arbitrary iterators stay interpreted.
 
 Rejected experiment (2026-11-28): a C tail-sum intrinsic for a bulk
 generic-for whose body is exactly `ADD`+`MMBIN` (`acc = acc + v`).  The

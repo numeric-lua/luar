@@ -1,3 +1,10 @@
+> **0.261.0 unsigned-int64 TFOR check (2026-11-29, development host).**
+> `array_numbers` over `uint64_t` is now a J4 TFOR root while values fit
+> `lua_Integer`; the native step compares each element before writing and
+> exits to the interpreter at the first value above `maxinteger`.  A 100k
+> all-fitting sum traces natively; an array ending in `2^63` stays exact
+> through the fallback (`jit/224`).
+>
 > **0.260.1 width-guard fix (2026-11-29).**  The J4 TFOR entry now also
 > validates `ArrayIterState.width`; a trace recorded for `int32_t` cannot
 > silently read an `int16_t` array with 4-byte loads.  No performance
