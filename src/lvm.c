@@ -479,6 +479,12 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
     case LUAR_ARR_F64:
       *tag = LUAR_IR_TAG_FLOAT;
       break;
+    case LUAR_ARR_AGG:
+      /* Index-only loops never load the aggregate reference. */
+      if (m != 1 || nres != 1)
+        return 0;
+      *tag = LUAR_IR_TAG_INT;
+      break;
     case LUAR_ARR_BOOL:
       /* Index-only loops never load the value, so a bool array is as
       ** traceable as an integer one in that shape. */
