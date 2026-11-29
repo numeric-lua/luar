@@ -54,7 +54,7 @@ ffi.cast(ct, value)         -- scalar/pointer/aggregate conversion
 ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
-ffi.array_totable(a [, n [, off]]) -- bulk array/pointer -> table (Luar extension)
+ffi.array_totable(a [, n [, off [, step]]]) -- bulk array/pointer -> table
 ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
 ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
 ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
@@ -477,9 +477,11 @@ pointer is used.
 
 ### bulk array access (Luar extension)
 
-`ffi.array_totable(a [, count [, offset]])` and
+`ffi.array_totable(a [, count [, offset [, step]]])` and
 `ffi.array_iter(a [, count [, offset]])` read a cdata array or pointer in
-one C pass, starting at the zero-based `offset` (default 0).  `a` must be
+one C pass, starting at the zero-based `offset` (default 0).  `totable`
+also accepts a positive `step` (default 1); `count` defaults to the number
+of strided elements remaining in the array.  `a` must be
 an owned cdata array (fixed or VLA) or a pointer:
 
 * an array defaults to the remaining length after `offset`; an explicit
@@ -495,7 +497,9 @@ an owned cdata array (fixed or VLA) or a pointer:
   callable function pointers.  The numeric APIs reject aggregates and
   pointers.
 
-`array_totable` returns a table indexed from 1.  `array_iter` returns a
+`array_totable` returns a table indexed from 1; with `step`, element `i`
+reads source index `offset + (i - 1) * step`.  A zero or negative step and
+out-of-range strides are rejected.  `array_iter` returns a
 closure for a generic `for`, yielding a 1-based index and the value;
 `array_values` is the value-only form for the common `for v in ...` loop:
 
@@ -592,7 +596,8 @@ ffi.array_cstring(s, 2, 1)    -- "bc"
 arrays/pointers, counts and offsets but converts every scalar numeric element to a
 Lua number, including 8-byte integers.  `array_number_table` is its
 materialising counterpart: it returns a table indexed from 1 in one C
-pass, using the same number conversion (and the same `_Bool` rejection).  A signed `int64_t` always fits a
+pass (accepting `offset`/`step` like `array_totable`), using the same
+number conversion (and the same `_Bool` rejection).  A signed `int64_t` always fits a
 Lua integer; an unsigned `uint64_t` above `math.maxinteger` becomes a
 Lua float, matching `tonumber`.  `_Bool` elements are rejected because
 `tonumber(boolean)` is nil.  On 1M `int64_t` elements `array_numbers`

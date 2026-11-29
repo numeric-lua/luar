@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_totable` and `ffi.array_number_table` accept a positive
+  `step`, materialising strided slices with a default count of the
+  remaining strided elements.
+
 - `ffi.array_fill(a, nil [, count [, dst_offset]])` zero-fills the
   destination element bytes, including structs, unions and pointers.
 
@@ -154,6 +158,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/382_array_totable_step.lua` covers strided totable/number
+  tables, default/explicit counts, pointers and step/range errors.
 - `tests/ffi/381_array_fill_single_atomic.lua` covers failing one-element
   aggregate/pointer conversions leaving the destination untouched and
   metatable scalar fills.
