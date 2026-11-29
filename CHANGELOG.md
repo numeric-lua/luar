@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- A one-element aggregate table source in `ffi.array_fill` is read once
+  even with `__index`; exact-CType cdata copies directly, other values use
+  a one-element temporary buffer instead of re-reading the source.
+
 - `ffi.new` positional struct/union initializers cache key 0 when it
   selects the zero-based layout, so `__index` is not consulted twice for
   the first field, including anonymous nested aggregates.
@@ -150,6 +154,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/379_array_fill_table_aggregate_once.lua` covers one-lookup
+  aggregate table values, offsets, exact cdata, temporary conversion and
+  atomic errors.
 - `tests/ffi/378_array_fill_scalar_aggregate.lua` covers one-element
   struct/union cdata repeats, pointer zero fills and offsets.
 - `tests/ffi/377_array_fill_table_single_ptr.lua` covers one-element

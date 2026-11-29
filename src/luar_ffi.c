@@ -4034,20 +4034,25 @@ static int ffi_array_fill (lua_State *L) {
       lua_settop(L, 1);
       return 1;
     }
-    if (n == 1 && !hasidx &&
+    if (n == 1 &&
         (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
          elem->kind == CT_ARRAY)) {
       CData *v;
       char *dst = (char *)base + off * esz;
+      int vidx;
       lua_geti(L, 2, (lua_Integer)soff + 1);
-      v = ffi_tocdata(L, -1);
+      vidx = lua_gettop(L);
+      v = ffi_tocdata(L, vidx);
       if (v != NULL && (v->flags & CDATA_CTYPE) == 0 && v->ct == elem) {
         memcpy(dst, value_addr(v), esz);
-        L->top.p--;
-        lua_settop(L, 1);
-        return 1;
       }
-      L->top.p--;
+      else {
+        char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
+        ffi_convert(L, S, elem, tmp, vidx, "array assignment");
+        memcpy(dst, tmp, esz);
+      }
+      lua_settop(L, 1);
+      return 1;
     }
     {
       /* Convert into a temporary buffer so a bad element leaves the

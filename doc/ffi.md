@@ -542,8 +542,10 @@ zero/false scalar (including a zero cdata scalar and an all-zero
 struct/union cdata) uses `memset`; other scalars are converted once and the
 element pattern is doubled in place, so filling is logarithmic in the
 element count; a single scalar/pointer element (including one from a table)
-is written directly, and a one-element aggregate cdata of the exact
-destination CType is copied directly from a table or scalar source.  `count`
+is written directly, and a one-element aggregate table value is read once:
+an exact-CType cdata is copied directly, otherwise it is converted through
+a one-element temporary buffer.  A scalar aggregate cdata source of the
+exact CType is copied directly.  `count`
 defaults to the table or bounded source length; the destination range must
 fit the array, and a NULL pointer or an unconvertible value raises an
 error; a zero-length fill (including an empty table source) skips source
