@@ -189,6 +189,14 @@ shared library, then builds and runs the full `WITH_FFI=1` suite; the latter
 downloads its inputs from lua.org. Run `tests/upstream/run.sh --offline` locally for the vendored/cached
 path.
 
+**Known macOS issue (0.249–0.257):** the optional ARM64 FFI job segfaults
+after `ffi/159_j2_tint_retry`, at `tests/ffi/15_union_value.lua`
+(union-by-value calls).  All Linux jobs pass, including ASan/UBSan.  The
+AArch64 homogeneous-float-aggregate path for unions in
+`luar_ffi_call.c` is the likely area; until it is fixed, treat
+union-by-value FFI on macOS ARM64 as unsupported rather than silently
+green.
+
 ## JIT testing (from milestone 0.4)
 
 Every trace must be validated differentially before it runs: record on the
