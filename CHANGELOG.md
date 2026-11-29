@@ -65,9 +65,10 @@ the runtime, while the Lua language surface follows upstream Lua.
   or pointer as a Lua table in one C pass, converting 8-byte integers like
   `array_numbers` (unsigned above `math.maxinteger` becomes a float;
   `_Bool` is rejected).  1M `int64_t` builds in ~9.2 ms.
-- `ffi.array_fill(a, t [, count])` copies a Lua table into a cdata array
-  or pointer in one C pass, using the normal assignment conversions
-  (including cdata-scalar values).
+- `ffi.array_fill(a, src [, count [, offset]])` copies a Lua table or a
+  compatible numeric cdata array into a cdata array or pointer in one C
+  pass, with a zero-based destination offset and normal assignment
+  conversions (including cdata-scalar table values).
 
 ### JIT
 

@@ -53,6 +53,44 @@ do
            "exceeds array")
   H.raises(function () ffi.array_fill(ffi.cast("int32_t *", 0), {1}, 1) end,
            "NULL pointer")
+  H.raises(function () ffi.array_fill(a, {1}, 1, -1) end,
+           "offset must be non%-negative")
+  H.raises(function () ffi.array_fill(a, {1, 2, 3}, 3, 1) end,
+           "range exceeds array")
+end
+
+do
+  local a = ffi.new("int32_t[5]", {9, 9, 9, 9, 9})
+  ffi.array_fill(a, {1, 2}, 2, 2)
+  H.eq(a[0], 9, "offset start untouched")
+  H.eq(a[2], 1, "offset first")
+  H.eq(a[3], 2, "offset second")
+  H.eq(a[4], 9, "offset tail untouched")
+end
+
+do
+  local a = ffi.new("double[4]")
+  local src = ffi.new("double[3]", {1.5, 2.5, 3.5})
+  ffi.array_fill(a, src, 2, 1)
+  H.eq(a[0], 0.0, "cdata offset untouched")
+  H.eq(a[1], 1.5, "cdata offset first")
+  H.eq(a[2], 2.5, "cdata offset second")
+  H.eq(a[3], 0.0, "cdata offset tail")
+  local p = ffi.cast("double *", a)
+  ffi.array_fill(p, src, 3, 0)
+  H.eq(a[0], 1.5, "cdata pointer first")
+  H.eq(a[2], 3.5, "cdata pointer third")
+end
+
+do
+  local a = ffi.new("int64_t[3]")
+  local src = ffi.new("int64_t[2]", {1, -2})
+  ffi.array_fill(a, src, 2, 1)
+  H.check(a[1] == ffi.new("int64_t", 1), "int64 cdata first")
+  H.check(a[2] == ffi.new("int64_t", -2), "int64 cdata second")
+  H.raises(function ()
+    ffi.array_fill(a, ffi.new("int32_t[2]"))
+  end, "incompatible source element type")
 end
 
 print("ffi/321_array_fill ok")
