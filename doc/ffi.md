@@ -512,7 +512,8 @@ and reading `src` from the zero-based `src_offset` (default 0; table
 indexes start at 1).  String sources are copied bytewise and require a
 1-byte integer destination.  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values use the normal FFI assignment conversions, including
-cdata scalars.  Identical cdata elements are copied with `memmove`; other
+cdata scalars and aggregate tables/strings for struct and nested-array
+elements.  Identical cdata elements are copied with `memmove`; other
 numeric scalar cdata elements are converted element by element with the
 same assignment rules (so `int32_t[]` can fill `double[]` and vice versa).
 `count` defaults to the table or bounded source length; the destination

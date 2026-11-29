@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/326_array_fill_aggregate.lua` covers struct, nested-array and
+  string table elements in `array_fill`, plus cdata aggregate sources,
+  offsets and range errors.
 - `tests/ffi/324_array_offsets_jit.lua` drives `array_iter`, `array_values`
   and `array_numbers` offsets through the J4 TFOR fast path, asserting
   that a trace compiles and executes and that the advanced base plus the
