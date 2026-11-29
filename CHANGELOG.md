@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- A zero-length `ffi.array_fill` returns early after validating only the
+  destination offset, skipping source type, range, source-offset and NULL
+  checks for every source form.
+
 - A zero-length `ffi.array_fill` with repeated scalar or `nil` sources
   ignores `src_offset` along with the element-type/NULL checks.
 
@@ -66,6 +70,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/347_array_fill_zero_early.lua` covers the zero-count early
+  return across table/string/cdata/scalar/nil sources and the remaining
+  non-zero errors.
 - `tests/ffi/346_array_fill_zero_soff.lua` covers zero-length scalar/nil
   fills with a non-zero source offset and the non-zero-length rejection.
 - `tests/ffi/345_array_fill_source_offset.lua` covers the scalar/nil

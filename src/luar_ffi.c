@@ -3792,6 +3792,13 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: source offset is too large");
     soff = (size_t)o;
   }
+  if (!lua_isnoneornil(L, 3) && luaL_checkinteger(L, 3) == 0) {
+    /* A zero-length fill is a no-op: do not inspect the source at all. */
+    if (bounded && (uint64_t)off > (uint64_t)maxlen)
+      return luaL_error(L, "ffi.array_fill: offset exceeds array");
+    lua_settop(L, 1);
+    return 1;
+  }
   if (lua_isnil(L, 2)) {
     if (lua_isnoneornil(L, 3)) {
       if (!bounded)
