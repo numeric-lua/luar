@@ -57,6 +57,7 @@ ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n [, off]]) -- bulk array/pointer -> table (Luar extension)
 ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
 ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
+ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
 ffi.array_iter(a [, n [, off]]) -- iterator over an array/pointer (Luar extension)
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
@@ -549,6 +550,18 @@ pointer requires it.  Other element types are rejected.
 local s = ffi.new("char[8]", "abc")
 ffi.array_string(s, 3)        -- "abc"
 ffi.array_string(s, 2, 1)     -- "bc"
+```
+
+`array_cstring(a [, max [, offset]])` is the NUL-terminated variant of
+`array_string`: it returns the bytes before the first NUL within the
+bounded range (or the whole range when no NUL is present).  A pointer
+requires `max`; arrays default to the remaining length, so extraction
+never scans past the array.
+
+```lua
+local s = ffi.new("char[8]", "abc")
+ffi.array_cstring(s)          -- "abc"
+ffi.array_cstring(s, 2, 1)    -- "bc"
 ```
 
 `array_numbers` is the numeric value-only form: it accepts the same

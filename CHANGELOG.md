@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_cstring(a [, max [, offset]])` extracts the bytes before the
+  first NUL from a bounded 1-byte integer array/pointer, never scanning
+  past the array.
+
 - `ffi.array_totable`, `ffi.array_iter` and `ffi.array_values` also
   yield pointer-valued elements as pointer cdata (NULL included),
   including callable function pointers.
@@ -42,6 +46,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/340_array_cstring.lua` covers NUL termination, no-NUL
+  ranges, max/offset, pointers and range/type errors.
 - `tests/ffi/339_array_fill_void_ptr.lua` covers object-pointer/`void *`
   copies in both directions, `char *`, incompatible `float *`/`int *` and
   same-pointer copies.
