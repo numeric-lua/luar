@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- An empty table source in `ffi.array_fill` is a no-op returned before the
+  temporary buffer and commit, avoiding a zero-length `memmove` from a
+  NULL destination.
+
 - `ffi.new` initializers no longer probe `__index` twice for a missing
   key: `lua_geti` already performs the metamethod lookup, and the extra
   `lua_gettable` fallback was removed.  `ffi.array_fill` likewise uses the
@@ -99,6 +103,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/357_array_fill_empty_table.lua` covers empty table sources
+  on NULL/array destinations, offsets, `__len` zero and empty cdata.
 - `tests/ffi/356_array_fill_lazy_len.lua` covers explicit-count lazy
   tables bypassing `__len`, default-count length use, offsets and atomic
   errors.

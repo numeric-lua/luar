@@ -539,8 +539,9 @@ scalar is converted once and the element pattern is doubled in place, so
 filling is logarithmic in the element count.  `count`
 defaults to the table or bounded source length; the destination range must
 fit the array, and a NULL pointer or an unconvertible value raises an
-error; a zero-length fill skips source type/range/offset and NULL checks
-(only the destination offset is bounded) and returns `a` unchanged.  The call returns `a`:
+error; a zero-length fill (including an empty table source) skips source
+type/range/offset and NULL checks (only the destination offset is bounded)
+and returns `a` unchanged.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")

@@ -3910,6 +3910,10 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: count is too large");
     if (n > 0 && base == NULL)
       return luaL_error(L, "ffi.array_fill: NULL pointer");
+    if (n == 0) {
+      lua_settop(L, 1);
+      return 1;
+    }
     if (esz != 0 && n > (size_t)-1 / esz)
       return luaL_error(L, "ffi.array_fill: allocation size overflow");
     {
