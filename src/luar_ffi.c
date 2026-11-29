@@ -3706,7 +3706,8 @@ static int ffi_array_string (lua_State *L) {
 
 static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
-                                size_t off, size_t esz, int srcidx) {
+                                size_t off, size_t esz, int srcidx,
+                                size_t soff) {
   size_t n, i;
   if (lua_isnoneornil(L, 3)) {
     if (!bounded)
@@ -3722,6 +3723,8 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
   }
   if (n > (size_t)INT_MAX)
     luaL_error(L, "ffi.array_fill: count is too large");
+  if (n > 0 && soff != 0)
+    luaL_error(L, "ffi.array_fill: source offset requires an array source");
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_fill: NULL pointer");
   for (i = 0; i < n; i++) {
@@ -3790,8 +3793,6 @@ static int ffi_array_fill (lua_State *L) {
     soff = (size_t)o;
   }
   if (lua_isnil(L, 2)) {
-    if (soff != 0)
-      return luaL_error(L, "ffi.array_fill: source offset requires an array source");
     if (lua_isnoneornil(L, 3)) {
       if (!bounded)
         return luaL_error(L, "ffi.array_fill: count required for a pointer");
@@ -3806,6 +3807,8 @@ static int ffi_array_fill (lua_State *L) {
     }
     if (n > (size_t)INT_MAX)
       return luaL_error(L, "ffi.array_fill: count is too large");
+    if (n > 0 && soff != 0)
+      return luaL_error(L, "ffi.array_fill: source offset requires an array source");
     if (n > 0 && base == NULL)
       return luaL_error(L, "ffi.array_fill: NULL pointer");
     if (n > 0)
@@ -3841,9 +3844,7 @@ static int ffi_array_fill (lua_State *L) {
   }
   else if (lua_type(L, 2) == LUA_TNUMBER ||
            lua_type(L, 2) == LUA_TBOOLEAN) {
-    if (soff != 0)
-      return luaL_error(L, "ffi.array_fill: source offset requires an array source");
-    array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2);
+    array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2, soff);
   }
   else if (lua_type(L, 2) == LUA_TTABLE) {
     lua_Integer len = luaL_len(L, 2);
@@ -3877,9 +3878,7 @@ static int ffi_array_fill (lua_State *L) {
     CData *src = ffi_checkcdata(L, 2, "array_fill");
     void *sbase;
     if (src->ct->kind != CT_ARRAY && src->ct->kind != CT_POINTER) {
-      if (soff != 0)
-        return luaL_error(L, "ffi.array_fill: source offset requires an array source");
-      array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2);
+      array_fill_scalar(L, S, elem, base, maxlen, bounded, off, esz, 2, soff);
       lua_settop(L, 1);
       return 1;
     }
