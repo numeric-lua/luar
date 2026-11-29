@@ -479,8 +479,9 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag) {
 
 /* LUAR: one native TFORCALL+TFORLOOP step for a traced bulk iterator.
 ** Returns 0 when the fast path cannot run (the trace resumes at TFORCALL),
-** 2 when the iterator is exhausted (the trace resumes at TFORLOOP), and 1
-** when the next element was written to the result slots. */
+** 2 when the iterator is exhausted (it wrote nil into the control slot, so
+** the trace finishes the loop), and 1 when the next element was written to
+** the result slots. */
 int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L) {
   if (!luar_try_bulk_tforcall(L, ra, nres))
     return 0;
