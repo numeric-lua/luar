@@ -3377,6 +3377,45 @@ static size_t array_count (lua_State *L, int arg, size_t maxlen,
 }
 
 
+static size_t array_offset (lua_State *L, int arg, size_t maxlen,
+                           int bounded, const char *what) {
+  lua_Integer o;
+  if (lua_isnoneornil(L, arg))
+    return 0;
+  o = luaL_checkinteger(L, arg);
+  if (o < 0)
+    luaL_error(L, "ffi.%s: offset must be non-negative", what);
+  if ((uint64_t)o > (uint64_t)INT_MAX)
+    luaL_error(L, "ffi.%s: offset is too large", what);
+  if (bounded && (uint64_t)o > (uint64_t)maxlen)
+    luaL_error(L, "ffi.%s: offset exceeds array length", what);
+  return (size_t)o;
+}
+
+
+static size_t array_count_from (lua_State *L, int arg, size_t maxlen,
+                                int bounded, size_t off, const char *what) {
+  lua_Integer n;
+  if (lua_isnoneornil(L, arg)) {
+    if (!bounded) {
+      luaL_error(L, "ffi.%s: count required for a pointer", what);
+      return 0;
+    }
+    n = (lua_Integer)(maxlen - off);
+  }
+  else {
+    n = luaL_checkinteger(L, arg);
+    if (n < 0)
+      luaL_error(L, "ffi.%s: count must be non-negative", what);
+  }
+  if (bounded && (uint64_t)off + (uint64_t)n > (uint64_t)maxlen)
+    luaL_error(L, "ffi.%s: count exceeds array length", what);
+  if (n > (lua_Integer)INT_MAX)
+    luaL_error(L, "ffi.%s: count is too large", what);
+  return (size_t)n;
+}
+
+
 static int array_kind (lua_State *L, FFIState *S, CType *elem,
                        const char *what) {
   switch (elem->kind) {
@@ -3452,11 +3491,13 @@ static int ffi_array_totable (lua_State *L) {
   int bounded;
   CType *elem = array_view(L, cd, "array_totable", &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, "array_totable");
-  size_t n = array_count(L, 2, maxlen, bounded, "array_totable");
+  size_t off = array_offset(L, 3, maxlen, bounded, "array_totable");
+  size_t n = array_count_from(L, 2, maxlen, bounded, off, "array_totable");
   size_t esz = ffi_type_size(elem);
   size_t i;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_totable: NULL pointer");
+  base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
     if (!array_push_value(L, S, elem, kind, (const char *)base + i * esz))
@@ -3550,13 +3591,16 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   int kind = array_kind(L, S, elem, name);
   size_t n;
   size_t esz;
+  size_t off;
   if (numeric && kind == LUAR_ARR_BOOL)
     luaL_error(L, "ffi.%s: bool elements are not numeric", name);
-  n = array_count(L, 2, maxlen, bounded, name);
+  off = array_offset(L, 3, maxlen, bounded, name);
+  n = array_count_from(L, 2, maxlen, bounded, off, name);
   esz = ffi_type_size(elem);
   ArrayIterState *st;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.%s: NULL pointer", name);
+  base = (char *)base + off * esz;
   st = (ArrayIterState *)lua_newuserdatauv(L, sizeof(ArrayIterState), 0);
   st->magic = LUAR_ARRAY_ITER_MAGIC;
   st->base = base;
@@ -3702,13 +3746,15 @@ static int ffi_array_number_table (lua_State *L) {
   CType *elem = array_view(L, cd, "array_number_table",
                            &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, "array_number_table");
-  size_t n;
+  size_t n, off;
   if (kind == LUAR_ARR_BOOL)
     luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
-  n = array_count(L, 2, maxlen, bounded, "array_number_table");
+  off = array_offset(L, 3, maxlen, bounded, "array_number_table");
+  n = array_count_from(L, 2, maxlen, bounded, off, "array_number_table");
   esz = ffi_type_size(elem);
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_number_table: NULL pointer");
+  base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
     if (!array_push_number_value(L, S, elem, kind, elem->is_unsigned,

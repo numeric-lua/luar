@@ -54,9 +54,9 @@ ffi.cast(ct, value)         -- scalar/pointer/aggregate conversion
 ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
-ffi.array_totable(a [, n])  -- bulk array/pointer -> Lua table (Luar extension)
+ffi.array_totable(a [, n [, off]]) -- bulk array/pointer -> table (Luar extension)
 ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
-ffi.array_iter(a [, n])     -- iterator over an array/pointer (Luar extension)
+ffi.array_iter(a [, n [, off]]) -- iterator over an array/pointer (Luar extension)
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
 ffi.load(name [, global])   -- open a shared library namespace
@@ -473,12 +473,13 @@ pointer is used.
 
 ### bulk array access (Luar extension)
 
-`ffi.array_totable(a [, count])` and `ffi.array_iter(a [, count])` read a
-cdata array or pointer in one C pass.  `a` must be an owned cdata array
-(fixed or VLA) or a pointer:
+`ffi.array_totable(a [, count [, offset]])` and
+`ffi.array_iter(a [, count [, offset]])` read a cdata array or pointer in
+one C pass, starting at the zero-based `offset` (default 0).  `a` must be
+an owned cdata array (fixed or VLA) or a pointer:
 
-* an array defaults to its current length; an explicit `count` must not
-  exceed it;
+* an array defaults to the remaining length after `offset`; an explicit
+  `count` plus `offset` must not exceed the array;
 * a pointer requires an explicit `count`; the caller owns the pointed
   memory and must keep it alive for the duration;
 * `_Bool`, enum, 1/2/4-byte integer and 4/8-byte float elements convert to
@@ -498,8 +499,8 @@ for v in ffi.array_values(a) do total = total + v end
 local t = ffi.array_totable(a)
 ```
 
-`array_values` accepts the same array/pointer and optional count, applies
-the same element conversions and keeps the source alive; it returns one
+`array_values` accepts the same array/pointer, optional count and offset,
+applies the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
@@ -524,7 +525,7 @@ ffi.array_fill(a, {9, 8, 7}, 1, 3, 1)      -- a[3] = 8
 ```
 
 `array_numbers` is the numeric value-only form: it accepts the same
-arrays/pointers and counts but converts every scalar numeric element to a
+arrays/pointers, counts and offsets but converts every scalar numeric element to a
 Lua number, including 8-byte integers.  `array_number_table` is its
 materialising counterpart: it returns a table indexed from 1 in one C
 pass, using the same number conversion (and the same `_Bool` rejection).  A signed `int64_t` always fits a
