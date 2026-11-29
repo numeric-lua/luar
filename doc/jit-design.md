@@ -675,3 +675,10 @@ executing the body or advancing the iterator state, so it was reverted
 before any release.  Any future version must go through an explicit
 recorder/IR representation with tested PC/control invariants, not mutate
 `OP_TFORLOOP` control slots ad hoc.
+
+Rejected experiment (2026-11-28): removing the `LUAR_JIT_HOT` call at
+`OP_TFORLOOP` on the theory that no TFOR root exists.  The A/B was mixed
+(1M: bulk `array_values` 9.15 -> 9.20 ms, int32 index-only 7.02 -> 9.08 ms,
+`ipairs` 21.96 -> 23.18 ms, `pairs` 27.71 -> 27.27 ms).  The hook stays:
+the measurements do not justify changing the interpreter path, and it is
+the natural place for a future TFOR root.
