@@ -199,23 +199,25 @@ Estimated: 8–12 weeks.
 Consumer check (2026-11-28): `luatorch` 0.34.0 runs end to end on Luar
 after two source-compatibility fixes (a two-function `bit` shim and
 parenthesized `require` calls), with the C kernels at LuaJIT parity.  The
-remaining gap is Lua-level tensor iteration (20–130x slower than LuaJIT),
-which is the generic-for/call-bound tracing work below.  That gap, not
-another scalar corner case, is the target for this milestone.
+remaining gap is Lua-level tensor iteration, which is the generic-for/
+call-bound tracing work below.  That gap, not another scalar corner case,
+is the target for this milestone.
 
-Profile (200k float32): each element runs a `p[i]` cdata `__index` call
-(~120 ns), `canonical_double`'s `type()`/NaN workaround (~130 ns), and
-three Lua calls around `TFORCALL`/`TFORLOOP` (~30 ns).  The FFI read
-itself is already traceable: with `ir=1`, a pointer read in a loop body
-drops from ~135 ns to ~11 ns, and a bounded cdata array sum is ~1 ns
-under default J2.  What is missing is (a) `OP_TFORLOOP` as a root and
-(b) tracing through Lua-to-Lua calls; J4's C-call matrix covers only
-scalar 0–3 argument functions and its leaf inliner requires zero-upvalue
-one/two-argument bodies.  The first generic win is TFOR/CALL inlining.
-The additive `ffi.array_iter`/`array_totable` helpers are implemented for
-the iterator paths; adopting them in luatorch's `iter`/`totable` is a
-consumer-side change, while TFOR/CALL remains the route for generic Lua
-code.
+Profile (1M float32 after the 0.244–0.248 fast paths): `tensor:iter` is
+~137 ms and `tensor:totable` ~144 ms, down from ~293/297 ms.  Direct
+`p[i]` reads are ~36 ns (from ~135 ns), numeric struct fields are ~3.9x/
+4.6x faster, and `type`/`tonumber` are ~1.8x/2.3–2.7x faster.  What
+remains is the three-call `next_value`→`reader`→`canonical_double` chain
+and the `TFORCALL`/`TFORLOOP` protocol.  The FFI read itself is already
+traceable: with `ir=1`, a pointer read in a loop body drops to ~11 ns,
+and a bounded cdata array sum is ~1 ns under default J2.  What is missing
+is (a) `OP_TFORLOOP` as a root and (b) tracing through Lua-to-Lua calls;
+J4's C-call matrix covers only scalar 0–3 argument functions and its leaf
+inliner requires zero-upvalue one/two-argument bodies.  The first generic
+win is TFOR/CALL inlining.  The additive `ffi.array_iter`/`array_totable`
+helpers remain the low-risk path (39.6 ms / 5.65 ms on the same tensor);
+adopting them in luatorch's `iter`/`totable` is a consumer-side change,
+while TFOR/CALL remains the route for generic Lua code.
 
 * Inline cdata loads/stores, struct field offsets, array bounds guards.
 * Direct C calls for common signatures, bypassing libffi when statically
