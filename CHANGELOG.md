@@ -9,8 +9,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Added
 
 - `ffi.array_iter`, `ffi.array_values` and `ffi.array_numbers` accept a
-  positive `step`; strided iterators run in the interpreter/VM fast path,
-  while J4 tracing is disabled for `step > 1`.
+  positive `step`; strided loops run in the VM fast path and J4 traces read
+  the stride from the iterator state.
 
 - `ffi.array_totable` and `ffi.array_number_table` accept a positive
   `step`, materialising strided slices with a default count of the
@@ -162,6 +162,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/384_array_step_ir.lua` covers strided J4 traces for
+  values/iter/numbers and pointer sources.
 - `tests/ffi/383_array_iter_step.lua` covers strided iter/values/numbers,
   pointer counts, default strided counts, errors and traced fallback.
 - `tests/ffi/382_array_totable_step.lua` covers strided totable/number

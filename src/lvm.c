@@ -467,7 +467,7 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
   if (u->len < sizeof(ArrayIterState))
     return 0;
   st = (const ArrayIterState *)getudatamem(u);
-  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->step != 1)
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC)
     return 0;
   switch (st->kind) {
     case LUAR_ARR_ENUM:
@@ -549,7 +549,7 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
   if (u->len < sizeof(ArrayIterState))
     return NULL;
   st = (const ArrayIterState *)getudatamem(u);
-  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->step != 1 ||
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC ||
       st->kind != kind || st->width != width || st->is_unsigned != uns)
     return NULL;
   return (void *)st;

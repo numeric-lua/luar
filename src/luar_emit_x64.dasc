@@ -3267,6 +3267,8 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         |4:
         | mov r9, qword [rax + LUAR_AI(base)]
         | mov rcx, qword [rax + LUAR_AI(esz)]
+        | mov r10, qword [rax + LUAR_AI(step)]
+        | imul rcx, r10
         | imul rcx, r8
         | add r9, rcx
         if (!(mode == 1 && nres == 1)) {

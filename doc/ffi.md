@@ -482,7 +482,8 @@ pointer is used.
 pointer in one C pass, starting at the zero-based `offset` (default 0).
 All of `totable`, `iter`, `values` and `numbers` accept a positive `step`
 (default 1); `count` defaults to the number of strided elements remaining
-in the array.  `a` must be
+in the array.  J4 traces read the stride from the iterator state, so strided
+loops are traced as well.  `a` must be
 an owned cdata array (fixed or VLA) or a pointer:
 
 * an array defaults to the remaining length after `offset`; an explicit
