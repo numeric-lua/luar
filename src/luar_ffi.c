@@ -3750,6 +3750,19 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
   if (esz != 0 && n > (size_t)-1 / esz)
     luaL_error(L, "ffi.array_fill: allocation size overflow");
   {
+    const TValue *sv;
+    lua_pushvalue(L, srcidx);
+    sv = s2v(L->top.p - 1);
+    if ((ttisinteger(sv) && ivalue(sv) == 0) ||
+        (ttisfloat(sv) && fltvalue(sv) == 0.0) ||
+        (ttisboolean(sv) && !ttistrue(sv))) {
+      L->top.p--;
+      memset((char *)base + off * esz, 0, n * esz);
+      return;
+    }
+    L->top.p--;
+  }
+  {
     /* Convert the repeated value once, then copy the element pattern. */
     char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
     lua_pushvalue(L, srcidx);
