@@ -132,6 +132,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/370_funcptr_bulk.lua` covers function-pointer arrays in
+  `array_iter`/`array_values`/`array_totable`, the index-only J4 trace and
+  same-type `array_fill` block copies.
 - `tests/ffi/369_array_fill_fuzz.lua` drives deterministic randomized
   scalar, table, lazy-default, offset and atomic-error fills.
 - `tests/ffi/368_struct_base0_single.lua` counts `__index` calls for
