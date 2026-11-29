@@ -18,6 +18,15 @@ H.eq(type(ffi.new("int", 1)), "cdata", "cdata")
 H.eq(type(ffi.typeof("int")), "cdata", "ctype")
 H.raises(function () return type() end, "value expected")
 
+-- Replacing the global after FFI takes over completely; restoring the
+-- builtin reports cdata again (the builtin itself has the FFI hook).
+local saved_type = type
+type = function () return "custom" end
+H.eq(type(1), "custom", "post-FFI override number")
+H.eq(type(ffi.new("int", 1)), "custom", "post-FFI override cdata")
+type = saved_type
+H.eq(type(ffi.new("int", 1)), "cdata", "restored builtin cdata")
+
 -- tonumber() builtin semantics for one argument.
 H.eq(tonumber(1), 1, "integer")
 H.eq(tonumber(1.5), 1.5, "float")
