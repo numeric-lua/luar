@@ -1,3 +1,12 @@
+> **0.247.0 type/tonumber check (2026-11-28, development host).**
+> When the globals are still the builtins at FFI install time, the wrappers
+> avoid the original `lua_call`: 1M `type` calls drop from 84.2 to 47.2 ms,
+> one-argument `tonumber` on numbers from 108.6 to 39.7 ms and on strings
+> from 112.2 to 49.5 ms.  Cdata `tonumber` is unchanged.  On the real
+> luatorch tensor `tensor:iter`/`totable` drop from 175.1/185.8 ms to
+> 136.9/144.3 ms on top of the index fast paths.  User overrides of
+> `type`/`tonumber` keep the original path.
+>
 > **0.246.0 cdata-field check (2026-11-28, development host).**
 > The same VM hooks now handle direct numeric struct/union fields and
 > pointer-to-struct fields (non-bitfield bool/enum/1/2/4-byte integer and

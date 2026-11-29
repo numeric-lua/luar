@@ -374,6 +374,8 @@ typedef struct global_State {
   LX mainth;  /* main thread of this state */
   struct LuaR_JIT *luar_jit;  /* LUAR: J1 trace recorder state (or NULL) */
   void *luar_ffi_mt;  /* LUAR: cdata metatable for the VM index fast path */
+  lu_byte luar_ffi_type_fast;  /* LUAR: global type() is the builtin */
+  lu_byte luar_ffi_tonumber_fast;  /* LUAR: global tonumber() is builtin */
 } global_State;
 
 

@@ -24,6 +24,7 @@
 #include "lauxlib.h"
 #include "lstate.h"
 #include "luar.h"
+#include "luar_core_hooks.h"
 #include "luar_ffi.h"
 #include "luar_ffi_hooks.h"
 #include "luar_ffi_internal.h"
@@ -3263,6 +3264,10 @@ static int ffi_lua_type (lua_State *L) {
     lua_pushliteral(L, "cdata");
     return 1;
   }
+  if (G(L)->luar_ffi_type_fast) {
+    lua_pushstring(L, luaL_typename(L, 1));
+    return 1;
+  }
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_type");
   if (lua_isfunction(L, -1)) {
     lua_pushvalue(L, 1);
@@ -3603,10 +3608,10 @@ static void create_metatables (lua_State *L) {
 
 
 static int ffi_lua_tonumber (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
   CData *cd = ffi_tocdata(L, 1);
   if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
       ffi_is_numeric(cd->ct)) {
+    FFIState *S = ffi_getstate(L);
     CType *ct = cd->ct;
     if (ct->kind == CT_FLOAT) {
       lua_pushnumber(L, (lua_Number)ffi_to_double(L, S, 1, NULL));
@@ -3621,6 +3626,20 @@ static int ffi_lua_tonumber (lua_State *L) {
     else {
       lua_pushinteger(L, (lua_Integer)ffi_to_int(L, S, 1, NULL));
     }
+    return 1;
+  }
+  if (G(L)->luar_ffi_tonumber_fast && lua_gettop(L) == 1) {
+    int t = lua_type(L, 1);
+    if (t == LUA_TNUMBER)
+      return 1;
+    if (t == LUA_TSTRING) {
+      size_t len;
+      const char *s = lua_tolstring(L, 1, &len);
+      (void)len;
+      if (lua_stringtonumber(L, s) != 0)
+        return 1;
+    }
+    lua_pushnil(L);
     return 1;
   }
   {
@@ -3712,6 +3731,8 @@ static void install_type_wrapper (lua_State *L) {
     lua_pop(L, 1);
     lua_getglobal(L, "type");
     if (lua_isfunction(L, -1)) {
+      G(L)->luar_ffi_type_fast =
+        (lu_byte)luar_baselib_is_builtin_type(L, -1);
       lua_pushvalue(L, -1);
       lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_type");
       lua_pop(L, 1);
@@ -3719,10 +3740,13 @@ static void install_type_wrapper (lua_State *L) {
       lua_setglobal(L, "type");
     }
     else {
+      G(L)->luar_ffi_type_fast = 0;
       lua_pop(L, 1);
     }
   }
   else {
+    G(L)->luar_ffi_type_fast =
+      (lu_byte)luar_baselib_is_builtin_type(L, -1);
     lua_pop(L, 1);
   }
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_tonumber");
@@ -3730,6 +3754,8 @@ static void install_type_wrapper (lua_State *L) {
     lua_pop(L, 1);
     lua_getglobal(L, "tonumber");
     if (lua_isfunction(L, -1)) {
+      G(L)->luar_ffi_tonumber_fast =
+        (lu_byte)luar_baselib_is_builtin_tonumber(L, -1);
       lua_pushvalue(L, -1);
       lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_tonumber");
       lua_pop(L, 1);
@@ -3737,10 +3763,13 @@ static void install_type_wrapper (lua_State *L) {
       lua_setglobal(L, "tonumber");
     }
     else {
+      G(L)->luar_ffi_tonumber_fast = 0;
       lua_pop(L, 1);
     }
   }
   else {
+    G(L)->luar_ffi_tonumber_fast =
+      (lu_byte)luar_baselib_is_builtin_tonumber(L, -1);
     lua_pop(L, 1);
   }
   lua_getfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_format");

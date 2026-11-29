@@ -363,6 +363,8 @@ LUA_API lua_State *lua_newstate (lua_Alloc f, void *ud, unsigned seed) {
   g->seed = seed;
   g->luar_jit = NULL;  /* LUAR: J1 recorder is created lazily */
   g->luar_ffi_mt = NULL;  /* LUAR: set when the FFI creates its metatable */
+  g->luar_ffi_type_fast = 0;  /* LUAR: built-in type() fast path */
+  g->luar_ffi_tonumber_fast = 0;  /* LUAR: built-in tonumber() fast path */
   g->gcstp = GCSTPGC;  /* no GC while building state */
   g->strt.size = g->strt.nuse = 0;
   g->strt.hash = NULL;

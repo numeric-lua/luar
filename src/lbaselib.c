@@ -19,6 +19,8 @@
 
 #include "lauxlib.h"
 #include "lualib.h"
+
+#include "luar_core_hooks.h"
 #include "llimits.h"
 
 
@@ -550,3 +552,15 @@ LUAMOD_API int luaopen_base (lua_State *L) {
   return 1;
 }
 
+
+
+/* LUAR: identity check used by the FFI wrapper to keep a user type()
+** override while taking a fast path for the built-in function. */
+LUAI_FUNC int luar_baselib_is_builtin_type (lua_State *L, int idx) {
+  return lua_tocfunction(L, idx) == luaB_type;
+}
+
+/* LUAR: identity check for the FFI tonumber() wrapper. */
+LUAI_FUNC int luar_baselib_is_builtin_tonumber (lua_State *L, int idx) {
+  return lua_tocfunction(L, idx) == luaB_tonumber;
+}

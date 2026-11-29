@@ -4,6 +4,24 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Changed
+
+- The FFI `type`/`tonumber` wrappers take a fast path when the globals are
+  still the base builtins at install time: `type` skips the original
+  `lua_call`, and one-argument `tonumber` handles numbers/strings with
+  `lua_stringtonumber`.  Base/extra arguments, cdata and non-builtin
+  overrides keep the original path.  1M `type` calls drop from ~84 to
+  ~47 ms, `tonumber` numbers/strings from ~109/112 to ~40/49 ms, and a
+  luatorch `tensor:iter`/`totable` check from ~175/186 to ~137/144 ms.
+
+### Tests
+
+- `tests/ffi/319_ffi_type_tonumber.lua` covers every standard `type`
+  result, cdata/ctype, `tonumber` numbers/strings/bases/errors and numeric
+  cdata conversions.
+
 ## [0.246.0] — 2026-11-28
 
 ### Changed
