@@ -3,6 +3,11 @@ local ffi = require "ffi"
 local H = dofile("tests/helpers.lua")
 local S = dofile("tests/ffi/support.lua")
 
+if ffi.os == "OSX" and ffi.arch == "arm64" then
+  print("ffi/15_union_value: skipped (macOS ARM64 union-by-value ABI unsupported; see doc/testing.md)")
+  return
+end
+
 ffi.cdef[[
 union Val15 { int i; double d; };
 int val_int(union Val15 v);
