@@ -1,3 +1,11 @@
+> **0.255.0 direct-type check (2026-11-28, development host).**
+> When `type` is the base builtin, Luar no longer installs a wrapper:
+> `luaB_type` calls a narrow FFI cdata check for userdata.  1M `type`
+> calls drop from 49.7 to 40.8 ms (the stock builtin is ~34 ms under the
+> same JIT-off loop), and a luatorch `tensor:iter`/`totable` check from
+> 136.3/136.0 to 134.1/133.8 ms.  `tonumber` stays wrapped because its
+> builtin path measured slower than the existing fast path.
+>
 > **0.254.0 field-cache check (2026-11-28, development host).**
 > Each struct caches its last direct non-bitfield field name (interned
 > `TString*`), offset and type; adding a field invalidates the cache.  A

@@ -382,21 +382,19 @@ read/write (~15%), on top of the earlier field path.  Nested/anonymous
 fields and cache-thrashing alternating names remain correct and simply
 re-scan.
 
-The `type` and `tonumber` wrappers take a fast path when the global at FFI
-install time is the base library's builtin.  `type` avoids the original
-`lua_call`; `tonumber` handles one-argument numbers and strings with
-`lua_stringtonumber`.  Base/extra arguments, all cdata and non-builtin
-`type`/`tonumber` overrides keep the original path.  On 1M calls `type`
-drops from ~84 ms to ~47 ms, `tonumber` on numbers from ~109 to ~40 ms and
-on strings from ~112 to ~49 ms; a luatorch `tensor:iter`/`totable` check
-drops further from ~175/186 ms to ~137/144 ms.
+When `type` is the base builtin at FFI install time, it is **not**
+replaced: `luaB_type` itself asks a narrow FFI hook whether a userdata is
+cdata.  This removes the wrapper and its `lua_call` entirely; a
+non-builtin `type` override present before FFI still gets the wrapper, and
+a later replacement of the global takes over completely.  On 1M calls
+`type` is ~40.8 ms, down from ~49.7 ms with the wrapper.
 
-A second pass trims the wrapper itself: `type` checks for cdata only when
-the value is actually userdata (one `lua_type` per call), and `tonumber`
-does the same before its one-argument fast path.  On 1M calls this takes
-`type` from ~52.3 to ~43.9 ms and `tonumber` on numbers from ~40 to ~37 ms;
-a luatorch `tensor:iter`/`totable` check drops from ~138.7/144.8 to
-~133.7/137.2 ms.
+`tonumber` remains a wrapper: its builtin one-argument path was slower
+than the wrapper's direct number/string fast path in measurement.  It
+handles one-argument numbers and strings with `lua_stringtonumber`; base/
+extra arguments, numeric cdata and non-builtin overrides keep the original
+path.  On 1M calls it is ~38 ms for numbers and ~46 ms for strings; a
+luatorch `tensor:iter`/`totable` check is ~134/138 ms.
 
 The `string.format` wrapper also calls the builtin formatter directly when
 `string.format` is still the base function, after any cdata rewrite.  This

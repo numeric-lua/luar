@@ -30,6 +30,13 @@ LUA_API int luar_has_ffi (void) {
 }
 
 
+int luar_ffi_type_is_cdata (lua_State *L, int idx) {
+  (void)L; (void)idx;
+  return 0;
+}
+
+
+
 int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
                       TValue *out) {
   (void)L; (void)t; (void)key; (void)out;

@@ -73,6 +73,11 @@ int ffi_iscdata (lua_State *L, int idx) {
 }
 
 
+int luar_ffi_type_is_cdata (lua_State *L, int idx) {
+  return ffi_iscdata(L, idx);
+}
+
+
 CData *ffi_checkcdata (lua_State *L, int idx, const char *fname) {
   CData *cd = ffi_tocdata(L, idx);
   (void)fname;
@@ -3757,30 +3762,39 @@ static void create_metatables (lua_State *L) {
 }
 
 
+static int ffi_push_tonumber_cdata (lua_State *L, CData *cd, int idx) {
+  FFIState *S = ffi_getstate(L);
+  CType *ct = cd->ct;
+  if (ct->kind == CT_FLOAT) {
+    lua_pushnumber(L, (lua_Number)ffi_to_double(L, S, idx, NULL));
+  }
+  else if (ct->is_unsigned) {
+    uint64_t u = ffi_to_uint(L, S, idx, NULL);
+    if (u <= (uint64_t)LUA_MAXINTEGER)
+      lua_pushinteger(L, (lua_Integer)u);
+    else
+      lua_pushnumber(L, (lua_Number)u);
+  }
+  else {
+    lua_pushinteger(L, (lua_Integer)ffi_to_int(L, S, idx, NULL));
+  }
+  return 1;
+}
+
+
+static int ffi_try_tonumber_cdata (lua_State *L, int idx) {
+  CData *cd = ffi_tocdata(L, idx);
+  if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
+      ffi_is_numeric(cd->ct))
+    return ffi_push_tonumber_cdata(L, cd, idx);
+  return 0;
+}
+
+
 static int ffi_lua_tonumber (lua_State *L) {
   int t = lua_type(L, 1);
-  if (t == LUA_TUSERDATA) {
-    CData *cd = ffi_tocdata(L, 1);
-    if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
-        ffi_is_numeric(cd->ct)) {
-      FFIState *S = ffi_getstate(L);
-      CType *ct = cd->ct;
-      if (ct->kind == CT_FLOAT) {
-        lua_pushnumber(L, (lua_Number)ffi_to_double(L, S, 1, NULL));
-      }
-      else if (ct->is_unsigned) {
-        uint64_t u = ffi_to_uint(L, S, 1, NULL);
-        if (u <= (uint64_t)LUA_MAXINTEGER)
-          lua_pushinteger(L, (lua_Integer)u);
-        else
-          lua_pushnumber(L, (lua_Number)u);
-      }
-      else {
-        lua_pushinteger(L, (lua_Integer)ffi_to_int(L, S, 1, NULL));
-      }
-      return 1;
-    }
-  }
+  if (t == LUA_TUSERDATA && ffi_try_tonumber_cdata(L, 1))
+    return 1;
   if (G(L)->luar_ffi_tonumber_fast && lua_gettop(L) == 1) {
     if (t == LUA_TNUMBER)
       return 1;
@@ -3885,13 +3899,19 @@ static void install_type_wrapper (lua_State *L) {
     lua_pop(L, 1);
     lua_getglobal(L, "type");
     if (lua_isfunction(L, -1)) {
-      G(L)->luar_ffi_type_fast =
-        (lu_byte)luar_baselib_is_builtin_type(L, -1);
-      lua_pushvalue(L, -1);
-      lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_type");
-      lua_pop(L, 1);
-      lua_pushcfunction(L, ffi_lua_type);
-      lua_setglobal(L, "type");
+      int builtin = luar_baselib_is_builtin_type(L, -1);
+      G(L)->luar_ffi_type_fast = (lu_byte)builtin;
+      if (builtin) {
+        /* luaB_type itself reports cdata; keep the faster builtin. */
+        lua_pop(L, 1);
+      }
+      else {
+        lua_pushvalue(L, -1);
+        lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.orig_type");
+        lua_pop(L, 1);
+        lua_pushcfunction(L, ffi_lua_type);
+        lua_setglobal(L, "type");
+      }
     }
     else {
       G(L)->luar_ffi_type_fast = 0;

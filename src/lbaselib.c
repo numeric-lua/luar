@@ -262,7 +262,10 @@ static int luaB_collectgarbage (lua_State *L) {
 static int luaB_type (lua_State *L) {
   int t = lua_type(L, 1);
   luaL_argcheck(L, t != LUA_TNONE, 1, "value expected");
-  lua_pushstring(L, lua_typename(L, t));
+  if (t == LUA_TUSERDATA && luar_ffi_type_is_cdata(L, 1))
+    lua_pushliteral(L, "cdata");
+  else
+    lua_pushstring(L, lua_typename(L, t));
   return 1;
 }
 

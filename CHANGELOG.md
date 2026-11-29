@@ -4,6 +4,18 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.255.0] — 2026-11-28
+
+### Changed
+
+- When `type` is the base builtin at FFI install time, Luar keeps the
+  builtin and lets `luaB_type` call a narrow FFI cdata check for userdata
+  instead of installing a wrapper.  1M `type` calls drop from 49.7 to
+  40.8 ms; a luatorch `tensor:iter`/`totable` check from 136.3/136.0 to
+  134.1/133.8 ms.  A non-builtin override present before FFI still gets
+  the wrapper; replacing the global later takes over completely.
+  `tonumber` remains wrapped because its builtin path measured slower.
+
 ## [0.254.0] — 2026-11-28
 
 ### Changed
