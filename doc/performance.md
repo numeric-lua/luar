@@ -1,3 +1,10 @@
+> **0.254.0 field-cache check (2026-11-28, development host).**
+> Each struct caches its last direct non-bitfield field name (interned
+> `TString*`), offset and type; adding a field invalidates the cache.  A
+> two-field interpreted 1M-iteration loop drops from 60.0/63.2 ms to
+> 51.0/53.3 ms for read/write (~15%), on top of the existing field fast
+> path.  Nested/anonymous and alternating fields are correct (they rescan).
+>
 > **0.253.0 index-only TFOR check (2026-11-28, development host).**
 > The bulk-iterator `OP_TFORCALL` fast path now also covers the
 > one-variable `for i in ffi.array_iter(a)` form, where only the index is

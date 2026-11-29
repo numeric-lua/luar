@@ -1640,39 +1640,57 @@ static void *ffi_field_base (CData *cd, CType **st) {
 }
 
 
-int luar_ffi_try_get_field (lua_State *L, const TValue *t, const char *name,
-                            TValue *out) {
+static int ffi_field_lookup (CType *st, const TString *name, size_t *off,
+                             CType **ft) {
+  CField *f;
+  if (st->last_field_name == name && st->last_field_type != NULL) {
+    *off = st->last_field_off;
+    *ft = st->last_field_type;
+    return 1;
+  }
+  *off = 0;
+  *ft = NULL;
+  f = ffi_type_find_field(st, getstr((TString *)name), off, ft);
+  if (f == NULL || f->bitwidth != 0 || *ft == NULL)
+    return 0;
+  if (f >= st->fields && f < st->fields + st->nfields) {
+    st->last_field_name = (TString *)name;
+    st->last_field_type = *ft;
+    st->last_field_off = *off;
+  }
+  return 1;
+}
+
+
+int luar_ffi_try_get_field (lua_State *L, const TValue *t,
+                            const TString *name, TValue *out) {
   CData *cd = ffi_fast_cdata(L, t);
   CType *st, *ft = NULL;
   void *base;
   size_t off = 0;
-  CField *f;
   if (cd == NULL || name == NULL)
     return 0;
   base = ffi_field_base(cd, &st);
   if (base == NULL)
     return 0;
-  f = ffi_type_find_field(st, name, &off, &ft);
-  if (f == NULL || f->bitwidth != 0 || ft == NULL)
+  if (!ffi_field_lookup(st, name, &off, &ft))
     return 0;
   return ffi_try_get_value(ft, (char *)base + off, out);
 }
 
 
-int luar_ffi_try_set_field (lua_State *L, const TValue *t, const char *name,
-                            const TValue *v) {
+int luar_ffi_try_set_field (lua_State *L, const TValue *t,
+                            const TString *name, const TValue *v) {
   CData *cd = ffi_fast_cdata(L, t);
   CType *st, *ft = NULL;
   void *base;
   size_t off = 0;
-  CField *f;
   if (cd == NULL || name == NULL)
     return 0;
   base = ffi_field_base(cd, &st);
   if (base == NULL)
     return 0;
-  f = ffi_type_find_field(st, name, &off, &ft);
-  if (f == NULL || f->bitwidth != 0 || ft == NULL)
+  if (!ffi_field_lookup(st, name, &off, &ft))
     return 0;
   return ffi_try_set_value(ft, (char *)base + off, v);
 }

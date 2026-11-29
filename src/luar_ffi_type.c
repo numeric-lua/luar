@@ -377,6 +377,8 @@ void ffi_type_add_field (FFIState *S, CType *ct, const char *name,
     ct->fields = nf;
     ct->fieldcap = ncap;
   }
+  ct->last_field_name = NULL;
+  ct->last_field_type = NULL;
   ct->fields[ct->nfields].name = (name != NULL) ? ffi_strdup(S, name) : NULL;
   ct->fields[ct->nfields].type = type;
   ct->fields[ct->nfields].offset = 0;

@@ -62,6 +62,7 @@
 typedef struct FFIState FFIState;
 typedef struct CType CType;
 typedef struct CField CField;
+struct TString;
 typedef struct CData CData;
 
 typedef enum {
@@ -128,6 +129,11 @@ struct CType {
   char *repr;		/* cached human-readable representation */
   int metatype_ref;	/* registry ref to ffi.metatype table, or LUA_NOREF */
   FCallCache *call;	/* lazily built libffi call cache */
+  /* LUAR: one-entry cache for the hot get/set field-name lookup.  Only
+  ** direct, non-bitfield fields are cached; adding a field invalidates. */
+  struct TString *last_field_name;
+  CType *last_field_type;
+  size_t last_field_off;
 };
 
 /* Cdata flags. */

@@ -311,7 +311,7 @@ lu_byte luaV_finishget (lua_State *L, const TValue *t, TValue *key,
         return ttypetag(out);
     }
     else if (ttisstring(key)) {
-      if (luar_ffi_try_get_field(L, t, getstr(tsvalue(key)), out))
+      if (luar_ffi_try_get_field(L, t, tsvalue(key), out))
         return ttypetag(out);
     }
   }
@@ -369,7 +369,7 @@ void luaV_finishset (lua_State *L, const TValue *t, TValue *key,
         return;
     }
     else if (ttisstring(key)) {
-      if (luar_ffi_try_set_field(L, t, getstr(tsvalue(key)), val))
+      if (luar_ffi_try_set_field(L, t, tsvalue(key), val))
         return;
     }
   }

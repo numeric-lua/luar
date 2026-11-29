@@ -374,6 +374,14 @@ userdata keep the regular field path.  On a two-field struct an
 interpreted 1M-iteration read/write loop drops from ~221/251 ms to
 ~57/55 ms (3.9x/4.6x).
 
+Each struct keeps a one-entry cache of the last direct, non-bitfield field
+name (an interned `TString` pointer), offset and type; adding a field
+invalidates it.  Repeated `s.x` access avoids the field-name scan and
+takes the two-field interpreted loop from ~60/63 ms to ~51/53 ms for
+read/write (~15%), on top of the earlier field path.  Nested/anonymous
+fields and cache-thrashing alternating names remain correct and simply
+re-scan.
+
 The `type` and `tonumber` wrappers take a fast path when the global at FFI
 install time is the base library's builtin.  `type` avoids the original
 `lua_call`; `tonumber` handles one-argument numbers and strings with

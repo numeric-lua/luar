@@ -97,6 +97,19 @@ local scalar = ffi.new("int", 17)
 s.i = scalar
 H.eq(s.i, 17, "cdata scalar field write")
 
+-- Alternating cached fields and different struct objects stay correct.
+local s3 = ffi.new("S318")
+s3.i, s3.d = 101, 3.5
+s.i, s.d = 202, 4.5
+H.eq(s.i, 202, "cached field a")
+H.eq(s.d, 4.5, "cached field b")
+H.eq(s3.i, 101, "cache is per type")
+H.eq(s3.d, 3.5, "cache is per active field")
+s.d, s.i = 6.5, 303
+H.eq(s.d, 6.5, "alternating read a")
+H.eq(s.i, 303, "alternating read b")
+H.eq(s3.d, 3.5, "alternating keeps other object")
+
 -- Interpreted loops exercise the hook for reads and writes.
 local total = 0
 for i = 1, 100 do s.i = i; total = total + s.i end

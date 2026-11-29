@@ -4,6 +4,21 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.254.0] — 2026-11-28
+
+### Changed
+
+- Struct/union field lookup keeps a one-entry cache of the last direct,
+  non-bitfield field name (interned `TString*` pointer), offset and type;
+  adding a field invalidates it.  A two-field interpreted 1M-iteration
+  loop drops from 60.0/63.2 ms to 51.0/53.3 ms for read/write (~15%).
+  Nested/anonymous and alternating names remain correct and rescan.
+
+### Tests
+
+- `tests/ffi/318_cdata_fast_field.lua` covers alternating cached fields
+  and different struct objects.
+
 ## [0.253.0] — 2026-11-28
 
 ### Changed
