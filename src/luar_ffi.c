@@ -3426,6 +3426,10 @@ static int array_kind (lua_State *L, FFIState *S, CType *elem,
     case CT_STRUCT:
     case CT_UNION:
       return LUAR_ARR_AGG;
+    case CT_POINTER:
+      if (elem->child != NULL && elem->child->kind == CT_FUNC)
+        luaL_error(L, "ffi.%s: function pointer elements", what);
+      return LUAR_ARR_PTR;
     case CT_INT:
       if (elem->size == 8)
         return LUAR_ARR_I64;
@@ -3486,6 +3490,10 @@ static int array_push_value (lua_State *L, FFIState *S, CType *elem,
 }
 
 
+static void array_push_ptr (lua_State *L, FFIState *S, CType *elem,
+                           const char *p);
+
+
 static int ffi_array_totable (lua_State *L) {
   FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, "array_totable");
@@ -3506,6 +3514,8 @@ static int ffi_array_totable (lua_State *L) {
     const char *p = (const char *)base + i * esz;
     if (kind == LUAR_ARR_AGG)
       ffi_push_ref(L, S, elem, (void *)p, 1, 0);
+    else if (kind == LUAR_ARR_PTR)
+      array_push_ptr(L, S, elem, p);
     else if (!array_push_value(L, S, elem, kind, p))
       return luaL_error(L, "ffi.array_totable: unsupported element type");
     lua_seti(L, -2, (lua_Integer)i + 1);
@@ -3523,6 +3533,13 @@ static void array_push_agg (lua_State *L, ArrayIterState *st,
 }
 
 
+static void array_push_ptr (lua_State *L, FFIState *S, CType *elem,
+                           const char *p) {
+  CData *cd = ffi_push_scalar(L, S, elem);
+  memcpy(&cd->v.p, p, sizeof(cd->v.p));
+}
+
+
 int luar_ffi_array_iter_next (lua_State *L) {
   ArrayIterState *st =
     (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
@@ -3534,6 +3551,8 @@ int luar_ffi_array_iter_next (lua_State *L) {
   lua_pushinteger(L, st->idx);
   if (st->kind == LUAR_ARR_AGG)
     array_push_agg(L, st, p);
+  else if (st->kind == LUAR_ARR_PTR)
+    array_push_ptr(L, st->S, st->elem, p);
   else if (!array_push_value(L, st->S, st->elem, st->kind, p))
     return luaL_error(L, "ffi.array_iter: unsupported element type");
   return 2;
@@ -3550,6 +3569,8 @@ int luar_ffi_array_values_next (lua_State *L) {
   st->idx++;
   if (st->kind == LUAR_ARR_AGG)
     array_push_agg(L, st, p);
+  else if (st->kind == LUAR_ARR_PTR)
+    array_push_ptr(L, st->S, st->elem, p);
   else if (!array_push_value(L, st->S, st->elem, st->kind, p))
     return luaL_error(L, "ffi.array_values: unsupported element type");
   return 1;
@@ -3611,7 +3632,8 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   size_t n;
   size_t esz;
   size_t off;
-  if (numeric && (kind == LUAR_ARR_BOOL || kind == LUAR_ARR_AGG))
+  if (numeric && (kind == LUAR_ARR_BOOL || kind == LUAR_ARR_AGG ||
+                  kind == LUAR_ARR_PTR))
     luaL_error(L, "ffi.%s: non-scalar elements are not numeric", name);
   off = array_offset(L, 3, maxlen, bounded, name);
   n = array_count_from(L, 2, maxlen, bounded, off, name);
@@ -3849,7 +3871,7 @@ static int ffi_array_number_table (lua_State *L) {
   size_t n, off;
   if (kind == LUAR_ARR_BOOL)
     luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
-  if (kind == LUAR_ARR_AGG)
+  if (kind == LUAR_ARR_AGG || kind == LUAR_ARR_PTR)
     luaL_error(L, "ffi.array_number_table: non-scalar elements are not numeric");
   off = array_offset(L, 3, maxlen, bounded, "array_number_table");
   n = array_count_from(L, 2, maxlen, bounded, off, "array_number_table");
