@@ -132,6 +132,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/372_nested_base0.lua` covers cached key 0 across one/two-level
+  anonymous structs, named fallback, anonymous unions and raw nested
+  initializers.
 - `tests/ffi/371_init_fuzz.lua` drives deterministic randomized array,
   struct, union, nested and empty-array initializer checks.
 - `tests/ffi/370_funcptr_bulk.lua` covers function-pointer arrays in
