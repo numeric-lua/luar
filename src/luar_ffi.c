@@ -3592,13 +3592,7 @@ int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
   if (nres < 1 || !ttisCclosure(fv))
     return 0;
   cl = clCvalue(fv);
-  if (cl->f == array_values_next) {
-    if (nres < 1) return 0;
-  }
-  else if (cl->f == array_iter_next) {
-    if (nres < 2) return 0;
-  }
-  else
+  if (cl->f != array_values_next && cl->f != array_iter_next)
     return 0;
   if (cl->nupvalues < 1)
     return 0;
@@ -3627,10 +3621,10 @@ int luar_ffi_try_tforcall (lua_State *L, StkId ra, int nres) {
   }
   else {
     lua_Integer idx = st->idx + 1;
-    if (!ffi_tfor_value(st, p, s2v(ra + 4)))
+    if (nres >= 2 && !ffi_tfor_value(st, p, s2v(ra + 4)))
       return 0;
     setivalue(s2v(ra + 3), idx);
-    for (j = 5; j < 3 + nres; j++)
+    for (j = (nres >= 2 ? 5 : 4); j < 3 + nres; j++)
       setnilvalue(s2v(ra + j));
   }
   st->idx++;

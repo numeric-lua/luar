@@ -505,6 +505,11 @@ On 1M float32 this takes `array_values` from ~17.6 to ~10.2 ms and
 `array_iter` from ~19.8 to ~10.5 ms (~10 ns/element); manual iteration and
 all result-slot/variable-count semantics are unchanged.
 
+The same path also serves the one-variable `for i in ffi.array_iter(a)`
+form, where only the index is consumed: 1M int32 iterations drop from
+~30.4 to ~8.2 ms.  With two variables the value is loaded as before
+(~10.5 ms for float32).
+
 For a plain numeric loop over an array, direct indexing remains faster
 because J2 compiles the loop; the bulk helpers target iterator/`totable`
 patterns and data materialisation.  The iterator keeps its entire state in

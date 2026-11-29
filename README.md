@@ -13,10 +13,10 @@ it. Each release supports one Lua line, the current one.
 
 ```
 $ luar -v
-Luar 0.252.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
+Luar 0.253.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 ```
 
-## Status (0.252.0)
+## Status (0.253.0)
 
 | Area | State |
 | --- | --- |
@@ -31,7 +31,7 @@ Luar 0.252.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 | upstream tracking | `vendor/` + baseline checker + official-suite runner |
 
 The version above is the latest tagged release; `CHANGELOG.md` records its
-contents and `doc/release-notes-0.252.md` has the highlights.  `main` may
+contents and `doc/release-notes-0.253.md` has the highlights.  `main` may
 carry work after the tag, and `make bench-gate` checks the performance tier
 before the next release.
 
@@ -66,7 +66,7 @@ line; Luar does not add compatibility modes for older ones.
 
 ```sh
 make                    # src/luar, src/luarc, src/libluar.a
-make shared             # + src/libluar.so.0.252.0 (SONAME libluar.so.0)
+make shared             # + src/libluar.so.0.253.0 (SONAME libluar.so.0)
 make WITH_FFI=1         # + FFI (needs the libffi headers)
 make test               # smoke, CLI/ABI, semantics, compat, differential
 make test-shared        # embedding + C module against libluar.so
@@ -84,7 +84,7 @@ rebuild or disturb each other's objects; `make clean` removes both sets.
 
 ### Embedding and pkg-config
 
-`make install` installs `libluar.a`, `libluar.so.0.252.0` and the
+`make install` installs `libluar.a`, `libluar.so.0.253.0` and the
 `libluar.so.0`/`libluar.so` symlinks in `$PREFIX/lib`, together with
 `luar.pc`. Both link modes use the same package name:
 
@@ -110,7 +110,7 @@ against `libluar.so` needs no extra linker flag.
 
 ```sh
 $ luar -v
-Luar 0.252.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
+Luar 0.253.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 
 $ luar -e 'print(0xdeadbeef & 0xffff, table.new and "table.new" or "?")'
 48879	table.new
@@ -119,7 +119,7 @@ $ luar -b prog.lua prog.luac   # LuaJIT-compatible bytecode mode
 $ luar -joff prog.lua          # LuaJIT-compatible JIT control
 
 $ luar -e 'print(luar.version, luar.lua_version, jit.status())'
-0.252.0	Lua 5.5.1	true
+0.253.0	Lua 5.5.1	true
 ```
 
 With `WITH_FFI=1`:
@@ -197,8 +197,8 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
 - [doc/testing.md](doc/testing.md) — suites, differential testing, sanitizers.
 - [doc/release-process.md](doc/release-process.md) — version sites,
   verification matrix, tag/tarball and publication checklist.
-- [CHANGELOG.md](CHANGELOG.md) — what 0.252.0 contains.
-- [doc/release-notes-0.252.md](doc/release-notes-0.252.md) — highlights,
+- [CHANGELOG.md](CHANGELOG.md) — what 0.253.0 contains.
+- [doc/release-notes-0.253.md](doc/release-notes-0.253.md) — highlights,
   verification and known limitations for this release.
 
 ## License

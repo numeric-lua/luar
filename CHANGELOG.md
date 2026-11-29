@@ -4,6 +4,19 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.253.0] — 2026-11-28
+
+### Changed
+
+- The bulk-iterator `OP_TFORCALL` fast path now also serves the
+  one-variable `for i in ffi.array_iter(a)` form, where only the index is
+  consumed.  1M int32 iterations drop from ~30.4 to ~8.2 ms; the
+  two-variable and `array_values` paths are unchanged.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` covers the index-only generic-for form.
+
 ## [0.252.0] — 2026-11-28
 
 ### Tests

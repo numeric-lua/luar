@@ -136,6 +136,10 @@ H.eq(i3a, 15, "iter index sum")
 H.eq(i3b, 15, "iter value sum")
 H.eq(i3c, 0, "iter third var nil")
 
+local idx_only = 0
+for i in ffi.array_iter(i32) do idx_only = idx_only + i end
+H.eq(idx_only, 15, "iter index-only")
+
 local broke = 0
 for v in ffi.array_values(i32) do
   broke = broke + 1

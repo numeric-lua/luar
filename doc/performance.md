@@ -1,3 +1,10 @@
+> **0.253.0 index-only TFOR check (2026-11-28, development host).**
+> The bulk-iterator `OP_TFORCALL` fast path now also covers the
+> one-variable `for i in ffi.array_iter(a)` form, where only the index is
+> consumed.  1M int32 iterations drop from 30.4 to 8.2 ms (3.7x); the
+> two-variable index+value form remains ~15.7 ms and `array_values`
+> ~10.2 ms on float32.  All fallback guards are unchanged.
+>
 > **0.252.0 bulk TFORCALL check (2026-11-28, development host).**
 > The interpreter now recognizes the `ffi.array_values`/`ffi.array_iter`
 > C closures in `OP_TFORCALL` and produces their result slots directly.
