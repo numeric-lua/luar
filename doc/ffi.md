@@ -515,7 +515,9 @@ string, another numeric cdata array, or repeats a Lua number/boolean or
 cdata scalar into array or pointer `a`, starting at the zero-based `dst_offset` (default 0)
 and reading `src` from the zero-based `src_offset` (default 0; table
 indexes start at 1).  String sources are copied bytewise and require a
-1-byte integer destination.  A repeated source defaults to the remaining
+1-byte integer destination; the default `count` copies the string bytes
+without its terminator, while an explicit count may include the trailing
+NUL (`count = #s + 1`).  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values use the normal FFI assignment conversions, including
 cdata scalars and aggregate tables/strings for struct and nested-array
 elements.  Identical scalar or exact-CType aggregate/pointer elements are

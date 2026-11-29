@@ -3786,13 +3786,17 @@ static int ffi_array_fill (lua_State *L) {
     if (elem->kind != CT_INT || elem->size != 1)
       return luaL_error(L,
                         "ffi.array_fill: string source requires a char array");
-    if ((uint64_t)soff > (uint64_t)slen)
+    if ((uint64_t)soff > (uint64_t)slen + 1)
       return luaL_error(L, "ffi.array_fill: source range exceeds string");
-    if (lua_isnoneornil(L, 3))
+    if (lua_isnoneornil(L, 3)) {
+      if ((uint64_t)soff > (uint64_t)slen)
+        return luaL_error(L, "ffi.array_fill: source range exceeds string");
       n = slen - soff;
+    }
     else {
       n = array_count(L, 3, maxlen, bounded, "array_fill");
-      if ((uint64_t)soff + (uint64_t)n > (uint64_t)slen)
+      /* An explicit count may include the string's trailing NUL. */
+      if ((uint64_t)soff + (uint64_t)n > (uint64_t)slen + 1)
         return luaL_error(L, "ffi.array_fill: source range exceeds string");
     }
     if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))

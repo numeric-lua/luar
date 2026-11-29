@@ -25,6 +25,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.array_fill` accepts an explicit string count of `#s + 1`, copying
+  the trailing NUL into a 1-byte destination; the default count still
+  copies only the string bytes.
+
 - `ffi.array_fill` rejects cdata sources whose struct, union, array or
   pointer element type differs from the destination, even when the sizes
   match; the raw `memmove` path requires the exact same CType.  Object
@@ -46,6 +50,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/341_array_fill_string_nul.lua` covers explicit trailing-NUL
+  fills, default prefixes, source offsets, pointers and range errors.
 - `tests/ffi/340_array_cstring.lua` covers NUL termination, no-NUL
   ranges, max/offset, pointers and range/type errors.
 - `tests/ffi/339_array_fill_void_ptr.lua` covers object-pointer/`void *`
