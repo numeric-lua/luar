@@ -644,15 +644,6 @@ static void init_geti (lua_State *L, int idx, lua_Integer key) {
 }
 
 
-static int table_has_key (lua_State *L, int idx, lua_Integer key) {
-  int has;
-  init_geti(L, idx, key);
-  has = !lua_isnil(L, -1);
-  lua_pop(L, 1);
-  return has;
-}
-
-
 static void init_array_to (lua_State *L, FFIState *S, CType *ct,
                            void *dst, size_t len, int idx,
                            const char *what) {
@@ -663,7 +654,22 @@ static void init_array_to (lua_State *L, FFIState *S, CType *ct,
   if (esz == FFI_SIZE_UNKNOWN || esz == 0)
     luaL_error(L, "ffi: array element has unknown size");
   idx = lua_absindex(L, idx);
-  base = table_has_key(L, idx, 0) ? 0 : 1;
+  init_geti(L, idx, 0);
+  if (!lua_isnil(L, -1)) {
+    if (len == 0) {
+      lua_pop(L, 1);
+      luaL_error(L, "ffi: initializer too long for '%s'",
+                 ffi_type_repr(S, ct));
+    }
+    ffi_convert(L, S, elem, dst, -1, what);
+    lua_pop(L, 1);
+    base = 0;
+    pos = 1;
+  }
+  else {
+    lua_pop(L, 1);
+    base = 1;
+  }
   for (;;) {
     init_geti(L, idx, (lua_Integer)(base + (lua_Integer)pos));
     if (lua_isnil(L, -1)) {

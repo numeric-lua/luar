@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.new` array initializers no longer read key 0 twice when it selects
+  the zero-based layout; the value is converted directly and the loop
+  starts at key 1.
+
 - `ffi.array_fill` validates the destination offset before inferring a
   lazy table's length from `maxlen - offset`, preventing size_t underflow
   when the offset is beyond the array.
@@ -124,6 +128,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/367_init_base0_single.lua` counts `__index` calls for
+  zero-/one-based arrays and covers the empty-array base0 error.
 - `tests/ffi/366_init_lazy.lua` covers `ffi.new` array, VLA, struct,
   nested-array and raw-table initializers backed by `__index`.
 - `tests/ffi/365_array_fill_lazy_offset.lua` covers lazy offset bounds,
