@@ -89,6 +89,11 @@ for trial = 1, 120 do
     end
     H.eq(ncount, n, "numbers count " .. kind)
     H.eq(nsum, expect, "numbers sum " .. kind)
+    local nt = ffi.array_number_table(a)
+    H.eq(#nt, n, "number_table length " .. kind)
+    local tsum = 0
+    for i = 1, n do tsum = tsum + nt[i] end
+    H.eq(tsum, expect, "number_table sum " .. kind)
   end
 
   -- Counts and the value-only prefix use the same range.

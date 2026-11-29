@@ -169,6 +169,15 @@ local u64sum, u64count = 0, 0
 for v in ffi.array_numbers(u64) do u64sum = u64sum + v; u64count = u64count + 1 end
 H.eq(u64count, 2, "numbers uint64 count")
 H.check(u64sum >= 2^63, "numbers uint64 large")
+local nt = ffi.array_number_table(i64)
+H.eq(#nt, 2, "number_table int64 length")
+H.eq(nt[1], 1, "number_table int64 first")
+H.eq(nt[2], -2, "number_table int64 second")
+local unt = ffi.array_number_table(u64)
+H.eq(#unt, 2, "number_table uint64 length")
+H.check(unt[2] >= 2^63, "number_table uint64 large")
+H.eq(#ffi.array_number_table(i32, 2), 2, "number_table prefix")
+H.raises(function () ffi.array_number_table(bools) end, "not numeric")
 H.eq(type(ffi.array_numbers(i32)), "function", "array_numbers returns iterator")
 
 local enum_sum = 0

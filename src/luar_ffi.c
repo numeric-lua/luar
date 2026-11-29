@@ -3498,11 +3498,12 @@ int luar_ffi_array_values_next (lua_State *L) {
 }
 
 
-static int array_push_number (lua_State *L, ArrayIterState *st,
-                              const char *p) {
-  if (st->kind != LUAR_ARR_I64)
-    return array_push_value(L, st->S, st->elem, st->kind, p);
-  if (st->is_unsigned) {
+static int array_push_number_value (lua_State *L, FFIState *S, CType *elem,
+                                    int kind, int is_unsigned,
+                                    const char *p) {
+  if (kind != LUAR_ARR_I64)
+    return array_push_value(L, S, elem, kind, p);
+  if (is_unsigned) {
     uint64_t u;
     memcpy(&u, p, sizeof(u));
     if (u <= (uint64_t)LUA_MAXINTEGER)
@@ -3516,6 +3517,13 @@ static int array_push_number (lua_State *L, ArrayIterState *st,
     lua_pushinteger(L, (lua_Integer)v);
   }
   return 1;
+}
+
+
+static int array_push_number (lua_State *L, ArrayIterState *st,
+                              const char *p) {
+  return array_push_number_value(L, st->S, st->elem, st->kind,
+                                 st->is_unsigned, p);
 }
 
 
@@ -3580,6 +3588,33 @@ static int ffi_array_values (lua_State *L) {
 
 static int ffi_array_numbers (lua_State *L) {
   return array_iter_create(L, luar_ffi_array_numbers_next, "array_numbers", 1);
+}
+
+
+static int ffi_array_number_table (lua_State *L) {
+  FFIState *S = ffi_getstate(L);
+  CData *cd = ffi_checkcdata(L, 1, "array_number_table");
+  void *base;
+  size_t maxlen, esz, i;
+  int bounded;
+  CType *elem = array_view(L, cd, "array_number_table",
+                           &base, &maxlen, &bounded);
+  int kind = array_kind(L, S, elem, "array_number_table");
+  size_t n;
+  if (kind == LUAR_ARR_BOOL)
+    luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
+  n = array_count(L, 2, maxlen, bounded, "array_number_table");
+  esz = ffi_type_size(elem);
+  if (n > 0 && base == NULL)
+    luaL_error(L, "ffi.array_number_table: NULL pointer");
+  lua_createtable(L, (int)n, 0);
+  for (i = 0; i < n; i++) {
+    if (!array_push_number_value(L, S, elem, kind, elem->is_unsigned,
+                                 (const char *)base + i * esz))
+      return luaL_error(L, "ffi.array_number_table: unsupported element type");
+    lua_seti(L, -2, (lua_Integer)i + 1);
+  }
+  return 1;
 }
 
 
@@ -3715,6 +3750,7 @@ static const luaL_Reg ffi_lib[] = {
   {"array_iter", ffi_array_iter},
   {"array_values", ffi_array_values},
   {"array_numbers", ffi_array_numbers},
+  {"array_number_table", ffi_array_number_table},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},
   {"errno", ffi_errno},

@@ -1,3 +1,10 @@
+> **0.258.0 array_number_table check (2026-11-29, development host).**
+> `ffi.array_number_table` materialises numeric cdata into a Lua table in
+> one C pass, with int64/uint64 converted as in `array_numbers`.  1M
+> `int64_t` builds in 9.2 ms; the scratch luatorch int64 `totable` patch
+> drops from 509.4 to 9.8 ms (~52x).  The int64 `iter` path is unchanged
+> at ~10 ms.
+>
 > **0.257.0 array_numbers check (2026-11-29, development host).**
 > `ffi.array_numbers` materialises scalar numeric arrays as Lua numbers,
 > including 8-byte integers.  On 1M `int64_t` its sum is 9.0 ms versus

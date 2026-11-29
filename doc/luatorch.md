@@ -74,11 +74,7 @@ a 1-D tensor:
   elseif dtype == 7 then
     values = ffi.array_totable(ffi.cast("_Bool *", pointer), count)
   elseif dtype == 2 then
-    values = {}
-    local n = 0
-    for v in ffi.array_numbers(ffi.cast("int64_t *", pointer), count) do
-      n = n + 1; values[n] = v
-    end
+    values = ffi.array_number_table(ffi.cast("int64_t *", pointer), count)
   else
     values = {}
     local reader = make_reader(dtype, pointer)
@@ -98,7 +94,7 @@ Scratch copy, 1M float32, best of five, three runs:
 | `tensor:iter()` sum (float32) | 139.0–145.3 ms | **10.5–10.7 ms** | ~13x |
 | `tensor:totable()` (float32) | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
 | `tensor:iter()` sum (int64) | 577.8 ms | **10.0 ms** | ~58x |
-| `tensor:totable()` (int64) | 509.4 ms | **19.6 ms** | ~26x |
+| `tensor:totable()` (int64) | 509.4 ms | **9.8 ms** | ~52x |
 
 The patched values are raw Lua numbers.  The original `reader` calls
 `canonical_double`, which maps cdata/nil and non-canonical NaN payloads to
@@ -110,8 +106,8 @@ accept the extra branch.
 
 - All scalar dtypes (0–7) take the bulk path: float/double/int32/int16/
   int8/uint8 use `array_values`/`array_totable`, int64 uses
-  `array_numbers` (and a Lua loop for `totable`, because `array_numbers`
-  is an iterator), and bool uses `array_values`/`array_totable`.
+  `array_numbers` for `iter` and `array_number_table` for `totable`, and
+  bool uses `array_values`/`array_totable`.
   Non-scalar dtypes keep the existing reader.
 - The small dtypes were validated in the scratch copy and in
   `tests/consumer/luatorch.lua`; only float32/int64 have timing rows.

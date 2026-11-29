@@ -504,12 +504,14 @@ end of the range does).
 
 `array_numbers` is the numeric value-only form: it accepts the same
 arrays/pointers and counts but converts every scalar numeric element to a
-Lua number, including 8-byte integers.  A signed `int64_t` always fits a
+Lua number, including 8-byte integers.  `array_number_table` is its
+materialising counterpart: it returns a table indexed from 1 in one C
+pass, using the same number conversion (and the same `_Bool` rejection).  A signed `int64_t` always fits a
 Lua integer; an unsigned `uint64_t` above `math.maxinteger` becomes a
 Lua float, matching `tonumber`.  `_Bool` elements are rejected because
 `tonumber(boolean)` is nil.  On 1M `int64_t` elements `array_numbers`
 sums in ~9 ms, versus ~463 ms for `array_values` plus a `tonumber` per
-element.
+element; `array_number_table` builds the 1M table in ~9.2 ms.
 
 The interpreter recognizes generic-for calls of these two closures in
 `OP_TFORCALL` and advances their state directly, bypassing `luaD_call` and

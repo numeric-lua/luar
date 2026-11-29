@@ -1,6 +1,6 @@
 --- a/lua/torch/tensor.lua
 +++ b/lua/torch/tensor.lua
-@@ -4253,15 +4253,32 @@
+@@ -4253,15 +4253,28 @@
    if pointer == nil then
      error(last_error(), 3)
    end
@@ -16,11 +16,7 @@
 +  elseif dtype == 1 then
 +    values = ffi.array_totable(ffi.cast("double *", pointer), count)
 +  elseif dtype == 2 then
-+    values = {}
-+    local n = 0
-+    for v in ffi.array_numbers(ffi.cast("int64_t *", pointer), count) do
-+      n = n + 1; values[n] = v
-+    end
++    values = ffi.array_number_table(ffi.cast("int64_t *", pointer), count)
 +  elseif dtype == 3 then
 +    values = ffi.array_totable(ffi.cast("int32_t *", pointer), count)
 +  else
@@ -37,7 +33,7 @@
    local offset = 1
    local function build(dimension)
      local size = sizes[dimension]
-@@ -4288,17 +4305,36 @@
+@@ -4288,17 +4301,36 @@
    if pointer == nil then
      error(last_error(), 3)
    end

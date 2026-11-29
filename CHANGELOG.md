@@ -14,6 +14,20 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/consumer/luatorch.lua` covers all scalar dtypes (float32,
   float64, int64, int32, int16, int8, uint8, bool); docs updated.
 
+## Unreleased
+
+### Added
+
+- `ffi.array_number_table(a [, count])` materialises a numeric cdata array
+  or pointer as a Lua table in one C pass, converting 8-byte integers like
+  `array_numbers` (unsigned above `math.maxinteger` becomes a float;
+  `_Bool` is rejected).  1M `int64_t` builds in ~9.2 ms.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` and `tests/ffi/320_bulk_fuzz.lua` cover
+  `array_number_table` values, prefixes and uint64 conversion.
+
 ## [0.257.0] — 2026-11-29
 
 ### Added
