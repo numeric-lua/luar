@@ -7,7 +7,12 @@ it for the scalar dtypes, without changing the tensor API.
 
 A ready-to-apply copy is `contrib/luatorch-bulk.patch` (run
 `git -C luatorch apply ../luar/contrib/luatorch-bulk.patch`; the patch was
-checked with `git apply --check` against luatorch 0.34).
+checked with `git apply --check` against luatorch 0.34).  It was also
+applied on the real checkout at `luatorch` main `e8c3af4`, branch
+`luar-bulk-adoption` (commit `1221238`), with Luar 0.260.1: the semantic
+checks passed and the measured int64 path was `iter` 11.7 ms and
+`totable` 7.2 ms on 1M elements.  The full luatorch benchmark was not run
+there because its runner needs the LuaJIT `bit` shim.
 
 This is a **consumer-side** patch; the Luar runtime does not modify
 luatorch.  The numbers below were measured on a scratch copy of
