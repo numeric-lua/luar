@@ -89,7 +89,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Changed
 
 - `ffi.array_fill` uses `memset` for a repeated numeric zero or boolean
-  `false`; 1M `double` zero fills take ~0.35 ms.
+  `false`, including zero cdata scalars; 1M `double` zero fills take
+  ~0.35 ms.
 
 - `ffi.new` initializers cache whether the source table has `__index`
   once per array/struct instead of checking the metatable on every missing
@@ -110,6 +111,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/360_array_fill_zero_cdata.lua` covers zero/false cdata
+  scalars for int64/uint64/double/bool plus offsets and nonzero values.
 - `tests/ffi/359_array_fill_zero_scalar.lua` covers repeated integer,
   float and false zero fills, offsets and nonzero values.
 - `tests/ffi/358_array_fill_large.lua` exercises 100k/20k element pattern,

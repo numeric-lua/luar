@@ -3750,6 +3750,30 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
   if (esz != 0 && n > (size_t)-1 / esz)
     luaL_error(L, "ffi.array_fill: allocation size overflow");
   {
+    CData *src = ffi_tocdata(L, srcidx);
+    int iszero = 0;
+    if (src != NULL && (src->flags & CDATA_CTYPE) == 0) {
+      CType *sct = src->ct;
+      if (sct->kind == CT_INT || sct->kind == CT_ENUM ||
+          sct->kind == CT_BOOL)
+        iszero = ffi_load_uint(value_addr(src), sct->size) == 0;
+      else if (sct->kind == CT_FLOAT && sct->size == 4) {
+        float f;
+        memcpy(&f, value_addr(src), sizeof(f));
+        iszero = f == 0.0f;
+      }
+      else if (sct->kind == CT_FLOAT && sct->size == 8) {
+        double d;
+        memcpy(&d, value_addr(src), sizeof(d));
+        iszero = d == 0.0;
+      }
+    }
+    if (iszero) {
+      memset((char *)base + off * esz, 0, n * esz);
+      return;
+    }
+  }
+  {
     const TValue *sv;
     lua_pushvalue(L, srcidx);
     sv = s2v(L->top.p - 1);
