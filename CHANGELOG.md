@@ -4,6 +4,19 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tests
+
+- `tests/consumer/luatorch.lua` exercises `ffi.array_values` on the real
+  tensor storage in addition to `array_totable`/`array_iter`.
+
+### Tooling
+
+- Add the `ffi/array_values_sum` benchmark for the value-only bulk
+  iterator and `ffi/cdata_index_sum` for the interpreted cdata index fast
+  path; both are skipped outside a Luar FFI build.
+
 ## [0.251.0] — 2026-11-28
 
 ### Added

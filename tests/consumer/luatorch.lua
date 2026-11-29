@@ -156,6 +156,9 @@ H.eq(flat_sum, 64, "array_totable sum")
 local iter_sum = 0
 for _, v in ffi.array_iter(xp, 64) do iter_sum = iter_sum + v end
 H.eq(iter_sum, 64, "array_iter sum")
+local values_sum = 0
+for v in ffi.array_values(xp, 64) do values_sum = values_sum + v end
+H.eq(values_sum, 64, "array_values sum")
 
 local model = nn.Linear(4, 3)
 H.check(model ~= nil, "Linear constructor")

@@ -1372,7 +1372,7 @@ def {
 
 -- ffi (Luar bulk helpers) -------------------------------------------
 
-local ffi_bulk, ffi_bulk_array
+local ffi_bulk, ffi_bulk_array, ffi_bulk_n
 
 local function ffi_bulk_skip ()
   local ok, ffi = pcall(require, "ffi")
@@ -1391,6 +1391,7 @@ local function ffi_bulk_prepare ()
   local a = ffi_bulk.new("float[?]", n)
   for i = 0, n - 1 do a[i] = i * 0.5 end
   ffi_bulk_array = a
+  ffi_bulk_n = n
 end
 
 def {
@@ -1409,6 +1410,34 @@ def {
   run = function ()
     local s = 0
     for _, v in ffi_bulk.array_iter(ffi_bulk_array) do
+      s = s + v
+    end
+    return s
+  end,
+}
+
+def {
+  name = "ffi/cdata_index_sum", group = "ffi",
+  skip = ffi_bulk_skip,
+  prepare = function ()
+    ffi_bulk_prepare()
+    jit.off()
+  end,
+  run = function ()
+    local a = ffi_bulk_array
+    local s = 0
+    for i = 0, ffi_bulk_n - 1 do s = s + a[i] end
+    return s
+  end,
+}
+
+def {
+  name = "ffi/array_values_sum", group = "ffi",
+  skip = ffi_bulk_skip,
+  prepare = ffi_bulk_prepare,
+  run = function ()
+    local s = 0
+    for v in ffi_bulk.array_values(ffi_bulk_array) do
       s = s + v
     end
     return s

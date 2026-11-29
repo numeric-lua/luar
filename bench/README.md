@@ -132,6 +132,8 @@ interpreter at `SCALE=1`; use `--scale` on much slower/faster machines.
 | j4 | `j4/multi_table` | two-table body with a leaf call in J4 |
 | ffi | `ffi/array_totable` | 1M float32 cdata array materialised with `ffi.array_totable` (Luar FFI only) |
 | ffi | `ffi/array_iter_sum` | 1M float32 cdata array summed through `ffi.array_iter` (Luar FFI only) |
+| ffi | `ffi/array_values_sum` | 1M float32 cdata array summed through `ffi.array_values` (Luar FFI only) |
+| ffi | `ffi/cdata_index_sum` | 1M float32 cdata reads with the JIT off, exercising the VM index fast path (Luar FFI only) |
 
 Feature notes:
 
