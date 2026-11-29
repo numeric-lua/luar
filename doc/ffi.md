@@ -527,10 +527,12 @@ element by element with the same assignment rules (so `int32_t[]` can fill
 `double[]` and vice versa).  A different struct, union, array or pointer
 CType is rejected even when the element sizes match; object pointers and
 `void *` remain interchangeable, matching C assignment.
-`count` defaults to the table or bounded source length; the destination
-range must fit the array, and a NULL pointer or an unconvertible value
-raises an error; a zero-length fill skips element-type and NULL checks and
-returns `a` unchanged.  The call returns `a`:
+`src_offset` applies to table, string and cdata-array sources; repeated
+scalars and a `nil` zero-fill reject a non-zero source offset.  `count`
+defaults to the table or bounded source length; the destination range must
+fit the array, and a NULL pointer or an unconvertible value raises an
+error; a zero-length fill skips element-type and NULL checks and returns
+`a` unchanged.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
