@@ -13,7 +13,7 @@ luatorch.  The numbers below were measured on a scratch copy of
 ## Patch
 
 In `lua/torch/tensor.lua`, `Tensor:iter` can return a bulk iterator when
-the dtype is float32 (0), float64 (1) or int32 (3):
+the dtype is float32 (0), float64 (1), int64 (2) or int32 (3):
 
 ```lua
 function Tensor:iter()
@@ -29,6 +29,8 @@ function Tensor:iter()
     values = ffi.array_values(ffi.cast("double *", pointer), count)
   elseif dtype == 3 then
     values = ffi.array_values(ffi.cast("int32_t *", pointer), count)
+  elseif dtype == 2 then
+    values = ffi.array_numbers(ffi.cast("int64_t *", pointer), count)
   end
   if values ~= nil then
     -- the tensor is the generic-for state, keeping its storage alive
@@ -50,6 +52,12 @@ a 1-D tensor:
     values = ffi.array_totable(ffi.cast("double *", pointer), count)
   elseif dtype == 3 then
     values = ffi.array_totable(ffi.cast("int32_t *", pointer), count)
+  elseif dtype == 2 then
+    values = {}
+    local n = 0
+    for v in ffi.array_numbers(ffi.cast("int64_t *", pointer), count) do
+      n = n + 1; values[n] = v
+    end
   else
     values = {}
     local reader = make_reader(dtype, pointer)
@@ -66,8 +74,10 @@ Scratch copy, 1M float32, best of five, three runs:
 
 | Operation | luatorch 0.34 | patched | speedup |
 | --- | ---: | ---: | ---: |
-| `tensor:iter()` sum | 139.0–145.3 ms | **10.5–10.7 ms** | ~13x |
-| `tensor:totable()` | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
+| `tensor:iter()` sum (float32) | 139.0–145.3 ms | **10.5–10.7 ms** | ~13x |
+| `tensor:totable()` (float32) | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
+| `tensor:iter()` sum (int64) | 577.8 ms | **10.0 ms** | ~58x |
+| `tensor:totable()` (int64) | 509.4 ms | **19.6 ms** | ~26x |
 
 The patched values are raw Lua numbers.  The original `reader` calls
 `canonical_double`, which maps cdata/nil and non-canonical NaN payloads to
@@ -77,8 +87,10 @@ accept the extra branch.
 
 ## Caveats
 
-- Only dtypes 0/1/3 take the bulk path; int64 (2), int16, uint8 and bool
-  keep the existing reader.  Extending them is a consumer change.
+- Dtypes 0/1/2/3 take the bulk path; int16, uint8 and bool keep the
+  existing reader.  Extending them is a consumer change.  int64 `totable`
+  materialises numbers with a Lua loop because `array_numbers` is an
+  iterator, not a table builder.
 - The iterator must keep the tensor as its generic-for state; do not return
   only the closure if the caller may drop the tensor.
 - Direct indexing in a J2-compiled loop is still faster than a bulk

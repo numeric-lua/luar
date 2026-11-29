@@ -158,6 +158,19 @@ local i64idx = 0
 for i in ffi.array_iter(i64) do i64idx = i64idx + i end
 H.eq(i64idx, 3, "iter int64 index-only")
 
+-- array_numbers converts 8-byte integers to Lua numbers, including the
+-- unsigned >LUA_MAXINTEGER case, without materialising cdata.
+local i64nums = 0
+for v in ffi.array_numbers(i64) do i64nums = i64nums + v end
+H.eq(i64nums, -1, "numbers int64")
+local u64 = ffi.new("uint64_t[2]")
+u64[0], u64[1] = 1, 2^63
+local u64sum, u64count = 0, 0
+for v in ffi.array_numbers(u64) do u64sum = u64sum + v; u64count = u64count + 1 end
+H.eq(u64count, 2, "numbers uint64 count")
+H.check(u64sum >= 2^63, "numbers uint64 large")
+H.eq(type(ffi.array_numbers(i32)), "function", "array_numbers returns iterator")
+
 local enum_sum = 0
 for _, v in ffi.array_iter(enums) do enum_sum = enum_sum + v end
 H.eq(enum_sum, 8, "iter enum inline")

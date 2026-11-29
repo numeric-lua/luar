@@ -80,6 +80,17 @@ for trial = 1, 120 do
   H.eq(iter_count, n, "iter count " .. kind)
   H.eq(iter_sum, expect, "iter sum " .. kind)
 
+  -- array_numbers yields the same values as Lua numbers for numeric kinds.
+  if kind ~= "bool" then
+    local nsum, ncount = 0, 0
+    for v in ffi.array_numbers(a) do
+      ncount = ncount + 1
+      nsum = nsum + tonumber(v)
+    end
+    H.eq(ncount, n, "numbers count " .. kind)
+    H.eq(nsum, expect, "numbers sum " .. kind)
+  end
+
   -- Counts and the value-only prefix use the same range.
   local vp_count = 0
   for _ in ffi.array_values(a, prefix) do vp_count = vp_count + 1 end

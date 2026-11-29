@@ -325,8 +325,7 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   ArrayIterState *st;
   const char *p;
   TValue value;
-  int is_values, is_iter, j;
-  lua_Integer idx;
+  int is_values, is_iter, is_numbers, j;
   if (nres < 1 ||
       (L->hookmask & (LUA_MASKCALL | LUA_MASKRET)) != 0)
     return 0;
@@ -335,7 +334,8 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
   cl = clCvalue(fv);
   is_values = (cl->f == luar_ffi_array_values_next);
   is_iter = (cl->f == luar_ffi_array_iter_next);
-  if (!is_values && !is_iter)
+  is_numbers = (cl->f == luar_ffi_array_numbers_next);
+  if (!is_values && !is_iter && !is_numbers)
     return 0;
   if (cl->nupvalues < 1)
     return 0;
@@ -361,10 +361,27 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
     L->top.p = ra + 4;
     return 1;
   }
-  if (st->kind == LUAR_ARR_I64)
+  if (st->kind == LUAR_ARR_I64 && !is_numbers)
     return 0;  /* needs a cdata allocation */
   p = (const char *)st->base + (size_t)st->idx * st->esz;
-  switch (st->kind) {
+  if (is_numbers && st->kind == LUAR_ARR_I64) {
+    if (st->is_unsigned) {
+      uint64_t u;
+      memcpy(&u, p, sizeof(u));
+      if (u <= (uint64_t)LUA_MAXINTEGER) {
+        setivalue(&value, (lua_Integer)u);
+      }
+      else {
+        setfltvalue(&value, (lua_Number)u);
+      }
+    }
+    else {
+      int64_t v;
+      memcpy(&v, p, sizeof(v));
+      setivalue(&value, (lua_Integer)v);
+    }
+  }
+  else switch (st->kind) {
     case LUAR_ARR_BOOL:
       if (p[0] != 0)
         setbtvalue(&value);
@@ -395,7 +412,7 @@ static int luar_try_bulk_tforcall (lua_State *L, StkId ra, int nres) {
     default:
       return 0;
   }
-  if (is_values) {
+  if (is_values || is_numbers) {
     setobj(L, s2v(ra + 3), &value);
     for (j = 4; j < 3 + nres; j++)
       setnilvalue(s2v(ra + j));

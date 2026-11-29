@@ -502,13 +502,23 @@ the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
+`array_numbers` is the numeric value-only form: it accepts the same
+arrays/pointers and counts but converts every scalar numeric element to a
+Lua number, including 8-byte integers.  A signed `int64_t` always fits a
+Lua integer; an unsigned `uint64_t` above `math.maxinteger` becomes a
+Lua float, matching `tonumber`.  `_Bool` elements are rejected because
+`tonumber(boolean)` is nil.  On 1M `int64_t` elements `array_numbers`
+sums in ~9 ms, versus ~463 ms for `array_values` plus a `tonumber` per
+element.
+
 The interpreter recognizes generic-for calls of these two closures in
 `OP_TFORCALL` and advances their state directly, bypassing `luaD_call` and
 the Lua stack conversion for scalar elements.  The VM inlines the state
 read for bool, enum and 1/2/4-byte integer and float/double elements,
 including the index-only form (and int64 index-only, which needs no cdata);
-the generic path remains for int64 values/iterator values and for a
-call/return debug hook.  On 1M elements float32 `array_values`/`array_iter`
+`array_numbers` also inlines int64/uint64 values by producing a Lua number.
+The generic path remains for `array_values`/`array_iter` int64 values and
+for a call/return debug hook.  On 1M elements float32 `array_values`/`array_iter`
 are ~9.3/9.4 ms, int32 index-only ~7.3 ms and int32 index+value ~11.3 ms.
 This is not a general TFOR trace: other iterators, int64 values and active
 debug hooks still use `luaD_call`; manual iteration and all result-slot/

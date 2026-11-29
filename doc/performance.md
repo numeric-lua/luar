@@ -1,3 +1,12 @@
+> **0.257.0 array_numbers check (2026-11-29, development host).**
+> `ffi.array_numbers` materialises scalar numeric arrays as Lua numbers,
+> including 8-byte integers.  On 1M `int64_t` its sum is 9.0 ms versus
+> 463.5 ms for `array_values` plus a `tonumber` per element; the int64
+> `OP_TFORCALL` inline path reads the value without cdata allocation.
+> A scratch luatorch int64 tensor patch uses it: `iter` 577.8 -> 10.0 ms
+> (57x) and `totable` 509.4 -> 19.6 ms (26x), alongside the existing
+> float32/float64/int32 paths.
+>
 > **0.256.0 inline bulk TFOR check (2026-11-28, development host).**
 > The VM now reads the bulk iterator state directly for all scalar kinds
 > instead of calling the FFI hook.  1M float32 `array_values` 10.3 -> 9.3 ms

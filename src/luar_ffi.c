@@ -3498,8 +3498,43 @@ int luar_ffi_array_values_next (lua_State *L) {
 }
 
 
+static int array_push_number (lua_State *L, ArrayIterState *st,
+                              const char *p) {
+  if (st->kind != LUAR_ARR_I64)
+    return array_push_value(L, st->S, st->elem, st->kind, p);
+  if (st->is_unsigned) {
+    uint64_t u;
+    memcpy(&u, p, sizeof(u));
+    if (u <= (uint64_t)LUA_MAXINTEGER)
+      lua_pushinteger(L, (lua_Integer)u);
+    else
+      lua_pushnumber(L, (lua_Number)u);
+  }
+  else {
+    int64_t v;
+    memcpy(&v, p, sizeof(v));
+    lua_pushinteger(L, (lua_Integer)v);
+  }
+  return 1;
+}
+
+
+int luar_ffi_array_numbers_next (lua_State *L) {
+  ArrayIterState *st =
+    (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
+  char *p;
+  if (st == NULL || st->idx >= st->count)
+    return 0;
+  p = (char *)st->base + (size_t)st->idx * st->esz;
+  st->idx++;
+  if (!array_push_number(L, st, p))
+    return luaL_error(L, "ffi.array_numbers: unsupported element type");
+  return 1;
+}
+
+
 static int array_iter_create (lua_State *L, lua_CFunction next,
-                              const char *name) {
+                              const char *name, int numeric) {
   FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, name);
   void *base;
@@ -3507,8 +3542,12 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   int bounded;
   CType *elem = array_view(L, cd, name, &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, name);
-  size_t n = array_count(L, 2, maxlen, bounded, name);
-  size_t esz = ffi_type_size(elem);
+  size_t n;
+  size_t esz;
+  if (numeric && kind == LUAR_ARR_BOOL)
+    luaL_error(L, "ffi.%s: bool elements are not numeric", name);
+  n = array_count(L, 2, maxlen, bounded, name);
+  esz = ffi_type_size(elem);
   ArrayIterState *st;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.%s: NULL pointer", name);
@@ -3530,12 +3569,17 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
 
 
 static int ffi_array_iter (lua_State *L) {
-  return array_iter_create(L, luar_ffi_array_iter_next, "array_iter");
+  return array_iter_create(L, luar_ffi_array_iter_next, "array_iter", 0);
 }
 
 
 static int ffi_array_values (lua_State *L) {
-  return array_iter_create(L, luar_ffi_array_values_next, "array_values");
+  return array_iter_create(L, luar_ffi_array_values_next, "array_values", 0);
+}
+
+
+static int ffi_array_numbers (lua_State *L) {
+  return array_iter_create(L, luar_ffi_array_numbers_next, "array_numbers", 1);
 }
 
 
@@ -3670,6 +3714,7 @@ static const luaL_Reg ffi_lib[] = {
   {"array_totable", ffi_array_totable},
   {"array_iter", ffi_array_iter},
   {"array_values", ffi_array_values},
+  {"array_numbers", ffi_array_numbers},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},
   {"errno", ffi_errno},

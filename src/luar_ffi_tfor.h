@@ -45,5 +45,6 @@ typedef struct ArrayIterState {
 
 LUAI_FUNC int luar_ffi_array_values_next (lua_State *L);
 LUAI_FUNC int luar_ffi_array_iter_next (lua_State *L);
+LUAI_FUNC int luar_ffi_array_numbers_next (lua_State *L);
 
 #endif

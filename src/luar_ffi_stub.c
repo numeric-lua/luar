@@ -84,6 +84,12 @@ int luar_ffi_array_values_next (lua_State *L) {
 }
 
 
+int luar_ffi_array_numbers_next (lua_State *L) {
+  (void)L;
+  return 0;
+}
+
+
 LUALIB_API int luaopen_ffi (lua_State *L) {
   return luaL_error(L, "Luar: this build has no FFI support "
                        "(rebuild with WITH_FFI=1 and libffi)");

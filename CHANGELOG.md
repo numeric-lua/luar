@@ -4,6 +4,22 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.257.0] — 2026-11-29
+
+### Added
+
+- `ffi.array_numbers(a [, count])` iterates a cdata array/pointer as Lua
+  numbers, including 8-byte integers (unsigned `uint64_t` above
+  `math.maxinteger` becomes a Lua float, as in `tonumber`; `_Bool` is
+  rejected).  On 1M `int64_t` it sums in ~9 ms versus ~463 ms for
+  `array_values` plus `tonumber`.  The `OP_TFORCALL` inline path reads
+  int64/uint64 values without allocating cdata.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` and `tests/ffi/320_bulk_fuzz.lua` cover
+  `array_numbers` across int32/double/float/uint32/int64/uint64.
+
 ## [0.256.0] — 2026-11-28
 
 ### Tooling
