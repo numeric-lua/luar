@@ -3425,6 +3425,7 @@ static int array_kind (lua_State *L, FFIState *S, CType *elem,
       return LUAR_ARR_ENUM;
     case CT_STRUCT:
     case CT_UNION:
+    case CT_ARRAY:
       return LUAR_ARR_AGG;
     case CT_POINTER:
       if (elem->child != NULL && elem->child->kind == CT_FUNC)

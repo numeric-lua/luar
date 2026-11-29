@@ -486,9 +486,9 @@ an owned cdata array (fixed or VLA) or a pointer:
 * `_Bool`, enum, 1/2/4-byte integer and 4/8-byte float elements convert to
   the same Lua values as a normal FFI element read.  An 8-byte integer
   element keeps the cdata-scalar result.  `array_totable`, `array_iter`
-  and `array_values` yield struct/union elements as cdata references into
-  the source array (each reference keeps the source alive) and pointer
-  elements as pointer cdata values (NULL included).  Function-pointer
+  and `array_values` yield struct/union and fixed-array elements as cdata
+  references into the source array (each reference keeps the source alive)
+  and pointer elements as pointer cdata values (NULL included).  Function-pointer
   elements are rejected, and the numeric APIs reject aggregates and
   pointers.
 
