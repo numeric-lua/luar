@@ -360,6 +360,12 @@ microbenchmark an interpreted integer/double read loop drops from ~120 ms
 to ~25/21 ms; a `luatorch` `tensor:iter`/`totable` check drops from ~293 ms
 to ~182/184 ms, while simple J2-compiled loop reads stay at ~1.7 ns.
 
+The symmetric write path accepts Lua booleans and numbers for the same
+scalar element types.  Cdata scalars, strings, `nil`, 8-byte elements,
+aggregates, metatypes and non-cdata userdata keep the regular conversion
+and error path.  Interpreted 1M-element integer/double write loops drop
+from ~131/127 ms to ~26/25 ms.
+
 ### scalars, pointers, int64 and comparison semantics
 
 C conversions follow C truncation/width rules: `ffi.new("uint8_t", 300)`

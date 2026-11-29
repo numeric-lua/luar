@@ -22,5 +22,7 @@
 ** stores the result in 'out' on success, 0 to use the normal __index path. */
 LUAI_FUNC int luar_ffi_try_get (lua_State *L, const TValue *t,
                                lua_Integer key, TValue *out);
+LUAI_FUNC int luar_ffi_try_set (lua_State *L, const TValue *t,
+                               lua_Integer key, const TValue *v);
 
 #endif

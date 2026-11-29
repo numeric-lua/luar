@@ -4,6 +4,24 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Changed
+
+- Numeric cdata array/pointer writes take a symmetric VM fast path that
+  skips the `__newindex` C call for Lua boolean/number assignments to
+  `_Bool`, enum, 1/2/4-byte integer and float/double elements.  Cdata
+  scalars, strings, `nil`, 8-byte elements, aggregates, metatypes and
+  non-cdata userdata keep the regular conversion and error path.
+  Interpreted 1M-element integer/double fills drop from ~131/127 ms to
+  ~26/25 ms (5x each); the read path is unchanged.
+
+### Tests
+
+- `tests/ffi/317_cdata_fast_write.lua` covers narrow/unsigned/float/
+  double/bool/enum conversions, pointers, cdata-scalar and metatype
+  fallbacks, bounds/NULL/nil errors and interpreted-loop writes.
+
 ## [0.244.0] — 2026-11-28
 
 ### Changed

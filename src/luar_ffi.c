@@ -1506,6 +1506,121 @@ int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
 }
 
 
+static int ffi_try_set_value (CType *elem, char *p, const TValue *v) {
+  uint64_t bits;
+  switch (elem->kind) {
+    case CT_BOOL: {
+      int truth;
+      if (ttisboolean(v))
+        truth = ttistrue(v);
+      else if (ttisinteger(v))
+        truth = ivalue(v) != 0;
+      else if (ttisfloat(v))
+        truth = fltvalue(v) != 0.0;
+      else
+        return 0;
+      ffi_store_uint(p, elem->size, (uint64_t)(truth != 0));
+      return 1;
+    }
+    case CT_ENUM:
+      if (ttisinteger(v))
+        bits = (uint64_t)ivalue(v);
+      else if (ttisfloat(v))
+        bits = ffi_double_to_u64(fltvalue(v));
+      else if (ttisboolean(v))
+        bits = ttistrue(v) ? 1u : 0u;
+      else
+        return 0;
+      ffi_store_uint(p, elem->size, bits);
+      return 1;
+    case CT_INT:
+      if (elem->size == 8)
+        return 0;
+      if (ttisinteger(v))
+        bits = (uint64_t)ivalue(v);
+      else if (ttisfloat(v)) {
+        if (elem->is_unsigned)
+          bits = ffi_double_to_u64(fltvalue(v));
+        else
+          bits = (uint64_t)ffi_double_to_i64(fltvalue(v));
+      }
+      else if (ttisboolean(v))
+        bits = ttistrue(v) ? 1u : 0u;
+      else
+        return 0;
+      ffi_store_uint(p, elem->size, bits);
+      return 1;
+    case CT_FLOAT: {
+      double d;
+      if (ttisfloat(v))
+        d = fltvalue(v);
+      else if (ttisinteger(v))
+        d = (double)ivalue(v);
+      else if (ttisboolean(v))
+        d = ttistrue(v) ? 1.0 : 0.0;
+      else
+        return 0;
+      if (elem->size == 4) {
+        float f = (float)d;
+        memcpy(p, &f, sizeof(f));
+      }
+      else if (elem->size == 8)
+        memcpy(p, &d, sizeof(d));
+      else
+        return 0;
+      return 1;
+    }
+    default:
+      return 0;
+  }
+}
+
+
+int luar_ffi_try_set (lua_State *L, const TValue *t, lua_Integer key,
+                      const TValue *v) {
+  Udata *u;
+  CData *cd;
+  CType *ct, *elem;
+  void *base;
+  size_t esz;
+  char *p;
+  if (!ttisfulluserdata(t))
+    return 0;
+  u = uvalue(t);
+  if (u->metatable == NULL || (void *)u->metatable != G(L)->luar_ffi_mt ||
+      u->len < sizeof(CData))
+    return 0;
+  cd = (CData *)getudatamem(u);
+  if (cd->magic != LUAR_FFI_MAGIC ||
+      (cd->flags & (CDATA_CTYPE | CDATA_CALLBACK)) != 0 ||
+      cd->ct == NULL)
+    return 0;
+  ct = cd->ct;
+  if (ct->kind == CT_ARRAY) {
+    size_t len = ct->vla ? cd->len : ct->length;
+    elem = ct->child;
+    base = value_addr(cd);
+    if (key < 0 || (uint64_t)key >= (uint64_t)len)
+      return 0;
+  }
+  else if (ct->kind == CT_POINTER) {
+    elem = ct->child;
+    base = cd->v.p;
+    if (base == NULL)
+      return 0;
+  }
+  else
+    return 0;
+  if (elem == NULL || elem->kind == CT_FUNC)
+    return 0;
+  esz = ffi_type_size(elem);
+  if (esz == FFI_SIZE_UNKNOWN || esz == 0)
+    return 0;
+  p = (char *)base + (ptrdiff_t)key * (ptrdiff_t)esz;
+  return ffi_try_set_value(elem, p, v);
+}
+
+
 static int cdata_set_index (lua_State *L, FFIState *S, CData *cd,
                             lua_Integer idx) {
   CType *ct = cd->ct;

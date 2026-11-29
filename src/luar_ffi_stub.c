@@ -37,6 +37,13 @@ int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
 }
 
 
+int luar_ffi_try_set (lua_State *L, const TValue *t, lua_Integer key,
+                      const TValue *v) {
+  (void)L; (void)t; (void)key; (void)v;
+  return 0;
+}
+
+
 LUALIB_API int luaopen_ffi (lua_State *L) {
   return luaL_error(L, "Luar: this build has no FFI support "
                        "(rebuild with WITH_FFI=1 and libffi)");

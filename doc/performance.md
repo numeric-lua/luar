@@ -1,3 +1,12 @@
+> **0.245.0 cdata-write check (2026-11-28, development host).**
+> The symmetric write fast path skips `__newindex` for Lua boolean/number
+> assignments to bool/enum/1/2/4-byte integer/float/double cdata array and
+> pointer elements.  An interpreted 1M-element `int32_t` fill drops from
+> 131.2 to 26.1 ms and a `double` fill from 126.7 to 25.4 ms (5.0x each);
+> the read path is unchanged (29.6 -> 28.3 ms, noise).  Cdata scalar,
+> string, nil, 8-byte, aggregate, metatype and non-cdata cases stay on the
+> regular conversion path.
+>
 > **0.244.0 cdata-index check (2026-11-28, development host).**
 > Successful numeric reads from cdata arrays/pointers now take a VM fast
 > path instead of the `__index` C call.  On 1M elements an interpreted

@@ -352,6 +352,16 @@ lu_byte luaV_finishget (lua_State *L, const TValue *t, TValue *key,
 void luaV_finishset (lua_State *L, const TValue *t, TValue *key,
                       TValue *val, int hres) {
   int loop;  /* counter to avoid infinite loops */
+#if defined(LUAR_FFI_HOOKS)
+  /* LUAR: numeric scalar writes to a cdata array/pointer bypass the
+  ** __newindex call.  Only values with direct Lua scalar conversions are
+  ** handled; cdata scalars, strings, nil, bounds/NULL, 8-byte elements,
+  ** aggregates, metatypes and non-cdata userdata use the regular path. */
+  if (hres == HNOTATABLE && ttisfulluserdata(t) && ttisinteger(key)) {
+    if (luar_ffi_try_set(L, t, ivalue(key), val))
+      return;
+  }
+#endif
   for (loop = 0; loop < MAXTAGLOOP; loop++) {
     const TValue *tm;  /* '__newindex' metamethod */
     if (hres != HNOTATABLE) {  /* is 't' a table? */
