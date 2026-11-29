@@ -3507,7 +3507,8 @@ static int ffi_array_totable (lua_State *L) {
   size_t i;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_totable: NULL pointer");
-  base = (char *)base + off * esz;
+  if (n > 0)
+    base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
     const char *p = (const char *)base + i * esz;
@@ -3646,7 +3647,8 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   ArrayIterState *st;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.%s: NULL pointer", name);
-  base = (char *)base + off * esz;
+  if (n > 0)
+    base = (char *)base + off * esz;
   st = (ArrayIterState *)lua_newuserdatauv(L, sizeof(ArrayIterState), 0);
   st->magic = LUAR_ARRAY_ITER_MAGIC;
   st->base = base;
@@ -3693,6 +3695,10 @@ static int ffi_array_string (lua_State *L) {
   n = array_count_from(L, 2, maxlen, bounded, off, "array_string");
   if (n > 0 && base == NULL)
     return luaL_error(L, "ffi.array_string: NULL pointer");
+  if (n == 0) {
+    lua_pushliteral(L, "");
+    return 1;
+  }
   lua_pushlstring(L, (const char *)base + off * esz, n);
   return 1;
 }
@@ -3743,6 +3749,10 @@ static int ffi_array_cstring (lua_State *L) {
   n = array_count_from(L, 2, maxlen, bounded, off, "array_cstring");
   if (n > 0 && base == NULL)
     return luaL_error(L, "ffi.array_cstring: NULL pointer");
+  if (n == 0) {
+    lua_pushliteral(L, "");
+    return 1;
+  }
   p = (const char *)base + off * esz;
   len = n;
   if (n > 0) {
@@ -3928,7 +3938,8 @@ static int ffi_array_number_table (lua_State *L) {
   esz = ffi_type_size(elem);
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_number_table: NULL pointer");
-  base = (char *)base + off * esz;
+  if (n > 0)
+    base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
     if (!array_push_number_value(L, S, elem, kind, elem->is_unsigned,
