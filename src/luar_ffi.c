@@ -3460,6 +3460,50 @@ static size_t array_count_from (lua_State *L, int arg, size_t maxlen,
 }
 
 
+static ptrdiff_t array_step_signed (lua_State *L, int arg,
+                                    const char *what) {
+  lua_Integer step;
+  if (lua_isnoneornil(L, arg))
+    return 1;
+  step = luaL_checkinteger(L, arg);
+  if (step == 0)
+    luaL_error(L, "ffi.%s: step must be non-zero", what);
+  if (step > (lua_Integer)INT_MAX || step < -(lua_Integer)INT_MAX)
+    luaL_error(L, "ffi.%s: step is too large", what);
+  return (ptrdiff_t)step;
+}
+
+
+static size_t array_count_signed (lua_State *L, int arg, size_t maxlen,
+                                  int bounded, size_t off, ptrdiff_t step,
+                                  const char *what) {
+  lua_Integer n;
+  if (lua_isnoneornil(L, arg)) {
+    if (!bounded) {
+      luaL_error(L, "ffi.%s: count required for a pointer", what);
+      return 0;
+    }
+    if (step > 0)
+      return off < maxlen ? (maxlen - off + (size_t)step - 1) / (size_t)step : 0;
+    return off < maxlen ? off / (size_t)(-step) + 1 : 0;
+  }
+  n = luaL_checkinteger(L, arg);
+  if (n < 0)
+    luaL_error(L, "ffi.%s: count must be non-negative", what);
+  if (n > (lua_Integer)INT_MAX)
+    luaL_error(L, "ffi.%s: count is too large", what);
+  if (n > 0 && bounded) {
+    lua_Integer last = (lua_Integer)off + (n - 1) * (lua_Integer)step;
+    if (last < 0 || (uint64_t)last >= (uint64_t)maxlen) {
+      if (step == 1)
+        luaL_error(L, "ffi.%s: count exceeds array length", what);
+      luaL_error(L, "ffi.%s: range exceeds array length", what);
+    }
+  }
+  return (size_t)n;
+}
+
+
 static size_t array_step (lua_State *L, int arg, const char *what) {
   lua_Integer step;
   if (lua_isnoneornil(L, arg))
@@ -3585,9 +3629,9 @@ static int ffi_array_totable (lua_State *L) {
   CType *elem = array_view(L, cd, "array_totable", &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, "array_totable");
   size_t off = array_offset(L, 3, maxlen, bounded, "array_totable");
-  size_t step = array_step(L, 4, "array_totable");
-  size_t n = array_count_strided(L, 2, maxlen, bounded, off, step,
-                                 "array_totable");
+  ptrdiff_t step = array_step_signed(L, 4, "array_totable");
+  size_t n = array_count_signed(L, 2, maxlen, bounded, off, step,
+                                "array_totable");
   size_t esz = ffi_type_size(elem);
   size_t i;
   if (n > 0 && base == NULL)
@@ -3596,7 +3640,8 @@ static int ffi_array_totable (lua_State *L) {
     base = (char *)base + off * esz;
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
-    const char *p = (const char *)base + i * step * esz;
+    const char *p = (const char *)base +
+                    (ptrdiff_t)i * step * (ptrdiff_t)esz;
     if (kind == LUAR_ARR_AGG)
       ffi_push_ref(L, S, elem, (void *)p, 1, 0);
     else if (kind == LUAR_ARR_PTR)
@@ -4193,15 +4238,16 @@ static int ffi_array_number_table (lua_State *L) {
   CType *elem = array_view(L, cd, "array_number_table",
                            &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, "array_number_table");
-  size_t n, off, step;
+  size_t n, off;
+  ptrdiff_t step;
   if (kind == LUAR_ARR_BOOL)
     luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
   if (kind == LUAR_ARR_AGG || kind == LUAR_ARR_PTR)
     luaL_error(L, "ffi.array_number_table: non-scalar elements are not numeric");
   off = array_offset(L, 3, maxlen, bounded, "array_number_table");
-  step = array_step(L, 4, "array_number_table");
-  n = array_count_strided(L, 2, maxlen, bounded, off, step,
-                          "array_number_table");
+  step = array_step_signed(L, 4, "array_number_table");
+  n = array_count_signed(L, 2, maxlen, bounded, off, step,
+                         "array_number_table");
   esz = ffi_type_size(elem);
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_number_table: NULL pointer");
@@ -4210,7 +4256,8 @@ static int ffi_array_number_table (lua_State *L) {
   lua_createtable(L, (int)n, 0);
   for (i = 0; i < n; i++) {
     if (!array_push_number_value(L, S, elem, kind, elem->is_unsigned,
-                                 (const char *)base + i * step * esz))
+                                 (const char *)base +
+                                   (ptrdiff_t)i * step * (ptrdiff_t)esz))
       return luaL_error(L, "ffi.array_number_table: unsupported element type");
     lua_seti(L, -2, (lua_Integer)i + 1);
   }

@@ -12,9 +12,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   positive `step`; strided loops run in the VM fast path and J4 traces read
   the stride from the iterator state.
 
-- `ffi.array_totable` and `ffi.array_number_table` accept a positive
-  `step`, materialising strided slices with a default count of the
-  remaining strided elements.
+- `ffi.array_totable` and `ffi.array_number_table` accept a non-zero
+  `step`, including negative strides for reverse materialisation, with a
+  default count of the remaining strided elements.
 
 - `ffi.array_fill(a, nil [, count [, dst_offset]])` zero-fills the
   destination element bytes, including structs, unions and pointers.
@@ -164,6 +164,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/ffi/384_array_step_ir.lua` covers strided J4 traces for
   values/iter/numbers and pointer sources.
+- `tests/ffi/385_array_totable_reverse.lua` covers negative strides,
+  default/explicit counts, pointer sources and range/zero-step errors.
 - `tests/ffi/383_array_iter_step.lua` covers strided iter/values/numbers,
   pointer counts, default strided counts, errors and traced fallback.
 - `tests/ffi/382_array_totable_step.lua` covers strided totable/number

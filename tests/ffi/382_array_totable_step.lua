@@ -35,9 +35,8 @@ end
 
 do
   H.raises(function () ffi.array_totable(a, 1, 0, 0) end,
-           "step must be positive")
-  H.raises(function () ffi.array_totable(a, 1, 0, -1) end,
-           "step must be positive")
+           "step must be non%-zero")
+  H.eq(ffi.array_totable(a, 1, 0, -1)[1], 0, "reverse single")
   H.raises(function () ffi.array_totable(a, 3, 8, 2) end,
            "range exceeds array")
 end
