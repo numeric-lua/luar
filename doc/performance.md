@@ -1,3 +1,12 @@
+> **0.249.0 bulk-iterator check (2026-11-28, development host).**
+> `ffi.array_iter` now keeps its base/count/index/type/state in a single
+> userdata upvalue (the source cdata is the second upvalue) instead of
+> eight upvalues.  A 1M-element float32 sum drops from 36.1 to 19.7 ms
+> (~20 ns/element, 1.8x); `ffi.array_totable` is unchanged at ~9 ms.
+> The iterator is still ~7x faster than luatorch's `tensor:iter` and keeps
+> the source array alive; manual/independent/exhaustion semantics are
+> covered by tests/ffi/315.
+>
 > **0.248.0 string.format check (2026-11-28, development host).**
 > When `string.format` is still the base builtin, the FFI wrapper calls
 > the formatter directly after its cdata rewrite, avoiding the

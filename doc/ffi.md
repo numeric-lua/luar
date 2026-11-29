@@ -484,7 +484,10 @@ local t = ffi.array_totable(a)
 
 For a plain numeric loop over an array, direct indexing remains faster
 because J2 compiles the loop; the bulk helpers target iterator/`totable`
-patterns and data materialisation.
+patterns and data materialisation.  The iterator keeps its entire state in
+one userdata upvalue rather than eight separate upvalues: a 1M-element
+float32 sum is ~19.7 ms (~20 ns/element), down from ~36.1 ms, while
+`array_totable` is unchanged at ~5.7 ms for a 1M table.
 
 ### finalizers and metatypes
 

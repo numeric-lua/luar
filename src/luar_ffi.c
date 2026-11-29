@@ -3454,22 +3454,27 @@ static int ffi_array_totable (lua_State *L) {
 }
 
 
+typedef struct ArrayIterState {
+  void *base;
+  FFIState *S;
+  CType *elem;
+  lua_Integer idx;
+  lua_Integer count;
+  size_t esz;
+  int kind;
+} ArrayIterState;
+
+
 static int array_iter_next (lua_State *L) {
-  lua_Integer *idx =
-    (lua_Integer *)lua_touserdata(L, lua_upvalueindex(5));
-  lua_Integer count = lua_tointeger(L, lua_upvalueindex(2));
-  void *base = lua_touserdata(L, lua_upvalueindex(1));
-  size_t esz = (size_t)lua_tointeger(L, lua_upvalueindex(4));
-  int kind = (int)lua_tointeger(L, lua_upvalueindex(3));
-  CType *elem = (CType *)lua_touserdata(L, lua_upvalueindex(7));
-  FFIState *S = (FFIState *)lua_touserdata(L, lua_upvalueindex(8));
+  ArrayIterState *st =
+    (ArrayIterState *)lua_touserdata(L, lua_upvalueindex(1));
   char *p;
-  if (idx == NULL || *idx >= count)
+  if (st == NULL || st->idx >= st->count)
     return 0;
-  p = (char *)base + (size_t)(*idx) * esz;
-  (*idx)++;
-  lua_pushinteger(L, *idx);
-  if (!array_push_value(L, S, elem, kind, p))
+  p = (char *)st->base + (size_t)st->idx * st->esz;
+  st->idx++;
+  lua_pushinteger(L, st->idx);
+  if (!array_push_value(L, st->S, st->elem, st->kind, p))
     return luaL_error(L, "ffi.array_iter: unsupported element type");
   return 2;
 }
@@ -3485,19 +3490,19 @@ static int ffi_array_iter (lua_State *L) {
   int kind = array_kind(L, S, elem, "array_iter");
   size_t n = array_count(L, 2, maxlen, bounded, "array_iter");
   size_t esz = ffi_type_size(elem);
-  lua_Integer *idx;
+  ArrayIterState *st;
   if (n > 0 && base == NULL)
     luaL_error(L, "ffi.array_iter: NULL pointer");
-  lua_pushlightuserdata(L, base);
-  lua_pushinteger(L, (lua_Integer)n);
-  lua_pushinteger(L, kind);
-  lua_pushinteger(L, (lua_Integer)esz);
-  idx = (lua_Integer *)lua_newuserdatauv(L, sizeof(lua_Integer), 0);
-  *idx = 0;
+  st = (ArrayIterState *)lua_newuserdatauv(L, sizeof(ArrayIterState), 0);
+  st->base = base;
+  st->S = S;
+  st->elem = elem;
+  st->idx = 0;
+  st->count = (lua_Integer)n;
+  st->esz = esz;
+  st->kind = kind;
   lua_pushvalue(L, 1);                  /* keep the source cdata alive */
-  lua_pushlightuserdata(L, elem);
-  lua_pushlightuserdata(L, S);
-  lua_pushcclosure(L, array_iter_next, 8);
+  lua_pushcclosure(L, array_iter_next, 2);
   return 1;
 }
 

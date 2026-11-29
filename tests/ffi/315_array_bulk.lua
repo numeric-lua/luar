@@ -70,6 +70,22 @@ for i, v in ffi.array_iter(i32) do
   sum = sum + v
 end
 H.eq(seen, 5, "iterator count")
+
+-- The iterator is stateful when called directly, and two iterators over the
+-- same array are independent.
+local it1 = ffi.array_iter(i32)
+local it2 = ffi.array_iter(i32)
+local i1, v1 = it1()
+local j1, w1 = it2()
+H.eq(i1, 1, "manual iterator 1 index")
+H.eq(v1, 1, "manual iterator 1 value")
+H.eq(j1, 1, "manual iterator 2 index")
+H.eq(w1, 1, "manual iterator 2 value")
+local i2, v2 = it1()
+H.eq(i2, 2, "manual iterator advances")
+H.eq(v2, 2, "manual iterator second value")
+for _ = 1, 3 do it1() end
+H.eq(select("#", it1()), 0, "manual iterator exhausted")
 H.eq(sum, 15, "iterator sum")
 
 local psum = 0

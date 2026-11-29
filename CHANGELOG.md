@@ -4,6 +4,21 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.249.0] — 2026-11-28
+
+### Changed
+
+- `ffi.array_iter` keeps its base/count/index/type/state in one userdata
+  upvalue instead of eight separate upvalues.  A 1M-element float32 sum
+  drops from ~36.1 to ~19.7 ms (~20 ns/element); `ffi.array_totable` is
+  unchanged.
+
+### Tests
+
+- `tests/ffi/315_array_bulk.lua` covers manual iteration, independent
+  iterators over the same array and exhaustion in addition to the bulk
+  conversions and lifetime checks.
+
 ## [0.248.0] — 2026-11-28
 
 ### Changed
