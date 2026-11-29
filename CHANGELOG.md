@@ -16,6 +16,17 @@ the runtime, while the Lua language surface follows upstream Lua.
   or pointer in one C pass, using the normal assignment conversions
   (including cdata-scalar values).
 
+### JIT
+
+- J4 (`jit.opt.start("ir=1")`) roots a generic-for loop on `OP_TFORLOOP`
+  when its `TFORCALL` targets `ffi.array_values`, `ffi.array_iter` or
+  `ffi.array_numbers`.  The trace runs the body natively and re-runs the
+  validated VM bulk fast path for each next element.  A 2M-element
+  `int32_t` `array_values` sum drops from ~22.4 to ~14.4 ms (1.55x);
+  double and float sums are ~1.4x.  8-byte and boolean elements and
+  arbitrary iterators stay on the interpreter.  Covered by
+  `tests/jit/223_tfor_bulk_ir.lua`.
+
 ### Tooling
 
 - Add `contrib/luatorch-bulk.patch`, a checked `git apply` patch for the

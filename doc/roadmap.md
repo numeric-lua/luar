@@ -218,7 +218,10 @@ win is TFOR/CALL inlining.  The additive `ffi.array_values`/`array_iter`
 bulk iterators now take an inline VM TFORCALL path (9.3/9.4 ms on the same
 float32 tensor), and `ffi.array_totable` is ~9 ms; adopting them in
 luatorch's `iter`/`totable` is a consumer-side change, while TFOR/CALL
-remains the route for generic Lua code.
+remains the route for generic Lua code.  J4 now roots `OP_TFORLOOP` for
+those bulk iterators (a `TFORNEXT` step re-runs the VM fast path, ~1.4-1.6x
+on a 2M-element sum); tracing through Lua-to-Lua iterator bodies is still
+the open generic piece.
 
 * Inline cdata loads/stores, struct field offsets, array bounds guards.
 * Direct C calls for common signatures, bypassing libffi when statically

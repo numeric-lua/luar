@@ -73,6 +73,11 @@ mid-loop side-trace milestone.
   enabled.  `ir_executed` counts successful entries, and unsupported
   traces (float/table ops) fall back to the existing JIT/interpreter;
   `jit.flush()` resets the counter.
+- Generic-for roots: **implemented for the bulk FFI iterators**
+  (`ffi.array_values`/`array_iter`/`array_numbers`).  `OP_TFORLOOP` is a
+  trace root and a `TFORNEXT` IR op replays the VM's bulk fast path for the
+  next element.  Scalar integer and float elements only; 8-byte, boolean
+  and aggregate elements fall back to the interpreter.
 
 `jit.trace_ir().selftest()` exercises IR construction, verification, exit
 snapshotting and restore.  `jit.trace_ir().exec_selftest()` compiles and
@@ -124,14 +129,49 @@ correct result.  The guard contract remains the entry check; interior
 side-segment linking is implemented for table guard exits, including
 prefixed IR bodies recorded through the `MMBINI` bounds fix.
 
+## Generic-for roots over bulk iterators
+
+`OP_TFORLOOP` is a J4 root when the loop's `TFORCALL` targets one of the
+VM's bulk array iterators (`ffi.array_values`, `ffi.array_iter`,
+`ffi.array_numbers`).  The recorded range is the loop body, from the
+`TFORLOOP` target through the `TFORCALL` immediately before the backedge.
+At entry the interpreter has already produced the current element, so the
+trace consumes it, and a `TFORNEXT` op at the body's end runs the same bulk
+fast path as the interpreter (`luar_try_bulk_tforcall`) to produce the next
+one and advance the iterator.
+
+The iterator closure is deliberately **not** guarded: a generic-for
+expression such as `ffi.array_values(a)` builds a fresh closure per call,
+and a `CGUARD` on it would make the trace valid for one call only.  The
+helper re-validates the live closure and state on every native step instead;
+a closure that is no longer a bulk iterator exits at `TFORCALL` and the
+interpreter performs the regular call.  Element tags are guarded by the
+body's own guards, so a different element shape exits before any mutation.
+
+When the helper reports exhaustion it writes nil into the control slot and
+the trace finishes the loop in place; the VM resumes at the instruction
+after `TFORLOOP` (`CLOSE`), exactly as the interpreter would.  An exit at
+the root start drops the trace: there is no alternative TFOR shape to link,
+and re-entering the same entry guards on every iteration would only add
+overhead.  The 256-iteration safepoint budget is shared with `FORLOOP` roots.
+
+Only scalar elements whose result tag is stable for the whole loop are
+traced: `int8/16/32`, `uint8/16/32`, enum, `float` and `double` kinds.
+8-byte integers are rejected because `array_numbers` may switch between a
+Lua integer and a float above `math.maxinteger`; booleans are rejected
+because they have no arithmetic tag.  Both stay on the interpreter's bulk
+path.
+
 ## Next milestones
 
-1. Extend interior recording to call exits and multi-table bodies.
-2. Add exit-stub state spilling to the native ABI (snapshot/restore is in
+1. Inline Lua-to-Lua iterator bodies, so generic-for roots are not limited
+   to the bulk FFI iterators.
+2. Extend interior recording to call exits and multi-table bodies.
+3. Add exit-stub state spilling to the native ABI (snapshot/restore is in
    place for the IR path).
-3. Generalize the side linker beyond array→hash shape changes and enforce
+4. Generalize the side linker beyond array→hash shape changes and enforce
    explicit depth caps for chained side traces.
-4. Add differential tests against the interpreter and existing J2/J3 paths
+5. Add differential tests against the interpreter and existing J2/J3 paths
    for all side-exit fixtures.
 
 ## Exit state is stored in the stack, not in registers
