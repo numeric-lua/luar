@@ -1554,8 +1554,6 @@ static int ffi_try_set_value (CType *elem, char *p, const TValue *v) {
       ffi_store_uint(p, elem->size, bits);
       return 1;
     case CT_INT:
-      if (elem->size == 8)
-        return 0;
       if (ttisinteger(v))
         bits = (uint64_t)ivalue(v);
       else if (ttisfloat(v)) {
@@ -3591,6 +3589,37 @@ static int ffi_array_numbers (lua_State *L) {
 }
 
 
+static int ffi_array_fill (lua_State *L) {
+  CData *cd = ffi_checkcdata(L, 1, "array_fill");
+  void *base;
+  size_t maxlen, esz, n, i;
+  int bounded;
+  CType *elem = array_view(L, cd, "array_fill", &base, &maxlen, &bounded);
+  luaL_checktype(L, 2, LUA_TTABLE);
+  if (lua_isnoneornil(L, 3)) {
+    lua_Integer len = luaL_len(L, 2);
+    if (len < 0 || (bounded && (uint64_t)len > (uint64_t)maxlen))
+      return luaL_error(L, "ffi.array_fill: table length exceeds array");
+    n = (size_t)len;
+  }
+  else
+    n = array_count(L, 3, maxlen, bounded, "array_fill");
+  esz = ffi_type_size(elem);
+  if (n > 0 && base == NULL)
+    return luaL_error(L, "ffi.array_fill: NULL pointer");
+  for (i = 0; i < n; i++) {
+    lua_geti(L, 2, (lua_Integer)i + 1);
+    if (!ffi_try_set_value(elem, (char *)base + i * esz,
+                           s2v(L->top.p - 1)))
+      return luaL_error(L, "ffi.array_fill: unsupported value at index %d",
+                        (int)i + 1);
+    L->top.p--;
+  }
+  lua_settop(L, 1);
+  return 1;
+}
+
+
 static int ffi_array_number_table (lua_State *L) {
   FFIState *S = ffi_getstate(L);
   CData *cd = ffi_checkcdata(L, 1, "array_number_table");
@@ -3750,6 +3779,7 @@ static const luaL_Reg ffi_lib[] = {
   {"array_iter", ffi_array_iter},
   {"array_values", ffi_array_values},
   {"array_numbers", ffi_array_numbers},
+  {"array_fill", ffi_array_fill},
   {"array_number_table", ffi_array_number_table},
   {"gc", ffi_gc},
   {"metatype", ffi_metatype},

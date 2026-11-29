@@ -1,0 +1,54 @@
+-- ffi/321_array_fill.lua -- ffi.array_fill bulk table-to-array assignment.
+local H = dofile("tests/helpers.lua")
+local ffi = require("ffi")
+
+do
+  local a = ffi.new("double[4]")
+  ffi.array_fill(a, {1.5, 2.5, 3.5})
+  H.eq(a[0], 1.5, "double first")
+  H.eq(a[1], 2.5, "double second")
+  H.eq(a[2], 3.5, "double third")
+  H.eq(a[3], 0.0, "double untouched")
+end
+
+do
+  local a = ffi.new("int64_t[4]")
+  ffi.array_fill(a, {1, -2, 2^40})
+  H.check(a[0] == ffi.new("int64_t", 1), "int64 one")
+  H.check(a[1] == ffi.new("int64_t", -2), "int64 negative")
+  H.check(a[2] == ffi.new("int64_t", 2^40), "int64 large")
+  H.check(a[3] == ffi.new("int64_t", 0), "int64 untouched")
+end
+
+do
+  local a = ffi.new("float[2]")
+  ffi.array_fill(a, {1.1, 2.2})
+  H.check(math.abs(a[0] - 1.1) < 1e-6, "float first")
+  H.check(math.abs(a[1] - 2.2) < 1e-6, "float second")
+end
+
+do
+  local a = ffi.new("int32_t[5]", {9, 9, 9, 9, 9})
+  ffi.array_fill(a, {1, 2}, 2)
+  H.eq(a[0], 1, "prefix first")
+  H.eq(a[1], 2, "prefix second")
+  H.eq(a[2], 9, "prefix untouched")
+end
+
+do
+  local a = ffi.new("uint16_t[3]")
+  local p = ffi.cast("uint16_t *", a)
+  ffi.array_fill(p, {7, 8, 9}, 3)
+  H.eq(a[0], 7, "pointer first")
+  H.eq(a[1], 8, "pointer second")
+  H.eq(a[2], 9, "pointer third")
+  H.eq(ffi.array_fill(a, {}), a, "returns cdata")
+  H.raises(function () ffi.array_fill(a, {"x"}) end,
+           "unsupported value at index 1")
+  H.raises(function () ffi.array_fill(a, {1, 2, 3, 4}) end,
+           "exceeds array")
+  H.raises(function () ffi.array_fill(ffi.cast("int32_t *", 0), {1}, 1) end,
+           "NULL pointer")
+end
+
+print("ffi/321_array_fill ok")

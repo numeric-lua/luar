@@ -55,6 +55,7 @@ ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n])  -- bulk array/pointer -> Lua table (Luar extension)
+ffi.array_fill(a, t [, n])  -- bulk Lua table -> array/pointer (Luar extension)
 ffi.array_iter(a [, n])     -- iterator over an array/pointer (Luar extension)
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
@@ -501,6 +502,17 @@ local t = ffi.array_totable(a)
 the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
+
+`array_fill(a, t [, count])` is the write-side counterpart: it copies the
+first `count` values of table `t` into array or pointer `a`, indexed from
+1, using the normal FFI assignment conversions.  `count` defaults to the
+table length; an explicit count is bounded by the array length, and a NULL
+pointer or an unconvertible value raises an error.  The call returns `a`:
+
+```lua
+local a = ffi.new("double[4]")
+ffi.array_fill(a, {1.5, 2.5, 3.5}, 2)   -- a[0], a[1]
+```
 
 `array_numbers` is the numeric value-only form: it accepts the same
 arrays/pointers and counts but converts every scalar numeric element to a
