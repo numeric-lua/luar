@@ -271,7 +271,9 @@ Struct/union definitions cannot be redefined in the same Lua state.
   struct, union, pointer or function value is rejected instead of being
   converted to its address and copied as an element.
 * Structs and unions are zero-initialized and can be initialized from a
-  table with named and/or positional fields, or from positional arguments
+  table with named and/or positional fields, or from positional arguments;
+  array/struct initializer tables read missing numeric keys through
+  `__index`, like ordinary Lua indexing
   (`ffi.new("struct P", 1, 2)` fills the first two named fields; omitted
   fields are zero).  Nested aggregate members can be initialized with
   nested tables.  A union table initializer selects the first named member

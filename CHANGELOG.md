@@ -28,6 +28,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.new` initializers read missing numeric array/struct keys through
+  the table's `__index` metamethod instead of stopping at the raw nil.
+
 - `ffi.array_fill` reads table sources through normal Lua indexing, so
   `__index` is honoured; plain tables and metatables without `__index`
   keep the fast integer lookup.
@@ -85,6 +88,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/352_init_metatable.lua` covers array, positional/named
+  struct, nested-array and zero-based `__index` initializers.
 - `tests/ffi/351_array_fill_atomic_offsets.lua` covers `__index`/`__len`
   table sources, metatables without `__index`, offsets, atomic errors and
   short-source rejection.
