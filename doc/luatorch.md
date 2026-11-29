@@ -92,9 +92,14 @@ Scratch copy, 1M float32, best of five, three runs:
 | Operation | luatorch 0.34 | patched | speedup |
 | --- | ---: | ---: | ---: |
 | `tensor:iter()` sum (float32) | 139.0–145.3 ms | **10.5–10.7 ms** | ~13x |
-| `tensor:totable()` (float32) | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
+| `tensor:totable()` (float32, 1D) | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
+| `tensor:totable()` (float32, 1000×1000) | 138.2 ms | **31.4 ms** | ~4.4x |
 | `tensor:iter()` sum (int64) | 577.8 ms | **10.0 ms** | ~58x |
 | `tensor:totable()` (int64) | 509.4 ms | **9.8 ms** | ~52x |
+
+The 1-D `totable` returns the flat materialised table directly; 2-D and
+above still build nested tables from it, which is why the 2-D gain is
+smaller (4.4x).
 
 The patched values are raw Lua numbers.  The original `reader` calls
 `canonical_double`, which maps cdata/nil and non-canonical NaN payloads to
