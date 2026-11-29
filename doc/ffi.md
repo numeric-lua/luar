@@ -272,9 +272,8 @@ Struct/union definitions cannot be redefined in the same Lua state.
   converted to its address and copied as an element.
 * Structs and unions are zero-initialized and can be initialized from a
   table with named and/or positional fields, or from positional arguments;
-  array/struct initializer tables detect `__index` once and read missing
-  numeric keys through it, while metatables without `__index` keep the raw
-  integer lookup
+  array/struct initializer tables read missing numeric keys through normal
+  Lua indexing (`lua_geti`), including `__index`
   (`ffi.new("struct P", 1, 2)` fills the first two named fields; omitted
   fields are zero).  Nested aggregate members can be initialized with
   nested tables.  A union table initializer selects the first named member
@@ -522,10 +521,10 @@ indexes start at 1).  String sources are copied bytewise and require a
 1-byte integer destination; the default `count` copies the string bytes
 without its terminator, while an explicit count may include the trailing
 NUL (`count = #s + 1`).  A repeated source defaults to the remaining
-destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a metatable with
-`__index` uses the generic lookup and, with an explicit `count`, does not
-require a raw sequence length, so lazy tables can be copied.  Plain tables
-(and metatables without `__index`) keep the fast integer lookup.  Values are converted into
+destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a table with `__index`
+and an explicit `count` does not require a raw sequence length, so lazy
+tables can be copied.  The per-element lookup always uses the integer
+fast path.  Values are converted into
 a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for
 struct and nested-array elements.  Identical scalar or exact-CType aggregate/pointer elements are

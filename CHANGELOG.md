@@ -28,6 +28,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.new` initializers no longer probe `__index` twice for a missing
+  key: `lua_geti` already performs the metamethod lookup, and the extra
+  `lua_gettable` fallback was removed.  `ffi.array_fill` likewise uses the
+  integer fast path for every table element.
+
 - `ffi.array_fill` accepts `__index`-backed tables without a raw sequence
   length when an explicit `count` is given; plain tables still reject a
   short source range.
@@ -100,6 +105,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/352_init_metatable.lua`/`353_init_metatable_edges.lua`
   exercise the cached `__index` decision across arrays, structs and nested
   initializers.
+- `tests/ffi/355_index_no_double.lua` counts `__index` calls to prove
+  initializer and fill lookups are single-shot.
 - `tests/ffi/354_array_fill_lazy.lua` covers lazy `__index` sources with
   count/offset, atomic nil errors and plain-table range rejection.
 - `tests/ffi/353_init_metatable_edges.lua` covers metatables without

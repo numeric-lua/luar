@@ -634,19 +634,14 @@ static int init_has_index (lua_State *L, int idx) {
 }
 
 
-static void init_geti (lua_State *L, int idx, lua_Integer key, int hasidx) {
+static void init_geti (lua_State *L, int idx, lua_Integer key) {
   lua_geti(L, idx, key);
-  if (lua_isnil(L, -1) && hasidx) {
-    lua_pop(L, 1);              /* remove the nil from lua_geti */
-    lua_pushinteger(L, key);
-    lua_gettable(L, idx);
-  }
 }
 
 
-static int table_has_key (lua_State *L, int idx, lua_Integer key, int hasidx) {
+static int table_has_key (lua_State *L, int idx, lua_Integer key) {
   int has;
-  init_geti(L, idx, key, hasidx);
+  init_geti(L, idx, key);
   has = !lua_isnil(L, -1);
   lua_pop(L, 1);
   return has;
@@ -658,15 +653,14 @@ static void init_array_to (lua_State *L, FFIState *S, CType *ct,
                            const char *what) {
   CType *elem = ct->child;
   size_t esz = ffi_type_size(elem);
-  int base, hasidx;
+  int base;
   size_t pos = 0;
   if (esz == FFI_SIZE_UNKNOWN || esz == 0)
     luaL_error(L, "ffi: array element has unknown size");
   idx = lua_absindex(L, idx);
-  hasidx = init_has_index(L, idx);
-  base = table_has_key(L, idx, 0, hasidx) ? 0 : 1;
+  base = table_has_key(L, idx, 0) ? 0 : 1;
   for (;;) {
-    init_geti(L, idx, (lua_Integer)(base + (lua_Integer)pos), hasidx);
+    init_geti(L, idx, (lua_Integer)(base + (lua_Integer)pos));
     if (lua_isnil(L, -1)) {
       lua_pop(L, 1);
       break;
@@ -798,10 +792,9 @@ static void field_convert (lua_State *L, FFIState *S, CField *f, void *p,
 static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, int base, int *pos,
                             int allow_pos, const char *what) {
-  int did = 0, hasidx;
+  int did = 0;
   uint16_t i;
   idx = lua_absindex(L, idx);
-  hasidx = init_has_index(L, idx);
   for (i = 0; i < ct->nfields; i++) {
     CField *f = &ct->fields[i];
     int use_pos = allow_pos && (ct->kind != CT_UNION || i == 0);
@@ -819,7 +812,7 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
       continue;
     }
     if (use_pos) {
-      init_geti(L, idx, (lua_Integer)(base + *pos), hasidx);
+      init_geti(L, idx, (lua_Integer)(base + *pos));
       if (!lua_isnil(L, -1)) {
         (*pos)++;
         field_convert(L, S, f, (char *)dst + f->offset, -1, what);
@@ -847,11 +840,10 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
 
 static void init_struct_to (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, const char *what) {
-  int base, pos = 0, hasidx;
+  int base, pos = 0;
   int has0;
   idx = lua_absindex(L, idx);
-  hasidx = init_has_index(L, idx);
-  init_geti(L, idx, 0, hasidx);
+  init_geti(L, idx, 0);
   has0 = !lua_isnil(L, -1);
   lua_pop(L, 1);
   base = has0 ? 0 : 1;
@@ -3734,7 +3726,7 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t off, size_t esz, int srcidx,
                                 size_t soff) {
-  size_t n, i;
+  size_t n;
   if (lua_isnoneornil(L, 3)) {
     if (!bounded)
       luaL_error(L, "ffi.array_fill: count required for a pointer");
@@ -3923,12 +3915,7 @@ static int ffi_array_fill (lua_State *L) {
       ** released by the final lua_settop, including on error unwinding. */
       char *tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
       for (i = 0; i < n; i++) {
-        if (hasidx) {
-          lua_pushinteger(L, (lua_Integer)(soff + i) + 1);
-          lua_gettable(L, 2);
-        }
-        else
-          lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
+        lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
         if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
           ffi_convert(L, S, elem, tmp + i * esz,
                       lua_gettop(L), "array assignment");
