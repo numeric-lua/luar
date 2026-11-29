@@ -5,6 +5,10 @@
 Luar's additive `ffi.array_values`/`ffi.array_totable` helpers can replace
 it for the scalar dtypes, without changing the tensor API.
 
+A ready-to-apply copy is `contrib/luatorch-bulk.patch` (run
+`git -C luatorch apply ../luar/contrib/luatorch-bulk.patch`; the patch was
+checked with `git apply --check` against luatorch 0.34).
+
 This is a **consumer-side** patch; the Luar runtime does not modify
 luatorch.  The numbers below were measured on a scratch copy of
 `luatorch/lua` (only the Lua tree was copied; the existing

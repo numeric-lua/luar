@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tooling
+
+- Add `contrib/luatorch-bulk.patch`, a checked `git apply` patch for the
+  consumer-side `Tensor:iter`/`totable` bulk adoption, and the
+  `ffi/array_numbers_sum` benchmark (1M int64, ~9.8 ms).
+- `tests/consumer/luatorch.lua` covers all scalar dtypes (float32,
+  float64, int64, int32, int16, int8, uint8, bool); docs updated.
+
 ## [0.257.0] — 2026-11-29
 
 ### Added

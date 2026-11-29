@@ -136,6 +136,7 @@ interpreter at `SCALE=1`; use `--scale` on much slower/faster machines.
 | ffi | `ffi/array_iter_sum` | 1M float32 cdata array summed through `ffi.array_iter` (Luar FFI only) |
 | ffi | `ffi/array_values_sum` | 1M float32 cdata array summed through `ffi.array_values` (Luar FFI only) |
 | ffi | `ffi/cdata_index_sum` | 1M float32 cdata reads with the JIT off, exercising the VM index fast path (Luar FFI only) |
+| ffi | `ffi/array_numbers_sum` | 1M int64 cdata sum through `ffi.array_numbers` (Luar FFI only) |
 
 Feature notes:
 
