@@ -3736,8 +3736,18 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     if (!ffi_try_set_value(elem, tmp, s2v(L->top.p - 1)))
       ffi_convert(L, S, elem, tmp, lua_gettop(L), "array assignment");
     L->top.p--;
-    for (i = 0; i < n; i++)
-      memcpy((char *)base + (off + i) * esz, tmp, esz);
+    {
+      char *dst = (char *)base + off * esz;
+      size_t done = 1;
+      memcpy(dst, tmp, esz);
+      while (done < n) {
+        size_t chunk = done;
+        if (chunk > n - done)
+          chunk = n - done;
+        memcpy(dst + done * esz, dst, chunk * esz);
+        done += chunk;
+      }
+    }
   }
 }
 
