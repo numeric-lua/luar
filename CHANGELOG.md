@@ -44,6 +44,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `ffi.array_fill` reads table sources through normal Lua indexing, so
   `__index` is honoured; plain tables and metatables without `__index`
   keep the fast integer lookup.
+- `ffi.array_fill` skips `__len` for an `__index` table when `count` is
+  explicit, so lazy tables with an unsupported or expensive length
+  metamethod can still be copied.
 
 - `ffi.array_fill` converts table elements into a temporary buffer before
   committing, so a failed conversion no longer leaves a partially written
@@ -96,6 +99,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/356_array_fill_lazy_len.lua` covers explicit-count lazy
+  tables bypassing `__len`, default-count length use, offsets and atomic
+  errors.
 - `tests/ffi/332_aggregate_totable.lua` covers struct/union references
   from `array_totable`, offsets, pointer slices, source lifetime,
   mutation through references and numeric rejection.

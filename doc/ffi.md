@@ -522,8 +522,8 @@ indexes start at 1).  String sources are copied bytewise and require a
 without its terminator, while an explicit count may include the trailing
 NUL (`count = #s + 1`).  A repeated source defaults to the remaining
 destination length and requires an explicit `count` for a pointer.  Table values are read through normal Lua indexing; a table with `__index`
-and an explicit `count` does not require a raw sequence length, so lazy
-tables can be copied.  The per-element lookup always uses the integer
+and an explicit `count` does not consult `__len` or require a raw sequence
+length, so lazy tables can be copied without a length probe.  The per-element lookup always uses the integer
 fast path.  Values are converted into
 a temporary buffer first, so a bad element leaves the destination untouched; they use the normal FFI assignment
 conversions, including cdata scalars and aggregate tables/strings for
