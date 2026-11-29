@@ -11,7 +11,8 @@ checked with `git apply --check` against luatorch 0.34).  It was also
 applied on the real checkout at `luatorch` main `e8c3af4`, branch
 `luar-bulk-adoption` (commit `1221238`), with Luar 0.260.1: the semantic
 checks passed and the measured int64 path was `iter` 11.7 ms and
-`totable` 7.2 ms on 1M elements.  The full luatorch benchmark was not run
+`totable` 7.2 ms on 1M elements (12.2 -> 2.6 ms for `iter` with
+`jit.opt.start("ir=1")`, ~4.7x).  The full luatorch benchmark was not run
 there because its runner needs the LuaJIT `bit` shim.
 
 This is a **consumer-side** patch; the Luar runtime does not modify
@@ -100,6 +101,7 @@ Scratch copy, 1M float32, best of five, three runs:
 | `tensor:totable()` (float32, 1D) | 138.3–148.7 ms | **9.4–10.2 ms** | ~14x |
 | `tensor:totable()` (float32, 1000×1000) | 138.2 ms | **31.4 ms** | ~4.4x |
 | `tensor:iter()` sum (int64) | 577.8 ms | **10.0 ms** | ~58x |
+| int64 `iter` with `ir=1` (real branch) | 12.2 ms | **2.6 ms** | ~4.7x |
 | `tensor:totable()` (int64) | 509.4 ms | **9.8 ms** | ~52x |
 
 The 1-D `totable` returns the flat materialised table directly; 2-D and
