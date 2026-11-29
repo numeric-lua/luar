@@ -190,6 +190,8 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
 - [doc/jit-design.md](doc/jit-design.md) — tracing-JIT design: opcode map,
   IR, guards, GC safepoints, codegen and J1–J5 milestones.
 - [doc/ffi.md](doc/ffi.md) — FFI scope, semantics and known limitations.
+- [doc/luatorch.md](doc/luatorch.md) — adopting the bulk iterators in
+  luatorch (consumer-side patch and measured 13–15x iter/totable).
 - [doc/upstream.md](doc/upstream.md) — how Luar tracks Lua, including the
   Lua 5.6 adoption checklist.
 - [doc/performance.md](doc/performance.md) — measured baseline and honest
