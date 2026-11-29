@@ -160,6 +160,33 @@ local values_sum = 0
 for v in ffi.array_values(xp, 64) do values_sum = values_sum + v end
 H.eq(values_sum, 64, "array_values sum")
 
+-- The same value-only iterator across the scalar tensor dtypes.  The
+-- pointer cast follows dtype_id: 0 float, 1 double, 2 int64, 3 int32.
+local function fast_values (tensor)
+  local c = tensor:contiguous()
+  local n = c:numel()
+  local p = lib.lt_data_ptr(c.h)
+  local dtype = c:dtype_id()
+  if dtype == 0 then return ffi.array_values(ffi.cast("float *", p), n) end
+  if dtype == 1 then return ffi.array_values(ffi.cast("double *", p), n) end
+  if dtype == 2 then return ffi.array_values(ffi.cast("int64_t *", p), n) end
+  if dtype == 3 then return ffi.array_values(ffi.cast("int32_t *", p), n) end
+  return nil
+end
+local function fast_sum (tensor)
+  local s = 0
+  for v in fast_values(tensor) do s = s + tonumber(v) end
+  return s
+end
+
+H.eq(fast_sum(x), 64, "fast_values float32")
+local xd = torch.DoubleTensor(4):fill_(2.5)
+H.eq(fast_sum(xd), 10, "fast_values double")
+local xi = torch.IntTensor(4):fill_(3)
+H.eq(fast_sum(xi), 12, "fast_values int32")
+local xl = torch.LongTensor(4):fill_(4)
+H.eq(fast_sum(xl), 16, "fast_values int64")
+
 local model = nn.Linear(4, 3)
 H.check(model ~= nil, "Linear constructor")
 H.eq(model.weight:dim(), 2, "Linear weight rank")
