@@ -6,7 +6,7 @@ the JIT work.  `luaV_execute` remains the semantic authority; a trace may
 run only when it is provably observationally equivalent to that
 interpreter.
 
-## Implementation status (0.257.0)
+## Implementation status (0.258.0)
 
 - **J1 implemented.**  Hot backedges are counted per `Proto`; the bytecode
   of the loop is snapshotted into a trace; `jit.stats`/`trace`/`traces`/`ir`,
@@ -666,6 +666,14 @@ early break, error, and GC between iterations; then the existing
 criteria: native TFOR prefix for the C-iterator case with differential
 results, no regression on the 14-bench gate, and `tensor:iter` within
 3–5x of LuaJIT before claiming the Lua-closure case.
+
+J4 TFOR root (implemented 0.258): `record_loop` accepts an
+`OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of the
+bulk FFI iterators.  The body IR ends in `LUAR_IR_TFORNEXT`, whose
+emitter calls `luar_trace_bulk_tforcall` for one validated VM step and
+exits on exhaustion/mismatch.  This is a correctness root, not a
+speedup: the helper is still called per element, so 1M bulk sums are
+roughly flat; inlining the state read is the next optimization.
 
 Rejected experiment (2026-11-28): a C tail-sum intrinsic for a bulk
 generic-for whose body is exactly `ADD`+`MMBIN` (`acc = acc + v`).  The

@@ -1098,6 +1098,26 @@ def {
 }
 
 def {
+  name = "j4/tfor_bulk_sum", group = "j4",
+  skip = j4_ffi_skip,
+  prepare = function ()
+    local ffi = require("ffi")
+    jit.off()
+    local n = N(1000000)
+    local a = ffi.new("int32_t[?]", n)
+    for i = 0, n - 1 do a[i] = i % 1000 - 500 end
+    j4_tfor_a, j4_tfor_n = a, n
+    j4_tfor_next = ffi.array_values
+    j4_prepare()
+  end,
+  run = function ()
+    local s = 0
+    for v in j4_tfor_next(j4_tfor_a, j4_tfor_n) do s = s + v end
+    return s
+  end,
+}
+
+def {
   name = "j4/ffi_faddi_call", group = "j4",
   skip = j4_ffi_skip,
   prepare = function ()

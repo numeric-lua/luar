@@ -4,7 +4,7 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## Unreleased
+## [0.258.0] — 2026-11-29
 
 ### Added
 
@@ -15,6 +15,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `ffi.array_fill(a, t [, count])` copies a Lua table into a cdata array
   or pointer in one C pass, using the normal assignment conversions
   (including cdata-scalar values).
+- J4 roots a generic-for loop on `OP_TFORLOOP` when its `TFORCALL` targets
+  `ffi.array_values`/`array_iter`/`array_numbers`.  The IR carries one
+  `TFORNEXT` step that re-runs the validated VM fast path, guards the body
+  slot tag and exits on exhaustion/mismatch; 8-byte/bool and arbitrary
+  iterators stay interpreted.  This is a correctness/root foundation, not
+  yet a measured speedup.
 
 ### JIT
 

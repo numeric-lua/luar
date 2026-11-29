@@ -9,6 +9,13 @@
 > unchanged; 8-byte and boolean elements stay on the interpreter's bulk
 > path.
 >
+> **0.258.0 J4 TFOR root check (2026-11-29, development host).**
+> J4 now records a TFORLOOP root for the bulk iterators.  The trace is
+> correct (223 JIT tests) but the emitter still calls one C helper per
+> element, so a 1M `array_values` sum is ~12.6 ms with `ir=1` versus
+> ~12.2 ms interpreted: no speedup yet.  Inlining the state read is the
+> next step.
+>
 > **0.258.0 array_number_table check (2026-11-29, development host).**
 > `ffi.array_number_table` materialises numeric cdata into a Lua table in
 > one C pass, with int64/uint64 converted as in `array_numbers`.  1M
