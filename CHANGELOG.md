@@ -28,6 +28,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.array_fill` validates the destination offset before inferring a
+  lazy table's length from `maxlen - offset`, preventing size_t underflow
+  when the offset is beyond the array.
+
 - `ffi.array_fill` with an `__index` table, no `__len`, and no explicit
   `count` now fills the destination range instead of treating the table as
   empty; an explicit `__len` (including zero) remains authoritative, and
@@ -120,6 +124,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/365_array_fill_lazy_offset.lua` covers lazy offset bounds,
+  offset-at-end, valid offset fills, pointer counts and atomic nil errors.
 - `tests/ffi/364_array_fill_lazy_len_presence.lua` covers explicit
   `__len` zero/two versus an absent `__len`, pointer counts and atomic
   nil errors.

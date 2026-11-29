@@ -3961,6 +3961,8 @@ static int ffi_array_fill (lua_State *L) {
         return luaL_error(L, "ffi.array_fill: count required for a pointer");
       if (hasidx && !haslen && bounded && len == 0) {
         /* A lazy __index table without __len fills the destination. */
+        if ((uint64_t)off > (uint64_t)maxlen)
+          return luaL_error(L, "ffi.array_fill: offset exceeds array");
         n = maxlen - off;
       }
       else {
