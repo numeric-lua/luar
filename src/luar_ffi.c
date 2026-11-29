@@ -1425,47 +1425,25 @@ static int cdata_get_index (lua_State *L, FFIState *S, CData *cd,
 ** reads are handled; bounds, NULL, 8-byte scalars, aggregates, metatypes
 ** and every error fall back to cdata_index, which keeps the exact error
 ** messages and observable behaviour. */
-int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
-                      TValue *out) {
+static CData *ffi_fast_cdata (lua_State *L, const TValue *t) {
   Udata *u;
   CData *cd;
-  CType *ct, *elem;
-  void *base;
-  size_t esz;
-  char *p;
   if (!ttisfulluserdata(t))
-    return 0;
+    return NULL;
   u = uvalue(t);
   if (u->metatable == NULL || (void *)u->metatable != G(L)->luar_ffi_mt ||
       u->len < sizeof(CData))
-    return 0;
+    return NULL;
   cd = (CData *)getudatamem(u);
   if (cd->magic != LUAR_FFI_MAGIC ||
       (cd->flags & (CDATA_CTYPE | CDATA_CALLBACK)) != 0 ||
       cd->ct == NULL)
-    return 0;
-  ct = cd->ct;
-  if (ct->kind == CT_ARRAY) {
-    size_t len = ct->vla ? cd->len : ct->length;
-    elem = ct->child;
-    base = value_addr(cd);
-    if (key < 0 || (uint64_t)key >= (uint64_t)len)
-      return 0;
-  }
-  else if (ct->kind == CT_POINTER) {
-    elem = ct->child;
-    base = cd->v.p;
-    if (base == NULL)
-      return 0;
-  }
-  else
-    return 0;
-  if (elem == NULL || elem->kind == CT_FUNC)
-    return 0;
-  esz = ffi_type_size(elem);
-  if (esz == FFI_SIZE_UNKNOWN || esz == 0)
-    return 0;
-  p = (char *)base + (ptrdiff_t)key * (ptrdiff_t)esz;
+    return NULL;
+  return cd;
+}
+
+
+static int ffi_try_get_value (CType *elem, const char *p, TValue *out) {
   switch (elem->kind) {
     case CT_BOOL:
       if (ffi_load_uint(p, elem->size) != 0)
@@ -1503,6 +1481,41 @@ int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
     default:
       return 0;
   }
+}
+
+
+int luar_ffi_try_get (lua_State *L, const TValue *t, lua_Integer key,
+                      TValue *out) {
+  CData *cd = ffi_fast_cdata(L, t);
+  CType *ct, *elem;
+  void *base;
+  size_t esz;
+  char *p;
+  if (cd == NULL)
+    return 0;
+  ct = cd->ct;
+  if (ct->kind == CT_ARRAY) {
+    size_t len = ct->vla ? cd->len : ct->length;
+    elem = ct->child;
+    base = value_addr(cd);
+    if (key < 0 || (uint64_t)key >= (uint64_t)len)
+      return 0;
+  }
+  else if (ct->kind == CT_POINTER) {
+    elem = ct->child;
+    base = cd->v.p;
+    if (base == NULL)
+      return 0;
+  }
+  else
+    return 0;
+  if (elem == NULL || elem->kind == CT_FUNC)
+    return 0;
+  esz = ffi_type_size(elem);
+  if (esz == FFI_SIZE_UNKNOWN || esz == 0)
+    return 0;
+  p = (char *)base + (ptrdiff_t)key * (ptrdiff_t)esz;
+  return ffi_try_get_value(elem, p, out);
 }
 
 
@@ -1578,22 +1591,12 @@ static int ffi_try_set_value (CType *elem, char *p, const TValue *v) {
 
 int luar_ffi_try_set (lua_State *L, const TValue *t, lua_Integer key,
                       const TValue *v) {
-  Udata *u;
-  CData *cd;
+  CData *cd = ffi_fast_cdata(L, t);
   CType *ct, *elem;
   void *base;
   size_t esz;
   char *p;
-  if (!ttisfulluserdata(t))
-    return 0;
-  u = uvalue(t);
-  if (u->metatable == NULL || (void *)u->metatable != G(L)->luar_ffi_mt ||
-      u->len < sizeof(CData))
-    return 0;
-  cd = (CData *)getudatamem(u);
-  if (cd->magic != LUAR_FFI_MAGIC ||
-      (cd->flags & (CDATA_CTYPE | CDATA_CALLBACK)) != 0 ||
-      cd->ct == NULL)
+  if (cd == NULL)
     return 0;
   ct = cd->ct;
   if (ct->kind == CT_ARRAY) {
@@ -1618,6 +1621,59 @@ int luar_ffi_try_set (lua_State *L, const TValue *t, lua_Integer key,
     return 0;
   p = (char *)base + (ptrdiff_t)key * (ptrdiff_t)esz;
   return ffi_try_set_value(elem, p, v);
+}
+
+
+static void *ffi_field_base (CData *cd, CType **st) {
+  CType *ct = cd->ct;
+  if (ct->kind == CT_STRUCT || ct->kind == CT_UNION) {
+    *st = ct;
+    return value_addr(cd);
+  }
+  if (ct->kind == CT_POINTER && ct->child != NULL &&
+      (ct->child->kind == CT_STRUCT || ct->child->kind == CT_UNION)) {
+    *st = ct->child;
+    return cd->v.p;
+  }
+  return NULL;
+}
+
+
+int luar_ffi_try_get_field (lua_State *L, const TValue *t, const char *name,
+                            TValue *out) {
+  CData *cd = ffi_fast_cdata(L, t);
+  CType *st, *ft = NULL;
+  void *base;
+  size_t off = 0;
+  CField *f;
+  if (cd == NULL || name == NULL)
+    return 0;
+  base = ffi_field_base(cd, &st);
+  if (base == NULL)
+    return 0;
+  f = ffi_type_find_field(st, name, &off, &ft);
+  if (f == NULL || f->bitwidth != 0 || ft == NULL)
+    return 0;
+  return ffi_try_get_value(ft, (char *)base + off, out);
+}
+
+
+int luar_ffi_try_set_field (lua_State *L, const TValue *t, const char *name,
+                            const TValue *v) {
+  CData *cd = ffi_fast_cdata(L, t);
+  CType *st, *ft = NULL;
+  void *base;
+  size_t off = 0;
+  CField *f;
+  if (cd == NULL || name == NULL)
+    return 0;
+  base = ffi_field_base(cd, &st);
+  if (base == NULL)
+    return 0;
+  f = ffi_type_find_field(st, name, &off, &ft);
+  if (f == NULL || f->bitwidth != 0 || ft == NULL)
+    return 0;
+  return ffi_try_set_value(ft, (char *)base + off, v);
 }
 
 

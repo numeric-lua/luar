@@ -304,10 +304,16 @@ lu_byte luaV_finishget (lua_State *L, const TValue *t, TValue *key,
   ** hook only accepts a successful in-bounds scalar read; everything else
   ** (bounds, NULL, 8-byte scalars, aggregates, metatypes, non-cdata) stays
   ** on the regular metamethod path below. */
-  if (tag == LUA_VNOTABLE && ttisfulluserdata(t) && ttisinteger(key)) {
+  if (tag == LUA_VNOTABLE && ttisfulluserdata(t)) {
     TValue *out = s2v(val);
-    if (luar_ffi_try_get(L, t, ivalue(key), out))
-      return ttypetag(out);
+    if (ttisinteger(key)) {
+      if (luar_ffi_try_get(L, t, ivalue(key), out))
+        return ttypetag(out);
+    }
+    else if (ttisstring(key)) {
+      if (luar_ffi_try_get_field(L, t, getstr(tsvalue(key)), out))
+        return ttypetag(out);
+    }
   }
 #endif
   for (loop = 0; loop < MAXTAGLOOP; loop++) {
@@ -357,9 +363,15 @@ void luaV_finishset (lua_State *L, const TValue *t, TValue *key,
   ** __newindex call.  Only values with direct Lua scalar conversions are
   ** handled; cdata scalars, strings, nil, bounds/NULL, 8-byte elements,
   ** aggregates, metatypes and non-cdata userdata use the regular path. */
-  if (hres == HNOTATABLE && ttisfulluserdata(t) && ttisinteger(key)) {
-    if (luar_ffi_try_set(L, t, ivalue(key), val))
-      return;
+  if (hres == HNOTATABLE && ttisfulluserdata(t)) {
+    if (ttisinteger(key)) {
+      if (luar_ffi_try_set(L, t, ivalue(key), val))
+        return;
+    }
+    else if (ttisstring(key)) {
+      if (luar_ffi_try_set_field(L, t, getstr(tsvalue(key)), val))
+        return;
+    }
   }
 #endif
   for (loop = 0; loop < MAXTAGLOOP; loop++) {

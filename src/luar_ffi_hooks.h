@@ -24,5 +24,9 @@ LUAI_FUNC int luar_ffi_try_get (lua_State *L, const TValue *t,
                                lua_Integer key, TValue *out);
 LUAI_FUNC int luar_ffi_try_set (lua_State *L, const TValue *t,
                                lua_Integer key, const TValue *v);
+LUAI_FUNC int luar_ffi_try_get_field (lua_State *L, const TValue *t,
+                                     const char *name, TValue *out);
+LUAI_FUNC int luar_ffi_try_set_field (lua_State *L, const TValue *t,
+                                     const char *name, const TValue *v);
 
 #endif

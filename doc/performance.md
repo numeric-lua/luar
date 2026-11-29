@@ -1,3 +1,10 @@
+> **0.246.0 cdata-field check (2026-11-28, development host).**
+> The same VM hooks now handle direct numeric struct/union fields and
+> pointer-to-struct fields (non-bitfield bool/enum/1/2/4-byte integer and
+> float/double).  On a two-field struct an interpreted 1M-iteration
+> read/write loop drops from 221.5/251.3 ms to 56.7/54.8 ms (3.9x/4.6x).
+> Bitfields, 8-byte, aggregate and missing fields stay on the regular path.
+>
 > **0.245.0 cdata-write check (2026-11-28, development host).**
 > The symmetric write fast path skips `__newindex` for Lua boolean/number
 > assignments to bool/enum/1/2/4-byte integer/float/double cdata array and

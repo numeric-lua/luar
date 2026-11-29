@@ -4,6 +4,23 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Changed
+
+- Numeric struct/union fields (direct or through a pointer-to-struct) take
+  the same VM fast path for non-bitfield bool/enum/1/2/4-byte integer and
+  float/double fields.  Bitfields, 8-byte fields, aggregate fields,
+  missing members and metatypes keep the regular field path.  An
+  interpreted 1M-iteration two-field read/write loop drops from
+  ~221/251 ms to ~57/55 ms.
+
+### Tests
+
+- `tests/ffi/318_cdata_fast_field.lua` covers numeric struct/union fields,
+  pointer-to-struct fields, bitfield/8-byte/aggregate fallbacks, dynamic
+  keys, NULL and missing-member errors and interpreted loop access.
+
 ## [0.245.0] — 2026-11-28
 
 ### Changed

@@ -366,6 +366,14 @@ aggregates, metatypes and non-cdata userdata keep the regular conversion
 and error path.  Interpreted 1M-element integer/double write loops drop
 from ~131/127 ms to ~26/25 ms.
 
+The same read/write hooks handle direct numeric struct/union fields and
+fields through a pointer-to-struct when the field is a non-bitfield
+`_Bool`, enum, 1/2/4-byte integer or 4/8-byte float.  Bitfields, 8-byte
+fields, aggregate fields, missing members, metatypes and non-cdata
+userdata keep the regular field path.  On a two-field struct an
+interpreted 1M-iteration read/write loop drops from ~221/251 ms to
+~57/55 ms (3.9x/4.6x).
+
 ### scalars, pointers, int64 and comparison semantics
 
 C conversions follow C truncation/width rules: `ffi.new("uint8_t", 300)`
