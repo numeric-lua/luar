@@ -109,6 +109,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `ffi.array_fill` writes a single scalar element directly to the
+  destination instead of allocating and copying a one-element pattern.
+
 - `ffi.array_fill` uses `memset` for a repeated numeric zero or boolean
   `false`, including zero cdata scalars and all-zero struct/union cdata;
   1M `double` zero fills take ~0.35 ms.
@@ -132,6 +135,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/373_array_fill_single.lua` covers direct one-element
+  int/double/bool fills, struct temp path and atomic conversion errors.
 - `tests/ffi/372_nested_base0.lua` covers cached key 0 across one/two-level
   anonymous structs, named fallback, anonymous unions and raw nested
   initializers.

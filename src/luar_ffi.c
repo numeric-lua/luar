@@ -3827,6 +3827,15 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     }
     L->top.p--;
   }
+  if (n == 1 && (elem->kind == CT_INT || elem->kind == CT_ENUM ||
+                 elem->kind == CT_BOOL || elem->kind == CT_FLOAT)) {
+    char *dst = (char *)base + off * esz;
+    lua_pushvalue(L, srcidx);
+    if (!ffi_try_set_value(elem, dst, s2v(L->top.p - 1)))
+      ffi_convert(L, S, elem, dst, lua_gettop(L), "array assignment");
+    L->top.p--;
+    return;
+  }
   {
     /* Convert the repeated value once, then copy the element pattern. */
     char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
