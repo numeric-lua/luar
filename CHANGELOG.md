@@ -109,6 +109,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `ffi.array_fill` detects Lua number/boolean zero sources through the
+  public type/value API instead of pushing the value on the Lua stack.
+
 - `ffi.array_fill` copies a one-element table holding an exact-CType
   aggregate cdata directly into the destination, skipping the atomic
   temporary buffer.

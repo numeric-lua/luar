@@ -3815,17 +3815,13 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     }
   }
   {
-    const TValue *sv;
-    lua_pushvalue(L, srcidx);
-    sv = s2v(L->top.p - 1);
-    if ((ttisinteger(sv) && ivalue(sv) == 0) ||
-        (ttisfloat(sv) && fltvalue(sv) == 0.0) ||
-        (ttisboolean(sv) && !ttistrue(sv))) {
-      L->top.p--;
+    int t = lua_type(L, srcidx);
+    int iszero = (t == LUA_TNUMBER && lua_tonumber(L, srcidx) == 0.0) ||
+                 (t == LUA_TBOOLEAN && !lua_toboolean(L, srcidx));
+    if (iszero) {
       memset((char *)base + off * esz, 0, n * esz);
       return;
     }
-    L->top.p--;
   }
   if (n == 1 && (elem->kind == CT_INT || elem->kind == CT_ENUM ||
                  elem->kind == CT_BOOL || elem->kind == CT_FLOAT)) {
