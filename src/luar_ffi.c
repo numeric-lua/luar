@@ -623,27 +623,30 @@ int ffi_convert (lua_State *L, FFIState *S, CType *ct, void *dst,
 
 /* lua_geti's integer fast path does not reach __index for an absent key;
 ** fall back to normal Lua indexing so initializer tables behave like t[k]. */
-static void init_geti (lua_State *L, int idx, lua_Integer key) {
-  lua_geti(L, idx, key);
-  if (!lua_isnil(L, -1))
-    return;
+static int init_has_index (lua_State *L, int idx) {
+  int hasidx = 0;
   if (lua_getmetatable(L, idx)) {
-    int hasidx;
     lua_getfield(L, -1, "__index");
     hasidx = !lua_isnil(L, -1);
     lua_pop(L, 2);              /* __index value and metatable */
-    if (hasidx) {
-      lua_pop(L, 1);            /* remove the nil from lua_geti */
-      lua_pushinteger(L, key);
-      lua_gettable(L, idx);
-    }
+  }
+  return hasidx;
+}
+
+
+static void init_geti (lua_State *L, int idx, lua_Integer key, int hasidx) {
+  lua_geti(L, idx, key);
+  if (lua_isnil(L, -1) && hasidx) {
+    lua_pop(L, 1);              /* remove the nil from lua_geti */
+    lua_pushinteger(L, key);
+    lua_gettable(L, idx);
   }
 }
 
 
-static int table_has_key (lua_State *L, int idx, lua_Integer key) {
+static int table_has_key (lua_State *L, int idx, lua_Integer key, int hasidx) {
   int has;
-  init_geti(L, idx, key);
+  init_geti(L, idx, key, hasidx);
   has = !lua_isnil(L, -1);
   lua_pop(L, 1);
   return has;
@@ -655,14 +658,15 @@ static void init_array_to (lua_State *L, FFIState *S, CType *ct,
                            const char *what) {
   CType *elem = ct->child;
   size_t esz = ffi_type_size(elem);
-  int base;
+  int base, hasidx;
   size_t pos = 0;
   if (esz == FFI_SIZE_UNKNOWN || esz == 0)
     luaL_error(L, "ffi: array element has unknown size");
   idx = lua_absindex(L, idx);
-  base = table_has_key(L, idx, 0) ? 0 : 1;
+  hasidx = init_has_index(L, idx);
+  base = table_has_key(L, idx, 0, hasidx) ? 0 : 1;
   for (;;) {
-    init_geti(L, idx, (lua_Integer)(base + (lua_Integer)pos));
+    init_geti(L, idx, (lua_Integer)(base + (lua_Integer)pos), hasidx);
     if (lua_isnil(L, -1)) {
       lua_pop(L, 1);
       break;
@@ -794,9 +798,10 @@ static void field_convert (lua_State *L, FFIState *S, CField *f, void *p,
 static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, int base, int *pos,
                             int allow_pos, const char *what) {
-  int did = 0;
+  int did = 0, hasidx;
   uint16_t i;
   idx = lua_absindex(L, idx);
+  hasidx = init_has_index(L, idx);
   for (i = 0; i < ct->nfields; i++) {
     CField *f = &ct->fields[i];
     int use_pos = allow_pos && (ct->kind != CT_UNION || i == 0);
@@ -814,7 +819,7 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
       continue;
     }
     if (use_pos) {
-      init_geti(L, idx, (lua_Integer)(base + *pos));
+      init_geti(L, idx, (lua_Integer)(base + *pos), hasidx);
       if (!lua_isnil(L, -1)) {
         (*pos)++;
         field_convert(L, S, f, (char *)dst + f->offset, -1, what);
@@ -842,10 +847,11 @@ static int init_struct_pos (lua_State *L, FFIState *S, CType *ct,
 
 static void init_struct_to (lua_State *L, FFIState *S, CType *ct,
                             void *dst, int idx, const char *what) {
-  int base, pos = 0;
+  int base, pos = 0, hasidx;
   int has0;
   idx = lua_absindex(L, idx);
-  init_geti(L, idx, 0);
+  hasidx = init_has_index(L, idx);
+  init_geti(L, idx, 0, hasidx);
   has0 = !lua_isnil(L, -1);
   lua_pop(L, 1);
   base = has0 ? 0 : 1;

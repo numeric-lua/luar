@@ -68,6 +68,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `ffi.new` initializers cache whether the source table has `__index`
+  once per array/struct instead of checking the metatable on every missing
+  numeric key.
+
 - `ffi.array_fill` converts a repeated number/boolean/cdata scalar once and
   doubles the resulting element pattern in place; 1M `int32_t` fills drop
   from ~6.7 ms to ~0.34 ms and 1M `double` fills from ~4.4 ms to ~0.60 ms
@@ -89,6 +93,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/352_init_metatable.lua`/`353_init_metatable_edges.lua`
+  exercise the cached `__index` decision across arrays, structs and nested
+  initializers.
 - `tests/ffi/353_init_metatable_edges.lua` covers metatables without
   `__index`, false values, missing struct fields and nested arrays.
 - `tests/ffi/352_init_metatable.lua` covers array, positional/named
