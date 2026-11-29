@@ -55,7 +55,7 @@ ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n])  -- bulk array/pointer -> Lua table (Luar extension)
-ffi.array_fill(a, src [, n [, off]]) -- bulk table/array -> array (Luar extension)
+ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
 ffi.array_iter(a [, n])     -- iterator over an array/pointer (Luar extension)
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
@@ -503,10 +503,11 @@ the same element conversions and keeps the source alive; it returns one
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
-`array_fill(a, src [, count [, offset]])` is the write-side counterpart:
-it copies `count` values from a Lua table or another numeric cdata array
-into array or pointer `a`, starting at the zero-based `offset` (default
-0).  Table values use the normal FFI assignment conversions, including
+`array_fill(a, src [, count [, dst_offset [, src_offset]]])` is the
+write-side counterpart: it copies `count` values from a Lua table or
+another numeric cdata array into array or pointer `a`, starting at the
+zero-based `dst_offset` (default 0) and reading `src` from the zero-based
+`src_offset` (default 0; table indexes start at 1).  Table values use the normal FFI assignment conversions, including
 cdata scalars.  Identical cdata elements are copied with `memmove`; other
 numeric scalar cdata elements are converted element by element with the
 same assignment rules (so `int32_t[]` can fill `double[]` and vice versa).
@@ -519,6 +520,7 @@ local a = ffi.new("double[4]")
 ffi.array_fill(a, {1.5, 2.5, 3.5}, 2, 1)   -- a[1], a[2]
 local src = ffi.new("double[2]", {4.5, 5.5})
 ffi.array_fill(a, src, 2, 0)               -- a[0], a[1]
+ffi.array_fill(a, {9, 8, 7}, 1, 3, 1)      -- a[3] = 8
 ```
 
 `array_numbers` is the numeric value-only form: it accepts the same

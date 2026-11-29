@@ -124,4 +124,47 @@ do
   H.eq(a[1], 42.0, "int64->double small")
 end
 
+do
+  local a = ffi.new("double[3]")
+  ffi.array_fill(a, {10, 20, 30, 40}, 2, 0, 1)
+  H.eq(a[0], 20.0, "table source offset first")
+  H.eq(a[1], 30.0, "table source offset second")
+  H.eq(a[2], 0.0, "table source offset tail")
+end
+
+do
+  local a = ffi.new("double[4]")
+  local src = ffi.new("double[3]", {1.5, 2.5, 3.5})
+  ffi.array_fill(a, src, nil, 1, 1)
+  H.eq(a[0], 0.0, "cdata source offset start")
+  H.eq(a[1], 2.5, "cdata source offset first")
+  H.eq(a[2], 3.5, "cdata source offset second")
+  H.eq(a[3], 0.0, "cdata source offset tail")
+end
+
+do
+  local a = ffi.new("double[3]")
+  local src = ffi.new("int32_t[4]", {1, 2, 3, 4})
+  ffi.array_fill(a, src, 2, 1, 1)
+  H.eq(a[1], 2.0, "mixed source offset first")
+  H.eq(a[2], 3.0, "mixed source offset second")
+  H.eq(a[0], 0.0, "mixed source offset start")
+end
+
+do
+  local a = ffi.new("int32_t[3]")
+  local src = ffi.new("int32_t[4]", {1, 2, 3, 4})
+  local p = ffi.cast("int32_t *", src)
+  ffi.array_fill(a, p, 2, 0, 2)
+  H.eq(a[0], 3, "pointer source offset first")
+  H.eq(a[1], 4, "pointer source offset second")
+  H.eq(a[2], 0, "pointer source offset tail")
+  H.raises(function () ffi.array_fill(a, src, 2, 0, 3) end,
+           "source range exceeds array")
+  H.raises(function () ffi.array_fill(a, {1, 2}, 2, 0, 1) end,
+           "source range exceeds table")
+  H.raises(function () ffi.array_fill(a, {1}, 1, 0, -1) end,
+           "source offset must be non%-negative")
+end
+
 print("ffi/321_array_fill ok")
