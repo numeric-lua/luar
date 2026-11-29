@@ -4028,6 +4028,21 @@ static int ffi_array_fill (lua_State *L) {
       lua_settop(L, 1);
       return 1;
     }
+    if (n == 1 && !hasidx &&
+        (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
+         elem->kind == CT_ARRAY)) {
+      CData *v;
+      char *dst = (char *)base + off * esz;
+      lua_geti(L, 2, (lua_Integer)soff + 1);
+      v = ffi_tocdata(L, -1);
+      if (v != NULL && (v->flags & CDATA_CTYPE) == 0 && v->ct == elem) {
+        memcpy(dst, value_addr(v), esz);
+        L->top.p--;
+        lua_settop(L, 1);
+        return 1;
+      }
+      L->top.p--;
+    }
     {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and

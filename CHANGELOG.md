@@ -109,6 +109,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `ffi.array_fill` copies a one-element table holding an exact-CType
+  aggregate cdata directly into the destination, skipping the atomic
+  temporary buffer.
+
 - `ffi.array_fill` writes a one-element table scalar directly to the
   destination for any table source, bypassing the temporary atomic buffer;
   invalid conversions still fail before writing.
@@ -139,6 +143,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/376_array_fill_table_aggregate.lua` covers struct/union/array
+  cdata table values, offsets and mismatched-type atomic errors.
 - `tests/ffi/374_array_fill_table_single.lua` and
   `375_array_fill_table_single_all.lua` cover one-element table scalar
   fills, metatables, cdata values, offsets and atomic errors.
