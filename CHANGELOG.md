@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Zero-length `ffi.array_fill` calls return the destination unchanged
+  without requiring a 1-byte destination for string sources or a
+  compatible cdata element type.
 - Empty ranges (`count == 0`) on NULL pointer sources no longer perform
   pointer arithmetic or dereference: `array_totable`, `array_number_table`,
   `array_iter`, `array_values`, `array_numbers`, `array_string` and
@@ -54,6 +57,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/343_array_fill_empty.lua` covers zero-length table, string,
+  cdata and scalar fills on NULL destinations and the skipped type checks.
 - `tests/ffi/342_array_null_empty.lua` covers zero-length NULL ranges
   across the materialising, iterator and string APIs plus the non-empty
   NULL errors.

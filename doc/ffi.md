@@ -528,7 +528,8 @@ CType is rejected even when the element sizes match; object pointers and
 `void *` remain interchangeable, matching C assignment.
 `count` defaults to the table or bounded source length; the destination
 range must fit the array, and a NULL pointer or an unconvertible value
-raises an error.  The call returns `a`:
+raises an error; a zero-length fill skips element-type and NULL checks and
+returns `a` unchanged.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
