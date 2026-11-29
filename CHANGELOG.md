@@ -132,6 +132,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/369_array_fill_fuzz.lua` drives deterministic randomized
+  scalar, table, lazy-default, offset and atomic-error fills.
 - `tests/ffi/368_struct_base0_single.lua` counts `__index` calls for
   struct/union zero-/one-based positional initializers and nested
   anonymous aggregates.
