@@ -597,3 +597,65 @@ differential/ASan/official suites green, and no trace installed for a shape
 that later needs an unmodelled Lua frame.  The additive
 `ffi.array_iter`/`ffi.array_totable` helpers remain the low-risk path for
 iterator and bulk-copy code while this work lands.
+
+### 13.1 TFOR bytecode and the first patch
+
+The generic-for layout in Lua 5.5 is:
+
+```
+  TFORPREP A Bx        ; swaps control/closing, jumps to TFORCALL
+body_start:
+  ...loop body...
+  TFORCALL A C         ; calls iterator(R[A], state, control), C results
+  TFORLOOP A Bx        ; if R[A+3] ~= nil, pc -= Bx -> body_start
+```
+
+`TFORPREP` reaches `TFORCALL` directly, so the first call happens before
+`body_start`.  On a backedge, `OP_TFORLOOP` calls `LUAR_JIT_HOT` with
+`backedge = pc - 1` and `target = off + 1 - Bx = body_start`; the range
+therefore contains the body **and** the trailing `TFORCALL`/`TFORLOOP`.
+J4's `record_loop` currently rejects `OP_TFORCALL` (the `default` arm in
+`src/luar_trace.c`), and J2's `try_compile` has no TFOR case; accepting
+`TFORLOOP` in the hot-loop switch is not enough.
+
+The smallest safe increment is not a full Lua-call tracer:
+
+1. **Root the TFOR loop in J4 with the trailing `TFORCALL` as a
+  `CALLEXIT`.**  Record `body_start..TFORCALL-1` as the native prefix,
+  emit `LUAR_IR_CALLEXIT` at the `TFORCALL` PC, and resume in the
+  interpreter.  A dedicated continuation must re-enter at `body_start`
+  only when `TFORLOOP` sees a non-nil control; this requires a TFOR
+  branch opcode or a guarded re-entry, not the existing linear
+  `CALLEXIT` continuation.  A first patch can support only the
+  **C-function iterator** case, where the call is known not to yield and
+  the result shape is fixed by the iterator metadata.
+2. **Alternatively, an interpreter C-iterator hook.**  Mark the
+  `ffi.array_iter`/`array_values` C closures and let `OP_TFORCALL` advance
+  their state directly, preserving the generic-for result slots.  This is
+  additive (no generic Lua calls), verifies the result/stack protocol in
+  isolation, and gives a measurable win for the new bulk APIs before the
+  J4 continuation work.  It does not close the luatorch gap.
+
+Do not extend `inline_leaf_call` to `next_value`/`reader` first: both have
+branches, a call to `canonical_double`, and captured upvalues; a
+zero-upvalue constant-arithmetic inliner cannot represent them.  The
+`callexit`/continuation path is the prerequisite.
+
+Guards and exits for either increment:
+
+- snapshot iterator/state/control slots and preserve the `TFORCALL` PC on
+  every exit; a mismatched iterator closure or upvalue must fall back to
+  the interpreter before the call;
+- `TFORLOOP` checks `R[A+3]` after the call; zero results must leave nil
+  and stop; a `false` value must continue;
+- stack growth, GC and errors can happen in the call; spill the canonical
+  stack and never keep a Lua frame in registers across the call;
+- a `yield`/`__close`/error exit must restore the exact PC and stack top.
+
+First test corpus: a C iterator with zero/one/many results, a Lua leaf
+iterator with captured numbers/tables, iterator rebinding, nil control,
+early break, error, and GC between iterations; then the existing
+`tests/consumer/luatorch.lua` and a `luafun` map/reduce script.  Exit
+criteria: native TFOR prefix for the C-iterator case with differential
+results, no regression on the 14-bench gate, and `tensor:iter` within
+3–5x of LuaJIT before claiming the Lua-closure case.
