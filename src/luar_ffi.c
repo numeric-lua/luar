@@ -3789,7 +3789,27 @@ static int ffi_array_fill (lua_State *L) {
       return luaL_error(L, "ffi.array_fill: source offset is too large");
     soff = (size_t)o;
   }
-  if (lua_type(L, 2) == LUA_TSTRING) {
+  if (lua_isnil(L, 2)) {
+    if (lua_isnoneornil(L, 3)) {
+      if (!bounded)
+        return luaL_error(L, "ffi.array_fill: count required for a pointer");
+      if ((uint64_t)off > (uint64_t)maxlen)
+        return luaL_error(L, "ffi.array_fill: range exceeds array");
+      n = maxlen - off;
+    }
+    else {
+      n = array_count(L, 3, maxlen, bounded, "array_fill");
+      if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
+        return luaL_error(L, "ffi.array_fill: range exceeds array");
+    }
+    if (n > (size_t)INT_MAX)
+      return luaL_error(L, "ffi.array_fill: count is too large");
+    if (n > 0 && base == NULL)
+      return luaL_error(L, "ffi.array_fill: NULL pointer");
+    if (n > 0)
+      memset((char *)base + off * esz, 0, n * esz);
+  }
+  else   if (lua_type(L, 2) == LUA_TSTRING) {
     const char *sp;
     size_t slen;
     sp = luaL_checklstring(L, 2, &slen);
@@ -4429,3 +4449,6 @@ LUALIB_API int luaopen_ffi (lua_State *L) {
   lua_remove(L, stateidx);
   return 1;
 }
+
+
+

@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_fill(a, nil [, count [, dst_offset]])` zero-fills the
+  destination element bytes, including structs, unions and pointers.
+
 - `ffi.array_cstring(a [, max [, offset]])` extracts the bytes before the
   first NUL from a bounded 1-byte integer array/pointer, never scanning
   past the array.
@@ -57,6 +60,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/344_array_fill_zero.lua` covers nil zero-fills for double,
+  int64, bool, pointers and structs, plus count/offset/NULL errors.
 - `tests/ffi/343_array_fill_empty.lua` covers zero-length table, string,
   cdata and scalar fills on NULL destinations and the skipped type checks.
 - `tests/ffi/342_array_null_empty.lua` covers zero-length NULL ranges

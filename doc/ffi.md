@@ -512,8 +512,9 @@ end of the range does).
 `array_fill(a, src [, count [, dst_offset [, src_offset]]])` is the
 write-side counterpart: it copies `count` values from a Lua table, a Lua
 string, another numeric cdata array, or repeats a Lua number/boolean or
-cdata scalar into array or pointer `a`, starting at the zero-based `dst_offset` (default 0)
-and reading `src` from the zero-based `src_offset` (default 0; table
+cdata scalar into array or pointer `a`; a `nil` source zero-fills the
+element bytes.  It starts at the zero-based `dst_offset` (default 0) and
+reads `src` from the zero-based `src_offset` (default 0; table
 indexes start at 1).  String sources are copied bytewise and require a
 1-byte integer destination; the default `count` copies the string bytes
 without its terminator, while an explicit count may include the trailing
