@@ -3826,6 +3826,12 @@ static int ffi_array_fill (lua_State *L) {
     if (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
         elem->kind == CT_ARRAY || elem->kind == CT_POINTER)
       same = (selem == elem);
+    /* C allows object-pointer <-> void-pointer copies; the address bits are
+    ** the same width and the destination type is the authoritative one. */
+    if (elem->kind == CT_POINTER && selem->kind == CT_POINTER &&
+        (elem->child == NULL || selem->child == NULL ||
+         elem->child->kind == CT_VOID || selem->child->kind == CT_VOID))
+      same = 1;
     if (lua_isnoneornil(L, 3)) {
       if (!sbounded)
         return luaL_error(L, "ffi.array_fill: count required for a pointer");

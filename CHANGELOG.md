@@ -23,7 +23,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `ffi.array_fill` rejects cdata sources whose struct, union, array or
   pointer element type differs from the destination, even when the sizes
-  match; the raw `memmove` path now requires the exact same CType.
+  match; the raw `memmove` path requires the exact same CType.  Object
+  pointers and `void *` stay interchangeable, as in C assignment.
 
 ### JIT
 
@@ -41,6 +42,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/331_aggregate_iter.lua` covers struct/union references,
   field access, pointer/offset slices, empty ranges, source lifetime and
   the numeric/totable rejections.
+- `tests/ffi/339_array_fill_void_ptr.lua` covers object-pointer/`void *`
+  copies in both directions, `char *`, incompatible `float *`/`int *` and
+  same-pointer copies.
 - `tests/ffi/338_array_fill_type_check.lua` covers same-size but
   different struct/union/array/pointer element types, plus the same-type
   copy path.
