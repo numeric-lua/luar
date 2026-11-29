@@ -4017,6 +4017,22 @@ static int ffi_array_fill (lua_State *L) {
       return 1;
     }
     array_fill_check_range(L, off, n, esz);
+    if (n == 1 && !hasidx &&
+        (elem->kind == CT_INT || elem->kind == CT_ENUM ||
+         elem->kind == CT_BOOL || elem->kind == CT_FLOAT)) {
+      TValue *v;
+      char *dst = (char *)base + off * esz;
+      lua_geti(L, 2, (lua_Integer)soff + 1);
+      v = s2v(L->top.p - 1);
+      if (ttisinteger(v) || ttisfloat(v) || ttisboolean(v)) {
+        if (ffi_try_set_value(elem, dst, v)) {
+          L->top.p--;
+          lua_settop(L, 1);
+          return 1;
+        }
+      }
+      L->top.p--;
+    }
     {
       /* Convert into a temporary buffer so a bad element leaves the
       ** destination untouched.  The userdata is anchored on the stack and
