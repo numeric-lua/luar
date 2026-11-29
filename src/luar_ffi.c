@@ -3639,15 +3639,29 @@ static int ffi_array_fill (lua_State *L) {
     int sbounded;
     CType *selem = array_view(L, src, "array_fill", &sbase, &smaxlen,
                               &sbounded);
-    if (selem->kind != elem->kind || selem->size != elem->size ||
-        selem->is_unsigned != elem->is_unsigned)
-      return luaL_error(L, "ffi.array_fill: incompatible source element type");
+    int same = (selem->kind == elem->kind && selem->size == elem->size &&
+                selem->is_unsigned == elem->is_unsigned);
     sn = array_count(L, 3, smaxlen, sbounded, "array_fill");
     if (bounded && ((uint64_t)off + (uint64_t)sn > (uint64_t)maxlen))
       return luaL_error(L, "ffi.array_fill: range exceeds array");
     if (sn > 0 && (base == NULL || sbase == NULL))
       return luaL_error(L, "ffi.array_fill: NULL pointer");
-    memmove((char *)base + off * esz, sbase, sn * esz);
+    if (same) {
+      memmove((char *)base + off * esz, sbase, sn * esz);
+    }
+    else {
+      int skind = array_kind(L, S, selem, "array_fill");
+      size_t sesz = ffi_type_size(selem);
+      for (i = 0; i < sn; i++) {
+        char *dp = (char *)base + (off + i) * esz;
+        if (!array_push_value(L, S, selem, skind,
+                              (const char *)sbase + i * sesz))
+          return luaL_error(L, "ffi.array_fill: unsupported source element");
+        if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
+          ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
+        L->top.p--;
+      }
+    }
   }
   lua_settop(L, 1);
   return 1;

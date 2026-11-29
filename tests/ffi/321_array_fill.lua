@@ -88,9 +88,40 @@ do
   ffi.array_fill(a, src, 2, 1)
   H.check(a[1] == ffi.new("int64_t", 1), "int64 cdata first")
   H.check(a[2] == ffi.new("int64_t", -2), "int64 cdata second")
-  H.raises(function ()
-    ffi.array_fill(a, ffi.new("int32_t[2]"))
-  end, "incompatible source element type")
+end
+
+do
+  local a = ffi.new("double[3]")
+  local src = ffi.new("int32_t[3]", {-1, 2, 3})
+  ffi.array_fill(a, src)
+  H.eq(a[0], -1.0, "int32->double first")
+  H.eq(a[1], 2.0, "int32->double second")
+  H.eq(a[2], 3.0, "int32->double third")
+end
+
+do
+  local a = ffi.new("int32_t[3]")
+  local src = ffi.new("double[3]", {1.9, -2.9, 3.1})
+  ffi.array_fill(a, src)
+  H.eq(a[0], 1, "double->int32 first")
+  H.eq(a[1], -2, "double->int32 negative")
+  H.eq(a[2], 3, "double->int32 third")
+end
+
+do
+  local a = ffi.new("int64_t[2]")
+  local src = ffi.new("double[2]", {1.5, -2.5})
+  ffi.array_fill(a, src)
+  H.check(a[0] == ffi.new("int64_t", 1), "double->int64 first")
+  H.check(a[1] == ffi.new("int64_t", -2), "double->int64 negative")
+end
+
+do
+  local a = ffi.new("double[2]")
+  local src = ffi.new("int64_t[2]", {-9000000000, 42})
+  ffi.array_fill(a, src)
+  H.eq(a[0], -9000000000.0, "int64->double large")
+  H.eq(a[1], 42.0, "int64->double small")
 end
 
 print("ffi/321_array_fill ok")

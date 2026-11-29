@@ -507,11 +507,12 @@ end of the range does).
 it copies `count` values from a Lua table or another numeric cdata array
 into array or pointer `a`, starting at the zero-based `offset` (default
 0).  Table values use the normal FFI assignment conversions, including
-cdata scalars; a cdata source must have the same element kind, size and
-signedness and is copied with `memmove`.  `count` defaults to the table or
-bounded source length; the destination range must fit the array, and a
-NULL pointer or an unconvertible value raises an error.  The call returns
-`a`:
+cdata scalars.  Identical cdata elements are copied with `memmove`; other
+numeric scalar cdata elements are converted element by element with the
+same assignment rules (so `int32_t[]` can fill `double[]` and vice versa).
+`count` defaults to the table or bounded source length; the destination
+range must fit the array, and a NULL pointer or an unconvertible value
+raises an error.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
