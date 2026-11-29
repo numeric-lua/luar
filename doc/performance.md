@@ -1,3 +1,9 @@
+> **0.260.1 width-guard fix (2026-11-29).**  The J4 TFOR entry now also
+> validates `ArrayIterState.width`; a trace recorded for `int32_t` cannot
+> silently read an `int16_t` array with 4-byte loads.  No performance
+> change; `jit/224` covers the int32 -> int16 reuse and the fuzzer drives
+> the J4 root across the randomized numeric kinds.
+>
 > **0.260.0 J4 signed-int64 TFOR check (2026-11-29, development host).**
 > `array_numbers` over signed `int64_t` is now a J4 TFOR root: the inline
 > step loads the full 64-bit integer and writes a Lua integer.  On 1M

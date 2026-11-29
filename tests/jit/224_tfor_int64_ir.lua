@@ -63,6 +63,21 @@ jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
 jit.on()
 H.eq(sum_unsigned(U, 4), want_u, "unsigned fallback exact")
 
+-- Trace reuse across widths: the int32 trace must reject an int16 state
+-- rather than read 4-byte elements with the recorded width.
+local function sum_values (a, n)
+  local s = 0
+  for v in ffi.array_values(a, n) do s = s + v end
+  return s
+end
+local W32 = ffi.new("int32_t[4]", {1, 2, 3, 4})
+local W16 = ffi.new("int16_t[4]", {10, 20, 30, 40})
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+H.eq(sum_values(W32, 4), 10, "width int32 trace")
+H.eq(sum_values(W16, 4), 100, "width int16 fallback")
+
 jit.flush()
 jit.opt.start("hotloop=56", "hotexit=10", "ir=0")
 jit.on()

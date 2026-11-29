@@ -4365,7 +4365,7 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         int width = (int)in->c;
         int a = (int)in->a;
         int dst = a + 3;
-        int mode_kind = mode | (kind << 8);
+        int mode_kind = mode | (kind << 8) | (width << 16);
         //| mov rax, qword [rsp]
         //| test rax, rax
         //| jnz >9

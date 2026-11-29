@@ -96,6 +96,21 @@ for trial = 1, 120 do
     H.eq(tsum, expect, "number_table sum " .. kind)
   end
 
+  -- Force the J4 TFOR root for the scalar numeric kinds.  Signed int64
+  -- array_numbers is inlined; int64 array_values stays a cdata fallback.
+  if kind ~= "bool" and n > 0 then
+    jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+    jit.on()
+    local ir_sum = 0
+    for v in ffi.array_numbers(a) do ir_sum = ir_sum + tonumber(v) end
+    H.eq(ir_sum, expect, "J4 numbers sum " .. kind)
+    local ir_vsum = 0
+    for v in ffi.array_values(a) do ir_vsum = ir_vsum + tonumber(v) end
+    H.eq(ir_vsum, expect, "J4 values sum " .. kind)
+    jit.opt.start("ir=0", "hotloop=56")
+    if was_on then jit.on() else jit.off() end
+  end
+
   -- Counts and the value-only prefix use the same range.
   local vp_count = 0
   for _ in ffi.array_values(a, prefix) do vp_count = vp_count + 1 end

@@ -4,6 +4,23 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.260.1] — 2026-11-29
+
+### Fixed
+
+- J4 TFOR validates the element width on every trace entry, not just the
+  kind.  A trace recorded for `int32_t` can be reused by the same Proto
+  for an `int16_t`/`int8_t` array; without the width guard the native step
+  would read the recorded width and could corrupt results.  A width
+  mismatch now exits safely to the interpreter.  `jit/224` covers an
+  int32 -> int16 reuse.
+
+### Tests
+
+- `tests/ffi/320_bulk_fuzz.lua` also drives `array_numbers`/
+  `array_values` through the J4 TFOR root for the randomized numeric
+  kinds, including signed int64 and the int64 cdata fallback.
+
 ## [0.260.0] — 2026-11-29
 
 ### Changed

@@ -507,6 +507,7 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
   const ArrayIterState *st;
   int mode = mode_kind & 0xff;
   int kind = (mode_kind >> 8) & 0xff;
+  int width = (mode_kind >> 16) & 0xff;
   if (nres < 1 || nres > 2 || !ttisCclosure(fv))
     return NULL;
   cl = clCvalue(fv);
@@ -523,7 +524,8 @@ void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres) {
   if (u->len < sizeof(ArrayIterState))
     return NULL;
   st = (const ArrayIterState *)getudatamem(u);
-  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind != kind)
+  if (st->magic != LUAR_ARRAY_ITER_MAGIC || st->kind != kind ||
+      st->width != width)
     return NULL;
   return (void *)st;
 }
