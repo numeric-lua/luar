@@ -3680,6 +3680,32 @@ static int ffi_array_fill (lua_State *L) {
     if (n > 0)
       memmove((char *)base + off * esz, sp + soff, n);
   }
+  else if (lua_type(L, 2) == LUA_TNUMBER ||
+           lua_type(L, 2) == LUA_TBOOLEAN) {
+    if (lua_isnoneornil(L, 3)) {
+      if (!bounded)
+        return luaL_error(L, "ffi.array_fill: count required for a pointer");
+      if ((uint64_t)off > (uint64_t)maxlen)
+        return luaL_error(L, "ffi.array_fill: range exceeds array");
+      n = maxlen - off;
+    }
+    else {
+      n = array_count(L, 3, maxlen, bounded, "array_fill");
+      if (bounded && ((uint64_t)off + (uint64_t)n > (uint64_t)maxlen))
+        return luaL_error(L, "ffi.array_fill: range exceeds array");
+    }
+    if (n > (size_t)INT_MAX)
+      return luaL_error(L, "ffi.array_fill: count is too large");
+    if (n > 0 && base == NULL)
+      return luaL_error(L, "ffi.array_fill: NULL pointer");
+    for (i = 0; i < n; i++) {
+      char *dp = (char *)base + (off + i) * esz;
+      lua_pushvalue(L, 2);
+      if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
+        ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
+      L->top.p--;
+    }
+  }
   else if (lua_type(L, 2) == LUA_TTABLE) {
     lua_Integer len = luaL_len(L, 2);
     if (len < 0)

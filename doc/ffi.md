@@ -506,10 +506,12 @@ end of the range does).
 
 `array_fill(a, src [, count [, dst_offset [, src_offset]]])` is the
 write-side counterpart: it copies `count` values from a Lua table, a Lua
-string, or another numeric cdata array into array or pointer `a`, starting
-at the zero-based `dst_offset` (default 0) and reading `src` from the
-zero-based `src_offset` (default 0; table indexes start at 1).  String
-sources are copied bytewise and require a 1-byte integer destination.  Table values use the normal FFI assignment conversions, including
+string, another numeric cdata array, or repeats a Lua number/boolean into
+array or pointer `a`, starting at the zero-based `dst_offset` (default 0)
+and reading `src` from the zero-based `src_offset` (default 0; table
+indexes start at 1).  String sources are copied bytewise and require a
+1-byte integer destination.  A repeated source defaults to the remaining
+destination length and requires an explicit `count` for a pointer.  Table values use the normal FFI assignment conversions, including
 cdata scalars.  Identical cdata elements are copied with `memmove`; other
 numeric scalar cdata elements are converted element by element with the
 same assignment rules (so `int32_t[]` can fill `double[]` and vice versa).
@@ -525,6 +527,8 @@ ffi.array_fill(a, src, 2, 0)               -- a[0], a[1]
 ffi.array_fill(a, {9, 8, 7}, 1, 3, 1)      -- a[3] = 8
 local s = ffi.new("char[4]")
 ffi.array_fill(s, "abc")                    -- NUL stays in the tail
+ffi.array_fill(a, 0.0)                      -- zero every element
+ffi.array_fill(a, true, 2, 1)               -- a[1], a[2] = true
 ```
 
 `array_numbers` is the numeric value-only form: it accepts the same

@@ -78,10 +78,11 @@ the runtime, while the Lua language surface follows upstream Lua.
   `ffi.array_numbers` and `ffi.array_number_table` accept an optional
   zero-based source offset, defaulting to the remaining length.
 - `ffi.array_fill(a, src [, count [, dst_offset [, src_offset]]])` copies
-  a Lua table, Lua string or numeric cdata array/pointer into a cdata
-  array or pointer in one C pass, with zero-based destination/source
-  offsets, bytewise string copies and normal assignment conversions
-  (including cdata-scalar table values and mixed numeric cdata widths).
+  a Lua table, Lua string or numeric cdata array/pointer, or repeats a
+  Lua number/boolean, into a cdata array or pointer in one C pass, with
+  zero-based destination/source offsets, bytewise string copies and normal
+  assignment conversions (including cdata-scalar table values and mixed
+  numeric cdata widths).
 
 ### JIT
 
