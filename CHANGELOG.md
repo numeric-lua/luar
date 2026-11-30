@@ -166,6 +166,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/388_array_step_fuzz.lua` drives deterministic forward/reverse
+  strided iter/values/numbers, materialisers and pointer sources.
 - `tests/ffi/384_array_step_ir.lua` covers strided J4 traces for
   values/iter/numbers and pointer sources.
 - `tests/ffi/387_array_reverse_default_offset.lua` covers the implicit
