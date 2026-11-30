@@ -479,11 +479,14 @@ pointer is used.
 
 `ffi.array_totable(a [, count [, offset [, step]]])` and
 `ffi.array_iter(a [, count [, offset [, step]]])` read a cdata array or
-pointer in one C pass, starting at the zero-based `offset` (default 0).
+pointer in one C pass, starting at the zero-based `offset` (default 0, or
+the last element when `step` is negative).
 All five bulk APIs accept any non-zero `step` (default 1), including
-negative strides for reverse materialisation and iteration.  `count`
-defaults to the number of strided elements remaining in the array (or
-before the offset for a negative stride).  J4 traces read the signed stride
+negative strides for reverse materialisation and iteration.  A negative
+step with an omitted offset starts at the last element; pointers require an
+explicit offset and count.  `count` defaults to the number of strided
+elements remaining in the array (or before the offset for a negative
+stride).  J4 traces read the signed stride
 from the iterator state, so reverse strided loops are traced as well.  `a` must be
 an owned cdata array (fixed or VLA) or a pointer:
 

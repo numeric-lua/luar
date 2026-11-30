@@ -3437,6 +3437,21 @@ static size_t array_offset (lua_State *L, int arg, size_t maxlen,
 }
 
 
+static size_t array_offset_for_step (lua_State *L, int arg, size_t maxlen,
+                                    int bounded, ptrdiff_t step,
+                                    const char *what) {
+  if (lua_isnoneornil(L, arg)) {
+    if (step >= 0)
+      return 0;
+    if (!bounded)
+      luaL_error(L, "ffi.%s: offset required for a negative pointer step",
+                 what);
+    return maxlen > 0 ? maxlen - 1 : 0;
+  }
+  return array_offset(L, arg, maxlen, bounded, what);
+}
+
+
 static size_t array_count_from (lua_State *L, int arg, size_t maxlen,
                                 int bounded, size_t off, const char *what) {
   lua_Integer n;
@@ -3589,8 +3604,9 @@ static int ffi_array_totable (lua_State *L) {
   int bounded;
   CType *elem = array_view(L, cd, "array_totable", &base, &maxlen, &bounded);
   int kind = array_kind(L, S, elem, "array_totable");
-  size_t off = array_offset(L, 3, maxlen, bounded, "array_totable");
   ptrdiff_t step = array_step_signed(L, 4, "array_totable");
+  size_t off = array_offset_for_step(L, 3, maxlen, bounded, step,
+                                     "array_totable");
   size_t n = array_count_signed(L, 2, maxlen, bounded, off, step,
                                 "array_totable");
   size_t esz = ffi_type_size(elem);
@@ -3736,8 +3752,8 @@ static int array_iter_create (lua_State *L, lua_CFunction next,
   if (numeric && (kind == LUAR_ARR_BOOL || kind == LUAR_ARR_AGG ||
                   kind == LUAR_ARR_PTR))
     luaL_error(L, "ffi.%s: non-scalar elements are not numeric", name);
-  off = array_offset(L, 3, maxlen, bounded, name);
   step = array_step_signed(L, 4, name);
+  off = array_offset_for_step(L, 3, maxlen, bounded, step, name);
   n = array_count_signed(L, 2, maxlen, bounded, off, step, name);
   esz = ffi_type_size(elem);
   ArrayIterState *st;
@@ -4209,8 +4225,9 @@ static int ffi_array_number_table (lua_State *L) {
     luaL_error(L, "ffi.array_number_table: bool elements are not numeric");
   if (kind == LUAR_ARR_AGG || kind == LUAR_ARR_PTR)
     luaL_error(L, "ffi.array_number_table: non-scalar elements are not numeric");
-  off = array_offset(L, 3, maxlen, bounded, "array_number_table");
   step = array_step_signed(L, 4, "array_number_table");
+  off = array_offset_for_step(L, 3, maxlen, bounded, step,
+                              "array_number_table");
   n = array_count_signed(L, 2, maxlen, bounded, off, step,
                          "array_number_table");
   esz = ffi_type_size(elem);

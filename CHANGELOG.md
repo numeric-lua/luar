@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- Negative-step bulk iterators and materialisers default the offset to the
+  last element, so a full reverse traversal needs no explicit offset;
+  pointers still require an explicit offset and count.
+
 - `ffi.array_iter`, `ffi.array_values` and `ffi.array_numbers` accept a
   non-zero signed `step`, including reverse iteration; strided loops run in
   the VM fast path and J4 traces read the signed stride from the state.
@@ -164,6 +168,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/ffi/384_array_step_ir.lua` covers strided J4 traces for
   values/iter/numbers and pointer sources.
+- `tests/ffi/387_array_reverse_default_offset.lua` covers the implicit
+  last-element offset for arrays and the explicit pointer requirement.
 - `tests/ffi/386_array_iter_reverse.lua` covers reverse iter/values/
   numbers, pointer sources, zero-step errors and the signed J4 trace.
 - `tests/ffi/385_array_totable_reverse.lua` covers negative strides,
