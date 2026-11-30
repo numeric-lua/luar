@@ -9,8 +9,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Added
 
 - `ffi.array_fill` accepts an optional signed source `step` for table,
-  string and cdata-array sources; a non-unit source step requires an
-  explicit count and combines with the destination step.
+  string and cdata-array sources; the count defaults to the strided source
+  capacity and combines with the destination step.
 
 - `ffi.array_fill` accepts an optional signed destination `step`, writing
   strided fills from scalar, string, table and cdata sources; non-unit
@@ -175,6 +175,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/393_array_fill_source_step_default.lua` covers default
+  strided source counts, negative sources and pointer/scalar errors.
 - `tests/ffi/392_array_fill_source_step.lua` covers strided table/string/
   cdata sources, negative source steps, double striding and atomic errors.
 - `tests/ffi/391_array_fill_step_fuzz.lua` drives randomized scalar,

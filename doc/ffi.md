@@ -568,9 +568,10 @@ sources, or to the source length for string/table/cdata sources; pointers
 still require an explicit count.  Negative steps with an omitted offset
 start at the last element, and all source kinds use the same atomic
 conversion rules.  A signed `src_step` (default 1) reads table/string/
-cdata-array source element `i` at `src_offset + i * src_step`; a non-unit
-source step requires an explicit `count` and is rejected for repeated
-scalar or `nil` sources.  The call returns `a`:
+cdata-array source element `i` at `src_offset + i * src_step`; the default
+count is the strided source capacity, while pointer sources still require
+an explicit count.  A source step is rejected for repeated scalar or
+`nil` sources.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")

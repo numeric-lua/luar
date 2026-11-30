@@ -3964,6 +3964,16 @@ static int ffi_array_cstring (lua_State *L) {
 }
 
 
+static size_t array_strided_capacity (size_t len, size_t off,
+                                       ptrdiff_t step) {
+  if (off >= len)
+    return 0;
+  if (step > 0)
+    return (len - 1 - off) / (size_t)step + 1;
+  return off / (size_t)(-step) + 1;
+}
+
+
 static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t esz, size_t off, size_t soff,
@@ -3987,9 +3997,6 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     if (n > (lua_Integer)INT_MAX)
       return luaL_error(L, "ffi.array_fill: count is too large");
   }
-  if (sstep != 1 && !hascount)
-    return luaL_error(L,
-                      "ffi.array_fill: count required with a source step");
   cap = 0;
   if (bounded && off < maxlen) {
     if (step > 0)
@@ -4013,7 +4020,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     if ((uint64_t)soff > (uint64_t)slen)
       return luaL_error(L, "ffi.array_fill: source range exceeds string");
     if (!hascount)
-      n = (lua_Integer)(slen - soff);
+      n = (lua_Integer)(sstep == 1 ? slen - soff
+                                   : array_strided_capacity(slen, soff, sstep));
     if (n > 0) {
       int64_t last = (int64_t)soff + (int64_t)(n - 1) * (int64_t)sstep;
       if (last < 0 || (uint64_t)last > (uint64_t)slen)
@@ -4045,7 +4053,9 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       else {
         if ((uint64_t)soff > (uint64_t)len)
           return luaL_error(L, "ffi.array_fill: source range exceeds table");
-        n = len - (lua_Integer)soff;
+        n = (lua_Integer)(sstep == 1 ? (size_t)len - soff
+                                     : array_strided_capacity(
+                                         (size_t)len, soff, sstep));
       }
     }
     else if (!hasidx || haslen) {
@@ -4069,7 +4079,9 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                             "ffi.array_fill: count required for a pointer");
         if ((uint64_t)soff > (uint64_t)smaxlen)
           return luaL_error(L, "ffi.array_fill: source range exceeds array");
-        n = (lua_Integer)(smaxlen - soff);
+        n = (lua_Integer)(sstep == 1 ? smaxlen - soff
+                                     : array_strided_capacity(
+                                         smaxlen, soff, sstep));
       }
       else if (sbounded && n > 0) {
         int64_t last = (int64_t)soff + (int64_t)(n - 1) * (int64_t)sstep;

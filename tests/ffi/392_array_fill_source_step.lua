@@ -42,13 +42,13 @@ end
 
 do
   local a = ffi.new("int[8]", {7, 7, 7, 7, 7, 7, 7, 7})
-  H.raises(function () ffi.array_fill(a, {1, 2}, nil, 0, 0, 1, 2) end,
-           "count required with a source step")
+  ffi.array_fill(a, {1, 2}, nil, 0, 0, 1, 2)
+  H.eq(a[0], 1, "source step default count")
   H.raises(function () ffi.array_fill(a, 1, 2, 0, 0, 1, 2) end,
            "source step requires an array source")
   H.raises(function () ffi.array_fill(a, {1, 0, "bad"}, 2, 0, 0, 1, 2) end,
            "cannot convert")
-  H.eq(a[0], 7, "source step error atomic")
+  H.eq(a[1], 7, "source step error atomic")
 end
 
 print("ffi/392_array_fill_source_step ok")
