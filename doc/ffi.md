@@ -56,8 +56,8 @@ ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n [, off [, step]]]) -- bulk array/pointer -> table
 ffi.array_fill(a, src [, n [, doff [, soff [, dstep [, sstep]]]]]) -- bulk table/array -> array
-ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
-ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
+ffi.array_string(a [, n [, off [, step]]]) -- bounded string from a 1-byte array
+ffi.array_cstring(a [, n [, off [, step]]]) -- NUL-terminated string from a 1-byte array
 ffi.array_iter(a [, n [, off [, step]]]) -- iterator over an array/pointer
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
@@ -586,11 +586,13 @@ ffi.array_fill(a, 0.0)                      -- zero every element
 ffi.array_fill(a, true, 2, 1)               -- a[1], a[2] = true
 ```
 
-`array_string(a [, count [, offset]])` extracts a Lua string from an array
-or pointer of 1-byte integers, starting at the zero-based `offset`.  It
-uses an explicit length (so embedded NULs are preserved and no terminator
-is appended); `count` defaults to the remaining array length, while a
-pointer requires it.  Other element types are rejected.
+`array_string(a [, count [, offset [, step]]])` extracts a Lua string from
+an array or pointer of 1-byte integers, starting at the zero-based `offset`.
+It uses an explicit length (so embedded NULs are preserved and no
+terminator is appended); `count` defaults to the remaining strided array
+length, while a pointer requires it.  A signed `step` samples every Nth
+byte; a negative step with an omitted offset starts at the last element.
+Other element types are rejected.
 
 ```lua
 local s = ffi.new("char[8]", "abc")
@@ -598,9 +600,9 @@ ffi.array_string(s, 3)        -- "abc"
 ffi.array_string(s, 2, 1)     -- "bc"
 ```
 
-`array_cstring(a [, max [, offset]])` is the NUL-terminated variant of
-`array_string`: it returns the bytes before the first NUL within the
-bounded range (or the whole range when no NUL is present).  A pointer
+`array_cstring(a [, max [, offset [, step]]])` is the NUL-terminated
+variant of `array_string`: it returns the strided bytes before the first NUL
+within the bounded range (or the whole range when no NUL is present).  A pointer
 requires `max`; arrays default to the remaining length, so extraction
 never scans past the array.
 

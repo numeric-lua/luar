@@ -3452,29 +3452,6 @@ static size_t array_offset_for_step (lua_State *L, int arg, size_t maxlen,
 }
 
 
-static size_t array_count_from (lua_State *L, int arg, size_t maxlen,
-                                int bounded, size_t off, const char *what) {
-  lua_Integer n;
-  if (lua_isnoneornil(L, arg)) {
-    if (!bounded) {
-      luaL_error(L, "ffi.%s: count required for a pointer", what);
-      return 0;
-    }
-    n = (lua_Integer)(maxlen - off);
-  }
-  else {
-    n = luaL_checkinteger(L, arg);
-    if (n < 0)
-      luaL_error(L, "ffi.%s: count must be non-negative", what);
-  }
-  if (bounded && (uint64_t)off + (uint64_t)n > (uint64_t)maxlen)
-    luaL_error(L, "ffi.%s: count exceeds array length", what);
-  if (n > (lua_Integer)INT_MAX)
-    luaL_error(L, "ffi.%s: count is too large", what);
-  return (size_t)n;
-}
-
-
 static ptrdiff_t array_step_signed (lua_State *L, int arg,
                                     const char *what) {
   lua_Integer step;
@@ -3797,22 +3774,34 @@ static int ffi_array_numbers (lua_State *L) {
 static int ffi_array_string (lua_State *L) {
   CData *cd = ffi_checkcdata(L, 1, "array_string");
   void *base;
-  size_t maxlen, esz, off, n;
+  size_t maxlen, esz, off, n, i;
+  ptrdiff_t step;
   int bounded;
   CType *elem = array_view(L, cd, "array_string", &base, &maxlen, &bounded);
   if (elem->kind != CT_INT || elem->size != 1)
     return luaL_error(L,
                       "ffi.array_string: 1-byte integer elements required");
   esz = ffi_type_size(elem);
-  off = array_offset(L, 3, maxlen, bounded, "array_string");
-  n = array_count_from(L, 2, maxlen, bounded, off, "array_string");
+  step = array_step_signed(L, 4, "array_string");
+  off = array_offset_for_step(L, 3, maxlen, bounded, step, "array_string");
+  n = array_count_signed(L, 2, maxlen, bounded, off, step, "array_string");
   if (n > 0 && base == NULL)
     return luaL_error(L, "ffi.array_string: NULL pointer");
   if (n == 0) {
     lua_pushliteral(L, "");
     return 1;
   }
-  lua_pushlstring(L, (const char *)base + off * esz, n);
+  if (step == 1)
+    lua_pushlstring(L, (const char *)base + off * esz, n);
+  else {
+    char *buf = (char *)lua_newuserdatauv(L, n, 0);
+    for (i = 0; i < n; i++)
+      buf[i] = *(char *)((char *)base +
+                         ((ptrdiff_t)off + (ptrdiff_t)i * step) *
+                           (ptrdiff_t)esz);
+    lua_pushlstring(L, buf, n);
+    lua_remove(L, -2);
+  }
   return 1;
 }
 
@@ -3936,30 +3925,48 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
 static int ffi_array_cstring (lua_State *L) {
   CData *cd = ffi_checkcdata(L, 1, "array_cstring");
   void *base;
-  size_t maxlen, esz, off, n, len;
+  size_t maxlen, esz, off, n, len, i;
   const char *p;
+  ptrdiff_t step;
   int bounded;
   CType *elem = array_view(L, cd, "array_cstring", &base, &maxlen, &bounded);
   if (elem->kind != CT_INT || elem->size != 1)
     return luaL_error(L,
                       "ffi.array_cstring: 1-byte integer elements required");
   esz = ffi_type_size(elem);
-  off = array_offset(L, 3, maxlen, bounded, "array_cstring");
-  n = array_count_from(L, 2, maxlen, bounded, off, "array_cstring");
+  step = array_step_signed(L, 4, "array_cstring");
+  off = array_offset_for_step(L, 3, maxlen, bounded, step, "array_cstring");
+  n = array_count_signed(L, 2, maxlen, bounded, off, step, "array_cstring");
   if (n > 0 && base == NULL)
     return luaL_error(L, "ffi.array_cstring: NULL pointer");
   if (n == 0) {
     lua_pushliteral(L, "");
     return 1;
   }
-  p = (const char *)base + off * esz;
-  len = n;
-  if (n > 0) {
-    const char *z = (const char *)memchr(p, '\0', n);
-    if (z != NULL)
-      len = (size_t)(z - p);
+  if (step == 1) {
+    p = (const char *)base + off * esz;
+    len = n;
+    if (n > 0) {
+      const char *z = (const char *)memchr(p, '\0', n);
+      if (z != NULL)
+        len = (size_t)(z - p);
+    }
+    lua_pushlstring(L, p, len);
   }
-  lua_pushlstring(L, p, len);
+  else {
+    char *buf = (char *)lua_newuserdatauv(L, n, 0);
+    len = 0;
+    for (i = 0; i < n; i++) {
+      char c = *(char *)((char *)base +
+                         ((ptrdiff_t)off + (ptrdiff_t)i * step) *
+                           (ptrdiff_t)esz);
+      if (c == '\0')
+        break;
+      buf[len++] = c;
+    }
+    lua_pushlstring(L, buf, len);
+    lua_remove(L, -2);
+  }
   return 1;
 }
 

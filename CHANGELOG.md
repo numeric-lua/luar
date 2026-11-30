@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_string` and `ffi.array_cstring` accept a signed `step`,
+  sampling strided bytes with the usual default count and reverse-offset
+  rules.
+
 - A negative `array_fill` source step defaults the source offset to the
   last element for table/string/cdata arrays, mirroring reverse
   destination fills.
@@ -179,6 +183,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/396_array_string_step.lua` covers strided string/cstring
+  extraction, reverse defaults, NUL stopping and pointer errors.
 - `tests/ffi/395_array_fill_source_step_fuzz.lua` drives randomized
   table/string/cdata strided sources, reverse defaults and pointer errors.
 - `tests/ffi/394_array_fill_source_reverse_offset.lua` covers implicit
