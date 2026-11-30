@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- A negative `array_fill` source step defaults the source offset to the
+  last element for table/string/cdata arrays, mirroring reverse
+  destination fills.
+
 - `ffi.array_fill` accepts an optional signed source `step` for table,
   string and cdata-array sources; the count defaults to the strided source
   capacity and combines with the destination step.
@@ -175,6 +179,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/394_array_fill_source_reverse_offset.lua` covers implicit
+  last-element source offsets, pointer errors and combined reverse strides.
 - `tests/ffi/393_array_fill_source_step_default.lua` covers default
   strided source counts, negative sources and pointer/scalar errors.
 - `tests/ffi/392_array_fill_source_step.lua` covers strided table/string/

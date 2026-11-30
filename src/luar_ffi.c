@@ -4017,6 +4017,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
   }
   else if (t == LUA_TSTRING) {
     sp = luaL_checklstring(L, 2, &slen);
+    if (lua_isnoneornil(L, 5) && sstep < 0)
+      soff = slen > 0 ? slen - 1 : 0;
     if ((uint64_t)soff > (uint64_t)slen)
       return luaL_error(L, "ffi.array_fill: source range exceeds string");
     if (!hascount)
@@ -4047,6 +4049,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       len = luaL_len(L, 2);
     if (len < 0)
       return luaL_error(L, "ffi.array_fill: invalid table length");
+    if (lua_isnoneornil(L, 5) && sstep < 0)
+      soff = len > 0 ? (size_t)len - 1 : 0;
     if (!hascount) {
       if (hasidx && !haslen)
         n = bounded ? (lua_Integer)cap : -2;
@@ -4073,6 +4077,12 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     sesz = ffi_type_size(selem);
     if (csrc->ct->kind == CT_ARRAY || csrc->ct->kind == CT_POINTER) {
       cdata_array = 1;
+      if (lua_isnoneornil(L, 5) && sstep < 0) {
+        if (!sbounded)
+          return luaL_error(L,
+                            "ffi.array_fill: source offset required for a negative pointer step");
+        soff = smaxlen > 0 ? smaxlen - 1 : 0;
+      }
       if (!hascount) {
         if (!sbounded)
           return luaL_error(L,
