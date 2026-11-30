@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `ffi.array_fill` accepts an optional signed destination `step`, writing
+  strided fills from scalar, string, table and cdata sources; a non-unit
+  step requires an explicit count and table/data conversions stay atomic.
+
 - Negative-step bulk iterators and materialisers default the offset to the
   last element, so a full reverse traversal needs no explicit offset;
   pointers still require an explicit offset and count.
@@ -166,6 +170,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/390_array_fill_step.lua` covers strided scalar/table/string/
+  nil fills, negative steps, range errors and atomicity.
 - `tests/ffi/389_array_step_ir_fuzz.lua` compares randomized signed-step
   JIT values/iter/numbers and pointer loops against the interpreter.
 - `tests/ffi/388_array_step_fuzz.lua` drives deterministic forward/reverse

@@ -55,7 +55,7 @@ ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n [, off [, step]]]) -- bulk array/pointer -> table
-ffi.array_fill(a, src [, n [, doff [, soff]]]) -- bulk table/array -> array
+ffi.array_fill(a, src [, n [, doff [, soff [, step]]]]) -- bulk table/array -> array
 ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
 ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
 ffi.array_iter(a [, n [, off [, step]]]) -- iterator over an array/pointer
@@ -521,7 +521,8 @@ step, applies the same element conversions and keeps the source alive; it return
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
-`array_fill(a, src [, count [, dst_offset [, src_offset]]])` is the
+`array_fill(a, src [, count [, dst_offset [, src_offset [, dst_step]]]])`
+is the
 write-side counterpart: it copies `count` values from a Lua table, a Lua
 string, another numeric cdata array, or repeats a Lua number/boolean or
 cdata scalar into array or pointer `a`; a `nil` source zero-fills the
@@ -560,7 +561,11 @@ defaults to the table or bounded source length; the destination range must
 fit the array, and a NULL pointer or an unconvertible value raises an
 error; a zero-length fill (including an empty table source) skips source
 type/range/offset and NULL checks (only the destination offset is bounded)
-and returns `a` unchanged.  The call returns `a`:
+and returns `a` unchanged.  A signed `dst_step` (default 1) writes
+element `i` at `dst_offset + i * dst_step`; a non-unit step requires an
+explicit `count`.  Negative steps with an omitted offset start at the last
+element, and all source kinds use the same atomic conversion rules.  The
+call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
