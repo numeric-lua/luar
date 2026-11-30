@@ -37,9 +37,31 @@ do
 end
 
 do
+  local a = ffi.new("int[7]")
+  ffi.array_fill(a, 9, nil, 0, 0, 2)
+  local want = {9, 0, 9, 0, 9, 0, 9}
+  for i = 0, 6 do H.eq(a[i], want[i + 1], "default scalar step " .. i) end
+  local b = ffi.new("int[7]")
+  ffi.array_fill(b, {1, 2, 3, 4}, nil, 0, 0, 2)
+  local twant = {1, 0, 2, 0, 3, 0, 4}
+  for i = 0, 6 do H.eq(b[i], twant[i + 1], "default table step " .. i) end
+  local s = ffi.new("char[6]")
+  ffi.array_fill(s, "abc", nil, 0, 0, 2)
+  H.eq(s[0], string.byte("a"), "default string first")
+  H.eq(s[2], string.byte("b"), "default string second")
+  H.eq(s[4], string.byte("c"), "default string third")
+
+  local c = ffi.new("int[5]", {7, 7, 7, 7, 7})
+  ffi.array_fill(c, nil, nil, 0, 0, 2)
+  H.eq(c[0], 0, "default nil first")
+  H.eq(c[4], 0, "default nil last")
+end
+
+do
   local a = ffi.new("int[4]", {7, 7, 7, 7})
-  H.raises(function () ffi.array_fill(a, 1, nil, 0, 0, 2) end,
-           "count required with a step")
+  local p = ffi.cast("int *", a)
+  H.raises(function () ffi.array_fill(p, 1, nil, 0, 0, 2) end,
+           "count required for a pointer")
   H.raises(function () ffi.array_fill(a, {1, "bad"}, 2, 0, 0, 2) end,
            "cannot convert")
   H.eq(a[0], 7, "stride table error atomic")

@@ -3968,15 +3968,111 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t esz, size_t off, size_t soff,
                                 ptrdiff_t step) {
-  lua_Integer n;
-  size_t nn, i;
-  int t;
-  if (lua_isnoneornil(L, 3))
-    return luaL_error(L, "ffi.array_fill: count required with a step");
-  n = luaL_checkinteger(L, 3);
-  if (n < 0)
-    return luaL_error(L, "ffi.array_fill: count must be non-negative");
-  if (n > (lua_Integer)INT_MAX)
+  lua_Integer n = -1;
+  int hascount = !lua_isnoneornil(L, 3);
+  int t = lua_type(L, 2);
+  int cdata_array = 0;
+  size_t cap, nn, i;
+  const char *sp = NULL;
+  size_t slen = 0;
+  CData *csrc = NULL;
+  void *sbase = NULL;
+  size_t smaxlen = 0, sesz = 0;
+  int sbounded = 0;
+  CType *selem = NULL;
+  if (hascount) {
+    n = luaL_checkinteger(L, 3);
+    if (n < 0)
+      return luaL_error(L, "ffi.array_fill: count must be non-negative");
+    if (n > (lua_Integer)INT_MAX)
+      return luaL_error(L, "ffi.array_fill: count is too large");
+  }
+  cap = 0;
+  if (bounded && off < maxlen) {
+    if (step > 0)
+      cap = (maxlen - 1 - off) / (size_t)step + 1;
+    else
+      cap = off / (size_t)(-step) + 1;
+  }
+  if (t == LUA_TNIL) {
+    if (soff != 0)
+      return luaL_error(L,
+                        "ffi.array_fill: source offset requires an array source");
+    if (!hascount) {
+      if (!bounded)
+        return luaL_error(L,
+                          "ffi.array_fill: count required for a pointer");
+      n = (lua_Integer)cap;
+    }
+  }
+  else if (t == LUA_TSTRING) {
+    sp = luaL_checklstring(L, 2, &slen);
+    if ((uint64_t)soff > (uint64_t)slen)
+      return luaL_error(L, "ffi.array_fill: source range exceeds string");
+    if (!hascount)
+      n = (lua_Integer)(slen - soff);
+    if ((uint64_t)soff + (uint64_t)n > (uint64_t)slen + 1)
+      return luaL_error(L, "ffi.array_fill: source range exceeds string");
+  }
+  else if (t == LUA_TNUMBER || t == LUA_TBOOLEAN) {
+    if (!hascount) {
+      if (!bounded)
+        return luaL_error(L,
+                          "ffi.array_fill: count required for a pointer");
+      n = (lua_Integer)cap;
+    }
+  }
+  else if (t == LUA_TTABLE) {
+    int hasidx = init_has_index(L, 2);
+    int haslen = hasidx ? init_has_metafield(L, 2, "__len") : 0;
+    lua_Integer len = 0;
+    if (!hasidx || haslen || !hascount)
+      len = luaL_len(L, 2);
+    if (len < 0)
+      return luaL_error(L, "ffi.array_fill: invalid table length");
+    if (!hascount) {
+      if (hasidx && !haslen)
+        n = bounded ? (lua_Integer)cap : -2;
+      else {
+        if ((uint64_t)soff > (uint64_t)len)
+          return luaL_error(L, "ffi.array_fill: source range exceeds table");
+        n = len - (lua_Integer)soff;
+      }
+    }
+    else if (!hasidx || haslen) {
+      lua_Integer l = luaL_len(L, 2);
+      if ((uint64_t)soff + (uint64_t)n > (uint64_t)l)
+        return luaL_error(L, "ffi.array_fill: source range exceeds table");
+    }
+  }
+  else {
+    csrc = ffi_checkcdata(L, 2, "array_fill");
+    selem = array_view(L, csrc, "array_fill", &sbase, &smaxlen, &sbounded);
+    sesz = ffi_type_size(selem);
+    if (selem->kind == CT_ARRAY || selem->kind == CT_POINTER) {
+      cdata_array = 1;
+      if (!hascount) {
+        if (!sbounded)
+          return luaL_error(L,
+                            "ffi.array_fill: count required for a pointer");
+        if ((uint64_t)soff > (uint64_t)smaxlen)
+          return luaL_error(L, "ffi.array_fill: source range exceeds array");
+        n = (lua_Integer)(smaxlen - soff);
+      }
+      else if (sbounded &&
+               (uint64_t)soff + (uint64_t)n > (uint64_t)smaxlen)
+        return luaL_error(L, "ffi.array_fill: source range exceeds array");
+    }
+    else if (!hascount) {
+      if (!bounded)
+        return luaL_error(L,
+                          "ffi.array_fill: count required for a pointer");
+      n = (lua_Integer)cap;
+    }
+  }
+  if (n == -2)
+    return luaL_error(L, "ffi.array_fill: count required for a pointer");
+  if (n < 0 || n > (lua_Integer)INT_MAX)
     return luaL_error(L, "ffi.array_fill: count is too large");
   nn = (size_t)n;
   if (nn == 0) {
@@ -3992,29 +4088,22 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     return luaL_error(L, "ffi.array_fill: NULL pointer");
   if (esz != 0 && nn > SIZE_MAX / esz)
     return luaL_error(L, "ffi.array_fill: count is too large");
-  t = lua_type(L, 2);
   if (t == LUA_TNIL) {
-    if (soff != 0)
-      return luaL_error(L,
-                        "ffi.array_fill: source offset requires an array source");
     for (i = 0; i < nn; i++)
-      memset((char *)base + ((ptrdiff_t)off + (ptrdiff_t)i * step) * (ptrdiff_t)esz, 0, esz);
+      memset((char *)base +
+               ((ptrdiff_t)off + (ptrdiff_t)i * step) * (ptrdiff_t)esz,
+             0, esz);
     return 1;
   }
   if (t == LUA_TSTRING) {
-    const char *sp;
-    size_t slen;
-    sp = luaL_checklstring(L, 2, &slen);
     if (elem->kind != CT_INT || elem->size != 1)
       return luaL_error(L,
                         "ffi.array_fill: string source requires a char array");
-    if ((uint64_t)soff > (uint64_t)slen)
-      return luaL_error(L, "ffi.array_fill: source range exceeds string");
-    if ((uint64_t)soff + (uint64_t)nn > (uint64_t)slen + 1)
-      return luaL_error(L, "ffi.array_fill: source range exceeds string");
     for (i = 0; i < nn; i++) {
       char c = (soff + i < slen) ? sp[soff + i] : '\0';
-      memcpy((char *)base + ((ptrdiff_t)off + (ptrdiff_t)i * step) * (ptrdiff_t)esz, &c, 1);
+      memcpy((char *)base +
+               ((ptrdiff_t)off + (ptrdiff_t)i * step) * (ptrdiff_t)esz,
+             &c, 1);
     }
     return 1;
   }
@@ -4025,18 +4114,6 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       array_fill_scalar(L, S, elem, tmp, nn, 1, 0, esz, 2, soff);
     }
     else if (t == LUA_TTABLE) {
-      int hasidx = init_has_index(L, 2);
-      int haslen = hasidx ? init_has_metafield(L, 2, "__len") : 0;
-      lua_Integer len = 0;
-      if (!hasidx) {
-        len = luaL_len(L, 2);
-        if (len < 0)
-          return luaL_error(L, "ffi.array_fill: invalid table length");
-        if ((uint64_t)soff + (uint64_t)nn > (uint64_t)len)
-          return luaL_error(L, "ffi.array_fill: source range exceeds table");
-      }
-      else if (haslen && (uint64_t)soff + (uint64_t)nn > (uint64_t)luaL_len(L, 2))
-        return luaL_error(L, "ffi.array_fill: source range exceeds table");
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
       for (i = 0; i < nn; i++) {
         lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
@@ -4046,14 +4123,7 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
         L->top.p--;
       }
     }
-    else {
-      CData *src = ffi_checkcdata(L, 2, "array_fill");
-      void *sbase;
-      size_t smaxlen;
-      int sbounded;
-      CType *selem = array_view(L, src, "array_fill", &sbase, &smaxlen,
-                                &sbounded);
-      size_t sesz = ffi_type_size(selem);
+    else if (cdata_array) {
       int same = (selem->kind == elem->kind && selem->size == elem->size &&
                   selem->is_unsigned == elem->is_unsigned);
       if (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
@@ -4063,23 +4133,18 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
           (elem->child == NULL || selem->child == NULL ||
            elem->child->kind == CT_VOID || selem->child->kind == CT_VOID))
         same = 1;
-      if (selem->kind == CT_ARRAY || selem->kind == CT_POINTER) {
-        if (sbounded && (uint64_t)soff + (uint64_t)nn > (uint64_t)smaxlen)
-          return luaL_error(L, "ffi.array_fill: source range exceeds array");
-        if (sbase == NULL)
-          return luaL_error(L, "ffi.array_fill: NULL pointer");
-        if (!same)
-          return luaL_error(L,
-                            "ffi.array_fill: incompatible source element type");
-        tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
-        for (i = 0; i < nn; i++)
-          memcpy(tmp + i * esz,
-                 (char *)sbase + (soff + i) * sesz, esz);
-      }
-      else {
-        tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
-        array_fill_scalar(L, S, elem, tmp, nn, 1, 0, esz, 2, soff);
-      }
+      if (sbase == NULL)
+        return luaL_error(L, "ffi.array_fill: NULL pointer");
+      if (!same)
+        return luaL_error(L,
+                          "ffi.array_fill: incompatible source element type");
+      tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
+      for (i = 0; i < nn; i++)
+        memcpy(tmp + i * esz, (char *)sbase + (soff + i) * sesz, esz);
+    }
+    else {
+      tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
+      array_fill_scalar(L, S, elem, tmp, nn, 1, 0, esz, 2, soff);
     }
     for (i = 0; i < nn; i++)
       memcpy((char *)base +

@@ -9,8 +9,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Added
 
 - `ffi.array_fill` accepts an optional signed destination `step`, writing
-  strided fills from scalar, string, table and cdata sources; a non-unit
-  step requires an explicit count and table/data conversions stay atomic.
+  strided fills from scalar, string, table and cdata sources; non-unit
+  steps default the count to the destination slots or source length, and
+  table/data conversions stay atomic.
 
 - Negative-step bulk iterators and materialisers default the offset to the
   last element, so a full reverse traversal needs no explicit offset;

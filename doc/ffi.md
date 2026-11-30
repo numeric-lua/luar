@@ -562,9 +562,12 @@ fit the array, and a NULL pointer or an unconvertible value raises an
 error; a zero-length fill (including an empty table source) skips source
 type/range/offset and NULL checks (only the destination offset is bounded)
 and returns `a` unchanged.  A signed `dst_step` (default 1) writes
-element `i` at `dst_offset + i * dst_step`; a non-unit step requires an
-explicit `count`.  Negative steps with an omitted offset start at the last
-element, and all source kinds use the same atomic conversion rules.  The
+element `i` at `dst_offset + i * dst_step`.  A non-unit step defaults
+`count` to the number of strided destination slots for repeated/nil/scalar
+sources, or to the source length for string/table/cdata sources; pointers
+still require an explicit count.  Negative steps with an omitted offset
+start at the last element, and all source kinds use the same atomic
+conversion rules.  The
 call returns `a`:
 
 ```lua
