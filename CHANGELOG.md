@@ -179,6 +179,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/395_array_fill_source_step_fuzz.lua` drives randomized
+  table/string/cdata strided sources, reverse defaults and pointer errors.
 - `tests/ffi/394_array_fill_source_reverse_offset.lua` covers implicit
   last-element source offsets, pointer errors and combined reverse strides.
 - `tests/ffi/393_array_fill_source_step_default.lua` covers default
