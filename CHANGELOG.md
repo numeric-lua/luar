@@ -171,6 +171,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/391_array_fill_step_fuzz.lua` drives randomized scalar,
+  table, nil and string strided fills with positive/negative steps and
+  atomic errors.
 - `tests/ffi/390_array_fill_step.lua` covers strided scalar/table/string/
   nil fills, negative steps, range errors and atomicity.
 - `tests/ffi/389_array_step_ir_fuzz.lua` compares randomized signed-step
