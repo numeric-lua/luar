@@ -3967,7 +3967,7 @@ static int ffi_array_cstring (lua_State *L) {
 static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t esz, size_t off, size_t soff,
-                                ptrdiff_t step) {
+                                ptrdiff_t step, ptrdiff_t sstep) {
   lua_Integer n = -1;
   int hascount = !lua_isnoneornil(L, 3);
   int t = lua_type(L, 2);
@@ -3987,6 +3987,9 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     if (n > (lua_Integer)INT_MAX)
       return luaL_error(L, "ffi.array_fill: count is too large");
   }
+  if (sstep != 1 && !hascount)
+    return luaL_error(L,
+                      "ffi.array_fill: count required with a source step");
   cap = 0;
   if (bounded && off < maxlen) {
     if (step > 0)
@@ -3995,9 +3998,9 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       cap = off / (size_t)(-step) + 1;
   }
   if (t == LUA_TNIL) {
-    if (soff != 0)
+    if (soff != 0 || sstep != 1)
       return luaL_error(L,
-                        "ffi.array_fill: source offset requires an array source");
+                        "ffi.array_fill: source offset/step requires an array source");
     if (!hascount) {
       if (!bounded)
         return luaL_error(L,
@@ -4011,10 +4014,16 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       return luaL_error(L, "ffi.array_fill: source range exceeds string");
     if (!hascount)
       n = (lua_Integer)(slen - soff);
-    if ((uint64_t)soff + (uint64_t)n > (uint64_t)slen + 1)
-      return luaL_error(L, "ffi.array_fill: source range exceeds string");
+    if (n > 0) {
+      int64_t last = (int64_t)soff + (int64_t)(n - 1) * (int64_t)sstep;
+      if (last < 0 || (uint64_t)last > (uint64_t)slen)
+        return luaL_error(L, "ffi.array_fill: source range exceeds string");
+    }
   }
   else if (t == LUA_TNUMBER || t == LUA_TBOOLEAN) {
+    if (sstep != 1)
+      return luaL_error(L,
+                        "ffi.array_fill: source step requires an array source");
     if (!hascount) {
       if (!bounded)
         return luaL_error(L,
@@ -4041,15 +4050,18 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     }
     else if (!hasidx || haslen) {
       lua_Integer l = luaL_len(L, 2);
-      if ((uint64_t)soff + (uint64_t)n > (uint64_t)l)
-        return luaL_error(L, "ffi.array_fill: source range exceeds table");
+      if (n > 0) {
+        int64_t last = (int64_t)soff + (int64_t)(n - 1) * (int64_t)sstep;
+        if (last < 0 || last >= l)
+          return luaL_error(L, "ffi.array_fill: source range exceeds table");
+      }
     }
   }
   else {
     csrc = ffi_checkcdata(L, 2, "array_fill");
     selem = array_view(L, csrc, "array_fill", &sbase, &smaxlen, &sbounded);
     sesz = ffi_type_size(selem);
-    if (selem->kind == CT_ARRAY || selem->kind == CT_POINTER) {
+    if (csrc->ct->kind == CT_ARRAY || csrc->ct->kind == CT_POINTER) {
       cdata_array = 1;
       if (!hascount) {
         if (!sbounded)
@@ -4059,9 +4071,11 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
           return luaL_error(L, "ffi.array_fill: source range exceeds array");
         n = (lua_Integer)(smaxlen - soff);
       }
-      else if (sbounded &&
-               (uint64_t)soff + (uint64_t)n > (uint64_t)smaxlen)
-        return luaL_error(L, "ffi.array_fill: source range exceeds array");
+      else if (sbounded && n > 0) {
+        int64_t last = (int64_t)soff + (int64_t)(n - 1) * (int64_t)sstep;
+        if (last < 0 || (uint64_t)last >= (uint64_t)smaxlen)
+          return luaL_error(L, "ffi.array_fill: source range exceeds array");
+      }
     }
     else if (!hascount) {
       if (!bounded)
@@ -4069,6 +4083,9 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                           "ffi.array_fill: count required for a pointer");
       n = (lua_Integer)cap;
     }
+    else if (sstep != 1)
+      return luaL_error(L,
+                        "ffi.array_fill: source step requires an array source");
   }
   if (n == -2)
     return luaL_error(L, "ffi.array_fill: count required for a pointer");
@@ -4100,7 +4117,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       return luaL_error(L,
                         "ffi.array_fill: string source requires a char array");
     for (i = 0; i < nn; i++) {
-      char c = (soff + i < slen) ? sp[soff + i] : '\0';
+      ptrdiff_t si = (ptrdiff_t)soff + (ptrdiff_t)i * sstep;
+      char c = (si < (ptrdiff_t)slen) ? sp[si] : '\0';
       memcpy((char *)base +
                ((ptrdiff_t)off + (ptrdiff_t)i * step) * (ptrdiff_t)esz,
              &c, 1);
@@ -4116,7 +4134,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     else if (t == LUA_TTABLE) {
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
       for (i = 0; i < nn; i++) {
-        lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
+        lua_geti(L, 2,
+                 (lua_Integer)((ptrdiff_t)soff + (ptrdiff_t)i * sstep) + 1);
         if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
           ffi_convert(L, S, elem, tmp + i * esz,
                       lua_gettop(L), "array assignment");
@@ -4140,7 +4159,10 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                           "ffi.array_fill: incompatible source element type");
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
       for (i = 0; i < nn; i++)
-        memcpy(tmp + i * esz, (char *)sbase + (soff + i) * sesz, esz);
+        memcpy(tmp + i * esz,
+               (char *)sbase +
+                 ((ptrdiff_t)soff + (ptrdiff_t)i * sstep) * (ptrdiff_t)sesz,
+               esz);
     }
     else {
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
@@ -4166,6 +4188,7 @@ static int ffi_array_fill (lua_State *L) {
   esz = ffi_type_size(elem);
   {
     ptrdiff_t step = array_step_signed(L, 6, "array_fill");
+    ptrdiff_t sstep = array_step_signed(L, 7, "array_fill");
     off = array_offset_for_step(L, 4, maxlen, bounded, step,
                                 "array_fill");
     if (!lua_isnoneornil(L, 5)) {
@@ -4177,13 +4200,13 @@ static int ffi_array_fill (lua_State *L) {
         return luaL_error(L, "ffi.array_fill: source offset is too large");
       soff = (size_t)o;
     }
-    if (step != 1) {
+    if (step != 1 || sstep != 1) {
       if (!lua_isnoneornil(L, 3) && luaL_checkinteger(L, 3) == 0) {
         lua_settop(L, 1);
         return 1;
       }
       return ffi_array_fill_step(L, S, elem, base, maxlen, bounded, esz,
-                                 off, soff, step);
+                                 off, soff, step, sstep);
     }
   }
   if (!lua_isnoneornil(L, 3) && luaL_checkinteger(L, 3) == 0) {

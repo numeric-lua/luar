@@ -55,7 +55,7 @@ ffi.string(ptr [, len])     -- Lua string from char pointer/array
 ffi.copy(dst, src [, len])  -- memcpy-like copy
 ffi.fill(dst, len [, c])    -- memset-like fill
 ffi.array_totable(a [, n [, off [, step]]]) -- bulk array/pointer -> table
-ffi.array_fill(a, src [, n [, doff [, soff [, step]]]]) -- bulk table/array -> array
+ffi.array_fill(a, src [, n [, doff [, soff [, dstep [, sstep]]]]]) -- bulk table/array -> array
 ffi.array_string(a [, n [, off]]) -- bounded string from a 1-byte array
 ffi.array_cstring(a [, n [, off]]) -- NUL-terminated string from a 1-byte array
 ffi.array_iter(a [, n [, off [, step]]]) -- iterator over an array/pointer
@@ -521,7 +521,7 @@ step, applies the same element conversions and keeps the source alive; it return
 value per iteration, so a `false` element does not stop the loop (only the
 end of the range does).
 
-`array_fill(a, src [, count [, dst_offset [, src_offset [, dst_step]]]])`
+`array_fill(a, src [, count [, dst_offset [, src_offset [, dst_step [, src_step]]]]])`
 is the
 write-side counterpart: it copies `count` values from a Lua table, a Lua
 string, another numeric cdata array, or repeats a Lua number/boolean or
@@ -567,8 +567,10 @@ element `i` at `dst_offset + i * dst_step`.  A non-unit step defaults
 sources, or to the source length for string/table/cdata sources; pointers
 still require an explicit count.  Negative steps with an omitted offset
 start at the last element, and all source kinds use the same atomic
-conversion rules.  The
-call returns `a`:
+conversion rules.  A signed `src_step` (default 1) reads table/string/
+cdata-array source element `i` at `src_offset + i * src_step`; a non-unit
+source step requires an explicit `count` and is rejected for repeated
+scalar or `nil` sources.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
