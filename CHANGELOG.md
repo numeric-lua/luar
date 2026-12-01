@@ -203,6 +203,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/408_array_fill_table_cdata_matrix.lua` compares table-provided
+  cdata scalars with direct cdata sources across all numeric type pairs.
 - `tests/ffi/407_array_fill_table_cdata_bounds.lua` covers cdata scalars
   inside contiguous/strided table sources with overflow/NaN/truncation.
 - `tests/ffi/406_array_fill_scalar_bounds.lua` covers bounded repeated
