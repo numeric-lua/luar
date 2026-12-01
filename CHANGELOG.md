@@ -183,6 +183,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/400_array_fill_string_cdata_step_fuzz.lua` drives dual
+  strides with string/cdata sources and source-range atomic errors.
 - `tests/ffi/399_array_fill_reverse_default_offset.lua` covers implicit
   last-element destination offsets for scalar/table/string/cdata fills.
 - `tests/ffi/398_array_fill_dual_step_fuzz.lua` drives randomized
