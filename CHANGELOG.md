@@ -60,6 +60,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Contiguous `ffi.array_fill` cdata-array conversions now use the same
+  bounded float-to-integer conversion as strided fills, removing the
+  remaining undefined C cast for out-of-range values and NaN.
+
 - Strided `ffi.array_fill` float-to-integer conversions clamp out-of-range
   values and NaN to zero instead of invoking undefined C casts.
 
@@ -189,6 +193,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/403_array_fill_contiguous_bounds.lua` covers the same bounds
+  and normal conversions on contiguous cdata-array fills.
 - `tests/ffi/402_array_fill_float_bounds.lua` covers overflow, NaN and
   in-range truncation for signed/unsigned strided conversions.
 - `tests/ffi/401_array_fill_strided_convert.lua` covers integer/float/bool

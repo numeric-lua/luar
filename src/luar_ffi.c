@@ -4553,17 +4553,14 @@ static int ffi_array_fill (lua_State *L) {
               (char *)sbase + soff * esz, sn * esz);
     }
     else {
-      int skind = array_kind(L, S, selem, "array_fill");
       size_t sesz = ffi_type_size(selem);
-      for (i = 0; i < sn; i++) {
-        char *dp = (char *)base + (off + i) * esz;
-        if (!array_push_value(L, S, selem, skind,
-                              (const char *)sbase + (soff + i) * sesz))
-          return luaL_error(L, "ffi.array_fill: unsupported source element");
-        if (!ffi_try_set_value(elem, dp, s2v(L->top.p - 1)))
-          ffi_convert(L, S, elem, dp, lua_gettop(L), "array assignment");
-        L->top.p--;
-      }
+      if (!array_scalar_kind(elem) || !array_scalar_kind(selem))
+        return luaL_error(L,
+                          "ffi.array_fill: incompatible source element type");
+      for (i = 0; i < sn; i++)
+        array_convert_scalar(
+          elem, (char *)base + (off + i) * esz, selem,
+          (const char *)sbase + (soff + i) * sesz);
     }
   }
   lua_settop(L, 1);

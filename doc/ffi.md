@@ -576,8 +576,8 @@ A source step is rejected for repeated scalar or `nil` sources.
 Strided cdata-array sources follow the same numeric scalar conversions as
 contiguous fills (integer/float/boolean); aggregate and pointer sources
 still require an identical CType.  Float-to-integer conversions outside the
-destination range (including NaN) produce zero on the strided path instead
-of relying on an undefined C cast.  The call returns `a`:
+destination range (including NaN) produce zero instead of relying on an
+undefined C cast.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
