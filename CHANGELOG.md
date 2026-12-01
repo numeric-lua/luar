@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- Strided cdata-array sources in `ffi.array_fill` convert numeric scalar
+  elements (integer/float/boolean) with the same rules as contiguous fills.
+
 - `ffi.array_string` and `ffi.array_cstring` accept a signed `step`,
   sampling strided bytes with the usual default count and reverse-offset
   rules.
@@ -183,6 +186,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/401_array_fill_strided_convert.lua` covers integer/float/bool
+  conversions and incompatible aggregate errors in strided sources.
 - `tests/ffi/400_array_fill_string_cdata_step_fuzz.lua` drives dual
   strides with string/cdata sources and source-range atomic errors.
 - `tests/ffi/399_array_fill_reverse_default_offset.lua` covers implicit

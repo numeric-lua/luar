@@ -572,7 +572,10 @@ cdata-array source element `i` at `src_offset + i * src_step`; the default
 count is the strided source capacity, while pointer sources still require
 an explicit count.  A negative source step with an omitted `src_offset`
 starts at the last source element (pointers require an explicit offset).
-A source step is rejected for repeated scalar or `nil` sources.  The call returns `a`:
+A source step is rejected for repeated scalar or `nil` sources.
+Strided cdata-array sources follow the same numeric scalar conversions as
+contiguous fills (integer/float/boolean); aggregate and pointer sources
+still require an identical CType.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")

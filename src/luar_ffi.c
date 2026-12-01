@@ -3981,6 +3981,93 @@ static size_t array_strided_capacity (size_t len, size_t off,
 }
 
 
+static int array_scalar_kind (CType *ct) {
+  return ct->kind == CT_INT || ct->kind == CT_ENUM ||
+         ct->kind == CT_BOOL || ct->kind == CT_FLOAT;
+}
+
+
+static void array_convert_scalar (CType *dst, char *d,
+                                  CType *src, const char *sp) {
+  int dk = dst->kind;
+  if (dk == CT_BOOL) {
+    int truth;
+    if (src->kind == CT_FLOAT && src->size == 4) {
+      float f;
+      memcpy(&f, sp, sizeof(f));
+      truth = f != 0.0f;
+    }
+    else if (src->kind == CT_FLOAT) {
+      double v;
+      memcpy(&v, sp, sizeof(v));
+      truth = v != 0.0;
+    }
+    else if (src->is_unsigned)
+      truth = ffi_load_uint(sp, src->size) != 0;
+    else
+      truth = ffi_load_int(sp, src->size) != 0;
+    ffi_store_uint(d, dst->size, (uint64_t)(truth != 0));
+    return;
+  }
+  if (src->kind == CT_FLOAT) {
+    double v;
+    if (src->size == 4) {
+      float f;
+      memcpy(&f, sp, sizeof(f));
+      v = (double)f;
+    }
+    else
+      memcpy(&v, sp, sizeof(v));
+    if (dk == CT_FLOAT) {
+      if (dst->size == 4) {
+        float f = (float)v;
+        memcpy(d, &f, sizeof(f));
+      }
+      else
+        memcpy(d, &v, sizeof(v));
+    }
+    else if (dst->is_unsigned)
+      ffi_store_uint(d, dst->size, (uint64_t)v);
+    else
+      ffi_store_int(d, dst->size, (int64_t)v);
+    return;
+  }
+  if (src->is_unsigned) {
+    uint64_t v = ffi_load_uint(sp, src->size);
+    if (dk == CT_FLOAT) {
+      double dbl = (double)v;
+      if (dst->size == 4) {
+        float f = (float)dbl;
+        memcpy(d, &f, sizeof(f));
+      }
+      else
+        memcpy(d, &dbl, sizeof(dbl));
+    }
+    else if (dst->is_unsigned)
+      ffi_store_uint(d, dst->size, v);
+    else
+      ffi_store_int(d, dst->size, (int64_t)v);
+    return;
+  }
+  {
+    int64_t v = ffi_load_int(sp, src->size);
+    if (dk == CT_FLOAT) {
+      double dbl = (double)v;
+      if (dst->size == 4) {
+        float f = (float)dbl;
+        memcpy(d, &f, sizeof(f));
+      }
+      else
+        memcpy(d, &dbl, sizeof(dbl));
+    }
+    else if (dst->is_unsigned)
+      ffi_store_uint(d, dst->size, (uint64_t)v);
+    else
+      ffi_store_int(d, dst->size, v);
+  }
+}
+
+
 static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t esz, size_t off, size_t soff,
@@ -4183,15 +4270,25 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
         same = 1;
       if (sbase == NULL)
         return luaL_error(L, "ffi.array_fill: NULL pointer");
-      if (!same)
+      if (!same && !(array_scalar_kind(elem) &&
+                     array_scalar_kind(selem)))
         return luaL_error(L,
                           "ffi.array_fill: incompatible source element type");
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
-      for (i = 0; i < nn; i++)
-        memcpy(tmp + i * esz,
-               (char *)sbase +
-                 ((ptrdiff_t)soff + (ptrdiff_t)i * sstep) * (ptrdiff_t)sesz,
-               esz);
+      if (same) {
+        for (i = 0; i < nn; i++)
+          memcpy(tmp + i * esz,
+                 (char *)sbase +
+                   ((ptrdiff_t)soff + (ptrdiff_t)i * sstep) * (ptrdiff_t)sesz,
+                 esz);
+      }
+      else {
+        for (i = 0; i < nn; i++)
+          array_convert_scalar(
+            elem, tmp + i * esz, selem,
+            (const char *)sbase +
+              ((ptrdiff_t)soff + (ptrdiff_t)i * sstep) * (ptrdiff_t)sesz);
+      }
     }
     else {
       tmp = (char *)lua_newuserdatauv(L, nn * esz, 0);
