@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Strided `ffi.array_fill` float-to-integer conversions clamp out-of-range
+  values and NaN to zero instead of invoking undefined C casts.
+
 - A one-element aggregate table source in `ffi.array_fill` is read once
   even with `__index`; exact-CType cdata copies directly, other values use
   a one-element temporary buffer instead of re-reading the source.
@@ -186,6 +189,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/402_array_fill_float_bounds.lua` covers overflow, NaN and
+  in-range truncation for signed/unsigned strided conversions.
 - `tests/ffi/401_array_fill_strided_convert.lua` covers integer/float/bool
   conversions and incompatible aggregate errors in strided sources.
 - `tests/ffi/400_array_fill_string_cdata_step_fuzz.lua` drives dual

@@ -3987,6 +3987,20 @@ static int array_scalar_kind (CType *ct) {
 }
 
 
+static int64_t array_float_to_i64 (double v) {
+  if (!(v >= -9223372036854775808.0 && v < 9223372036854775808.0))
+    return 0;
+  return (int64_t)v;
+}
+
+
+static uint64_t array_float_to_u64 (double v) {
+  if (!(v >= 0.0 && v < 18446744073709551616.0))
+    return 0;
+  return (uint64_t)v;
+}
+
+
 static void array_convert_scalar (CType *dst, char *d,
                                   CType *src, const char *sp) {
   int dk = dst->kind;
@@ -4027,9 +4041,9 @@ static void array_convert_scalar (CType *dst, char *d,
         memcpy(d, &v, sizeof(v));
     }
     else if (dst->is_unsigned)
-      ffi_store_uint(d, dst->size, (uint64_t)v);
+      ffi_store_uint(d, dst->size, array_float_to_u64(v));
     else
-      ffi_store_int(d, dst->size, (int64_t)v);
+      ffi_store_int(d, dst->size, array_float_to_i64(v));
     return;
   }
   if (src->is_unsigned) {
