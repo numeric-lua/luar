@@ -197,6 +197,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/405_array_fill_convert_matrix.lua` checks every pair among
+  signed/unsigned integers, floats and bool for contiguous/strided parity.
 - `tests/ffi/404_array_fill_integer_wrap.lua` covers signed/unsigned width
   truncation, 64-bit narrowing and float/bool conversions.
 - `tests/ffi/403_array_fill_contiguous_bounds.lua` covers the same bounds
