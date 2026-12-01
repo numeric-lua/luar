@@ -4001,6 +4001,19 @@ static int ffi_array_cstring (lua_State *L) {
 }
 
 
+static void array_set_from_lua (lua_State *L, FFIState *S, CType *elem,
+                               char *dst, int idx) {
+  CData *src = ffi_tocdata(L, idx);
+  if (src != NULL && (src->flags & CDATA_CTYPE) == 0 &&
+      array_scalar_kind(elem) && array_scalar_kind(src->ct)) {
+    array_convert_scalar(elem, dst, src->ct, value_addr(src));
+    return;
+  }
+  if (!ffi_try_set_value(elem, dst, s2v(L->top.p - 1)))
+    ffi_convert(L, S, elem, dst, idx, "array assignment");
+}
+
+
 static size_t array_strided_capacity (size_t len, size_t off,
                                        ptrdiff_t step) {
   if (off >= len)
@@ -4304,9 +4317,7 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       for (i = 0; i < nn; i++) {
         lua_geti(L, 2,
                  (lua_Integer)((ptrdiff_t)soff + (ptrdiff_t)i * sstep) + 1);
-        if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
-          ffi_convert(L, S, elem, tmp + i * esz,
-                      lua_gettop(L), "array assignment");
+        array_set_from_lua(L, S, elem, tmp + i * esz, lua_gettop(L));
         L->top.p--;
       }
     }
@@ -4496,8 +4507,7 @@ static int ffi_array_fill (lua_State *L) {
          elem->kind == CT_POINTER)) {
       char *dst = (char *)base + off * esz;
       lua_geti(L, 2, (lua_Integer)soff + 1);
-      if (!ffi_try_set_value(elem, dst, s2v(L->top.p - 1)))
-        ffi_convert(L, S, elem, dst, lua_gettop(L), "array assignment");
+      array_set_from_lua(L, S, elem, dst, lua_gettop(L));
       L->top.p--;
       lua_settop(L, 1);
       return 1;
@@ -4529,9 +4539,7 @@ static int ffi_array_fill (lua_State *L) {
       char *tmp = (char *)lua_newuserdatauv(L, n * esz, 0);
       for (i = 0; i < n; i++) {
         lua_geti(L, 2, (lua_Integer)(soff + i) + 1);
-        if (!ffi_try_set_value(elem, tmp + i * esz, s2v(L->top.p - 1)))
-          ffi_convert(L, S, elem, tmp + i * esz,
-                      lua_gettop(L), "array assignment");
+        array_set_from_lua(L, S, elem, tmp + i * esz, lua_gettop(L));
         L->top.p--;
       }
       memmove((char *)base + off * esz, tmp, n * esz);

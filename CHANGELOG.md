@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Table sources containing cdata scalar values use the same bounded
+  integer/float conversions as direct cdata sources in `ffi.array_fill`.
+
 - Repeated cdata scalar sources in `ffi.array_fill` use the same bounded
   integer/float conversion rules as cdata-array sources.
 
@@ -200,6 +203,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/407_array_fill_table_cdata_bounds.lua` covers cdata scalars
+  inside contiguous/strided table sources with overflow/NaN/truncation.
 - `tests/ffi/406_array_fill_scalar_bounds.lua` covers bounded repeated
   cdata scalar conversions and aggregate repeats.
 - `tests/ffi/405_array_fill_convert_matrix.lua` checks every pair among
