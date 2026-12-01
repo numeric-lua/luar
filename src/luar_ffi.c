@@ -3987,6 +3987,18 @@ static int array_scalar_kind (CType *ct) {
 }
 
 
+static void array_store_int_bits (CType *dst, char *d, uint64_t bits) {
+  size_t bytes = dst->size;
+  uint64_t mask = (bytes >= 8) ? ~(uint64_t)0
+                               : (((uint64_t)1 << (bytes * 8)) - 1);
+  bits &= mask;
+  if (!dst->is_unsigned && bytes < 8 &&
+      (bits & ((uint64_t)1 << (bytes * 8 - 1))))
+    bits |= ~mask;
+  ffi_store_uint(d, bytes, bits);
+}
+
+
 static int64_t array_float_to_i64 (double v) {
   if (!(v >= -9223372036854775808.0 && v < 9223372036854775808.0))
     return 0;
@@ -4041,9 +4053,9 @@ static void array_convert_scalar (CType *dst, char *d,
         memcpy(d, &v, sizeof(v));
     }
     else if (dst->is_unsigned)
-      ffi_store_uint(d, dst->size, array_float_to_u64(v));
+      array_store_int_bits(dst, d, array_float_to_u64(v));
     else
-      ffi_store_int(d, dst->size, array_float_to_i64(v));
+      array_store_int_bits(dst, d, (uint64_t)array_float_to_i64(v));
     return;
   }
   if (src->is_unsigned) {
@@ -4057,10 +4069,8 @@ static void array_convert_scalar (CType *dst, char *d,
       else
         memcpy(d, &dbl, sizeof(dbl));
     }
-    else if (dst->is_unsigned)
-      ffi_store_uint(d, dst->size, v);
     else
-      ffi_store_int(d, dst->size, (int64_t)v);
+      array_store_int_bits(dst, d, v);
     return;
   }
   {
@@ -4074,10 +4084,8 @@ static void array_convert_scalar (CType *dst, char *d,
       else
         memcpy(d, &dbl, sizeof(dbl));
     }
-    else if (dst->is_unsigned)
-      ffi_store_uint(d, dst->size, (uint64_t)v);
     else
-      ffi_store_int(d, dst->size, v);
+      array_store_int_bits(dst, d, (uint64_t)v);
   }
 }
 

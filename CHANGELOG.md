@@ -60,6 +60,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Integer-to-integer cdata-array fills truncate to the destination width
+  and sign-extend signed destinations deterministically, avoiding
+  implementation-defined casts.
+
 - Contiguous `ffi.array_fill` cdata-array conversions now use the same
   bounded float-to-integer conversion as strided fills, removing the
   remaining undefined C cast for out-of-range values and NaN.
@@ -193,6 +197,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/404_array_fill_integer_wrap.lua` covers signed/unsigned width
+  truncation, 64-bit narrowing and float/bool conversions.
 - `tests/ffi/403_array_fill_contiguous_bounds.lua` covers the same bounds
   and normal conversions on contiguous cdata-array fills.
 - `tests/ffi/402_array_fill_float_bounds.lua` covers overflow, NaN and
