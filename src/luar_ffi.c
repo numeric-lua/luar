@@ -3814,6 +3814,11 @@ static void array_fill_check_range (lua_State *L, size_t off, size_t n,
 }
 
 
+static int array_scalar_kind (CType *ct);
+static void array_convert_scalar (CType *dst, char *d,
+                                  CType *src, const char *sp);
+
+
 static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
                                 void *base, size_t maxlen, int bounded,
                                 size_t off, size_t esz, int srcidx,
@@ -3879,6 +3884,31 @@ static void array_fill_scalar (lua_State *L, FFIState *S, CType *elem,
     if (iszero) {
       memset((char *)base + off * esz, 0, n * esz);
       return;
+    }
+  }
+  {
+    CData *raw = ffi_tocdata(L, srcidx);
+    if (raw != NULL && (raw->flags & CDATA_CTYPE) == 0 &&
+        array_scalar_kind(elem) && array_scalar_kind(raw->ct)) {
+      char *dst = (char *)base + off * esz;
+      if (n == 1) {
+        array_convert_scalar(elem, dst, raw->ct, value_addr(raw));
+        return;
+      }
+      {
+        char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
+        size_t done = 1;
+        array_convert_scalar(elem, tmp, raw->ct, value_addr(raw));
+        memcpy(dst, tmp, esz);
+        while (done < n) {
+          size_t chunk = done;
+          if (chunk > n - done)
+            chunk = n - done;
+          memcpy(dst + done * esz, dst, chunk * esz);
+          done += chunk;
+        }
+        return;
+      }
     }
   }
   if (n == 1 && (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||

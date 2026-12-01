@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Repeated cdata scalar sources in `ffi.array_fill` use the same bounded
+  integer/float conversion rules as cdata-array sources.
+
 - Integer-to-integer cdata-array fills truncate to the destination width
   and sign-extend signed destinations deterministically, avoiding
   implementation-defined casts.
@@ -197,6 +200,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/406_array_fill_scalar_bounds.lua` covers bounded repeated
+  cdata scalar conversions and aggregate repeats.
 - `tests/ffi/405_array_fill_convert_matrix.lua` checks every pair among
   signed/unsigned integers, floats and bool for contiguous/strided parity.
 - `tests/ffi/404_array_fill_integer_wrap.lua` covers signed/unsigned width

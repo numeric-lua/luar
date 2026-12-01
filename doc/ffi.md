@@ -578,7 +578,8 @@ contiguous fills (integer/float/boolean); aggregate and pointer sources
 still require an identical CType.  Float-to-integer conversions outside the
 destination range (including NaN) produce zero instead of relying on an
 undefined C cast.  Integer-to-integer scalar conversions truncate to the
-destination width and sign-extend signed destinations deterministically.  The call returns `a`:
+destination width and sign-extend signed destinations deterministically.
+The same bounded rules apply to repeated cdata scalar sources.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
