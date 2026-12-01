@@ -183,6 +183,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/397_array_string_step_fuzz.lua` drives randomized strided
+  string/cstring extraction, reverse defaults, NUL stops and errors.
 - `tests/ffi/396_array_string_step.lua` covers strided string/cstring
   extraction, reverse defaults, NUL stopping and pointer errors.
 - `tests/ffi/395_array_fill_source_step_fuzz.lua` drives randomized
