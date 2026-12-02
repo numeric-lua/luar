@@ -203,6 +203,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/410_array_fill_lazy_step.lua` covers lazy `__index` table
+  sources combined with destination/source steps and authoritative `__len`.
 - `tests/ffi/409_array_fill_table_cdata_extremes.lua` checks extreme
   integer cdata values in table fills against direct cdata sources.
 - `tests/ffi/408_array_fill_table_cdata_matrix.lua` compares table-provided
