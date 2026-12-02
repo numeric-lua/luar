@@ -4323,6 +4323,29 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       L->top.p--;
       return 1;
     }
+    if (t == LUA_TTABLE && !init_has_index(L, 2)) {
+      lua_Integer len = luaL_len(L, 2);
+      if (len < 0)
+        return luaL_error(L, "ffi.array_fill: invalid table length");
+      if ((uint64_t)soff >= (uint64_t)len)
+        return luaL_error(L, "ffi.array_fill: source range exceeds table");
+      lua_geti(L, 2, (lua_Integer)soff + 1);
+      if (array_scalar_kind(elem))
+        array_set_from_lua(L, S, elem, dst, lua_gettop(L));
+      else {
+        CData *v = ffi_tocdata(L, -1);
+        if (v != NULL && (v->flags & CDATA_CTYPE) == 0 && v->ct == elem)
+          memcpy(dst, value_addr(v), esz);
+        else {
+          char *tmp = (char *)lua_newuserdatauv(L, esz, 0);
+          ffi_convert(L, S, elem, tmp, lua_gettop(L) - 1,
+                      "array assignment");
+          memcpy(dst, tmp, esz);
+        }
+      }
+      lua_settop(L, 1);
+      return 1;
+    }
   }
   if (t == LUA_TNIL) {
     for (i = 0; i < nn; i++)
