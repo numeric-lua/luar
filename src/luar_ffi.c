@@ -4290,6 +4290,38 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     return luaL_error(L, "ffi.array_fill: NULL pointer");
   if (esz != 0 && nn > SIZE_MAX / esz)
     return luaL_error(L, "ffi.array_fill: count is too large");
+  if (nn == 1) {
+    char *dst = (char *)base + (ptrdiff_t)off * (ptrdiff_t)esz;
+    if (t == LUA_TNIL) {
+      if (soff != 0 || sstep != 1)
+        return luaL_error(L,
+                          "ffi.array_fill: source offset/step requires an array source");
+      memset(dst, 0, esz);
+      return 1;
+    }
+    if (t == LUA_TSTRING) {
+      sp = luaL_checklstring(L, 2, &slen);
+      if (elem->kind != CT_INT || elem->size != 1)
+        return luaL_error(L,
+                          "ffi.array_fill: string source requires a char array");
+      if ((uint64_t)soff > (uint64_t)slen)
+        return luaL_error(L, "ffi.array_fill: source range exceeds string");
+      {
+        char c = (soff < slen) ? sp[soff] : '\0';
+        memcpy(dst, &c, 1);
+      }
+      return 1;
+    }
+    if (t == LUA_TNUMBER || t == LUA_TBOOLEAN) {
+      if (sstep != 1)
+        return luaL_error(L,
+                          "ffi.array_fill: source step requires an array source");
+      lua_pushvalue(L, 2);
+      array_set_from_lua(L, S, elem, dst, lua_gettop(L));
+      L->top.p--;
+      return 1;
+    }
+  }
   if (t == LUA_TNIL) {
     for (i = 0; i < nn; i++)
       memset((char *)base +

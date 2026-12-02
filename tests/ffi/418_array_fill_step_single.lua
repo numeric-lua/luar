@@ -36,6 +36,13 @@ do
 end
 
 do
+  local a = ffi.new("int[3]", {7, 7, 7})
+  ffi.array_fill(a, true, 1, 2, 0, 2)
+  H.eq(a[2], 1, "single bool target")
+  H.eq(a[0], 7, "single bool tail")
+end
+
+do
   local a = ffi.new("int[4]", {7, 7, 7, 7})
   H.raises(function () ffi.array_fill(a, {"bad"}, 1, 1, 0, 2) end,
            "cannot convert")
