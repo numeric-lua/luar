@@ -206,6 +206,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/415_array_string_step_nul.lua` covers explicit NUL counts,
+  strided NUL positions, cstring stopping and pointer errors.
 - `tests/ffi/414_array_fill_pointer_step_fuzz.lua` drives randomized
   strided pointer fills with signed steps, offsets and range errors.
 - `tests/ffi/413_array_fill_pointer_step.lua` covers strided object/void/
