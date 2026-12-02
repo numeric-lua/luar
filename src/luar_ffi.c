@@ -4349,6 +4349,38 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       lua_settop(L, 1);
       return 1;
     }
+    if (t == LUA_TUSERDATA) {
+      CData *sc = ffi_checkcdata(L, 2, "array_fill");
+      if (sc->ct->kind == CT_ARRAY || sc->ct->kind == CT_POINTER) {
+        void *sb;
+        size_t smax;
+        int sbnd;
+        CType *se = array_view(L, sc, "array_fill", &sb, &smax, &sbnd);
+        size_t sesz = ffi_type_size(se);
+        int same = (se->kind == elem->kind && se->size == elem->size &&
+                    se->is_unsigned == elem->is_unsigned);
+        if (elem->kind == CT_STRUCT || elem->kind == CT_UNION ||
+            elem->kind == CT_ARRAY || elem->kind == CT_POINTER)
+          same = (se == elem);
+        if (elem->kind == CT_POINTER && se->kind == CT_POINTER &&
+            (elem->child == NULL || se->child == NULL ||
+             elem->child->kind == CT_VOID || se->child->kind == CT_VOID))
+          same = 1;
+        if (sbnd && (uint64_t)soff >= (uint64_t)smax)
+          return luaL_error(L, "ffi.array_fill: source range exceeds array");
+        if (sb == NULL)
+          return luaL_error(L, "ffi.array_fill: NULL pointer");
+        if (same)
+          memcpy(dst, (char *)sb + soff * sesz, esz);
+        else if (array_scalar_kind(elem) && array_scalar_kind(se))
+          array_convert_scalar(elem, dst, se,
+                               (char *)sb + soff * sesz);
+        else
+          return luaL_error(L,
+                            "ffi.array_fill: incompatible source element type");
+        return 1;
+      }
+    }
   }
   if (t == LUA_TNIL) {
     for (i = 0; i < nn; i++)
