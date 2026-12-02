@@ -4323,12 +4323,15 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
       L->top.p--;
       return 1;
     }
-    if (t == LUA_TTABLE && !init_has_index(L, 2)) {
-      lua_Integer len = luaL_len(L, 2);
-      if (len < 0)
-        return luaL_error(L, "ffi.array_fill: invalid table length");
-      if ((uint64_t)soff >= (uint64_t)len)
-        return luaL_error(L, "ffi.array_fill: source range exceeds table");
+    if (t == LUA_TTABLE) {
+      int hasidx = init_has_index(L, 2);
+      if (!hasidx) {
+        lua_Integer len = luaL_len(L, 2);
+        if (len < 0)
+          return luaL_error(L, "ffi.array_fill: invalid table length");
+        if ((uint64_t)soff >= (uint64_t)len)
+          return luaL_error(L, "ffi.array_fill: source range exceeds table");
+      }
       lua_geti(L, 2, (lua_Integer)soff + 1);
       if (array_scalar_kind(elem))
         array_set_from_lua(L, S, elem, dst, lua_gettop(L));

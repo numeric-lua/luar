@@ -169,8 +169,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Changed
 
 - One-element strided `ffi.array_fill` calls with `nil`, string, number,
-  boolean or plain-table sources write the destination directly instead of
-  allocating a temporary pattern buffer.
+  boolean or table sources (including `__index`) write the destination
+  directly instead of allocating a temporary pattern buffer.
 
 - `ffi.array_fill` copies a one-element aggregate cdata source of the
   exact destination CType directly, including repeated scalar cdata
@@ -213,6 +213,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/422_array_fill_metatable_single_step.lua` covers one-element
+  metatable sources for scalar/cdata/aggregate values and atomic errors.
 - `tests/ffi/421_array_fill_table_single_step.lua` covers the one-element
   plain-table fast path for scalar/cdata/aggregate values and errors.
 - `tests/ffi/420_array_fill_aggregate_step.lua` covers repeated
