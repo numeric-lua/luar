@@ -213,6 +213,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/420_array_fill_aggregate_step.lua` covers repeated
+  struct/union/bool cdata sources with positive/negative destination steps.
 - `tests/ffi/419_array_fill_scalar_step.lua` covers repeated cdata scalar
   sources with destination steps, defaults and range errors.
 - `tests/ffi/418_array_fill_step_single.lua` covers one-element strided
