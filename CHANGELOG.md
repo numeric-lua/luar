@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- A negative source step on a lazy table without `__len` now requires an
+  explicit `src_offset` instead of silently starting at key 1.
+
 - Table sources containing cdata scalar values use the same bounded
   integer/float conversions as direct cdata sources in `ffi.array_fill`.
 
@@ -203,6 +206,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/411_array_fill_lazy_reverse.lua` covers lazy reverse sources
+  with explicit/implicit offsets, `__len` and atomic errors.
 - `tests/ffi/410_array_fill_lazy_step.lua` covers lazy `__index` table
   sources combined with destination/source steps and authoritative `__len`.
 - `tests/ffi/409_array_fill_table_cdata_extremes.lua` checks extreme
