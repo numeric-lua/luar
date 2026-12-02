@@ -206,6 +206,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/413_array_fill_pointer_step.lua` covers strided object/void/
+  function pointer sources, offsets, range errors and destination offsets.
 - `tests/ffi/412_array_fill_lazy_step_fuzz.lua` drives randomized lazy
   sources with positive/negative destination and source steps.
 - `tests/ffi/411_array_fill_lazy_reverse.lua` covers lazy reverse sources
