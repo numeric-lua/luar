@@ -206,6 +206,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/418_array_fill_step_single.lua` covers one-element strided
+  scalar/string/struct/nil fills and atomic errors.
 - `tests/ffi/417_array_string_pointer_step.lua` covers successful strided
   string/cstring extraction from pointer sources and zero/count errors.
 - `tests/ffi/416_array_step_empty.lua` covers empty arrays with reverse
