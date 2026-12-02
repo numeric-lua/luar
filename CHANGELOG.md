@@ -206,6 +206,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/417_array_string_pointer_step.lua` covers successful strided
+  string/cstring extraction from pointer sources and zero/count errors.
 - `tests/ffi/416_array_step_empty.lua` covers empty arrays with reverse
   strides, pointer offset errors and range errors.
 - `tests/ffi/415_array_string_step_nul.lua` covers explicit NUL counts,
