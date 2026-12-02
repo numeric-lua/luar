@@ -4236,10 +4236,10 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
   }
   else {
     csrc = ffi_checkcdata(L, 2, "array_fill");
-    selem = array_view(L, csrc, "array_fill", &sbase, &smaxlen, &sbounded);
-    sesz = ffi_type_size(selem);
     if (csrc->ct->kind == CT_ARRAY || csrc->ct->kind == CT_POINTER) {
       cdata_array = 1;
+      selem = array_view(L, csrc, "array_fill", &sbase, &smaxlen, &sbounded);
+      sesz = ffi_type_size(selem);
       if (lua_isnoneornil(L, 5) && sstep < 0) {
         if (!sbounded)
           return luaL_error(L,
@@ -4262,15 +4262,17 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
           return luaL_error(L, "ffi.array_fill: source range exceeds array");
       }
     }
-    else if (!hascount) {
-      if (!bounded)
+    else {
+      if (sstep != 1)
         return luaL_error(L,
-                          "ffi.array_fill: count required for a pointer");
-      n = (lua_Integer)cap;
+                          "ffi.array_fill: source step requires an array source");
+      if (!hascount) {
+        if (!bounded)
+          return luaL_error(L,
+                            "ffi.array_fill: count required for a pointer");
+        n = (lua_Integer)cap;
+      }
     }
-    else if (sstep != 1)
-      return luaL_error(L,
-                        "ffi.array_fill: source step requires an array source");
   }
   if (n == -2)
     return luaL_error(L, "ffi.array_fill: count required for a pointer");

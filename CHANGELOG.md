@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Repeated scalar cdata sources now work with a non-unit destination step
+  in `ffi.array_fill`; previously they were rejected as non-array sources.
+
 - A negative source step on a lazy table without `__len` now requires an
   explicit `src_offset` instead of silently starting at key 1.
 
@@ -210,6 +213,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/419_array_fill_scalar_step.lua` covers repeated cdata scalar
+  sources with destination steps, defaults and range errors.
 - `tests/ffi/418_array_fill_step_single.lua` covers one-element strided
   scalar/string/struct/nil fills and atomic errors.
 - `tests/ffi/417_array_string_pointer_step.lua` covers successful strided

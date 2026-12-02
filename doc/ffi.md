@@ -581,7 +581,9 @@ destination range (including NaN) produce zero instead of relying on an
 undefined C cast.  Integer-to-integer scalar conversions truncate to the
 destination width and sign-extend signed destinations deterministically.
 The same bounded rules apply to repeated cdata scalar sources and to
-cdata scalar values read from table sources.  The call returns `a`:
+cdata scalar values read from table sources.  Repeated cdata scalar
+sources also work with a destination step, using the strided destination
+capacity as the default count.  The call returns `a`:
 
 ```lua
 local a = ffi.new("double[4]")
