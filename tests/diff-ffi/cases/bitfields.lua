@@ -28,3 +28,12 @@ local s = ffi.new("struct signed_bits")
 s.low = -3
 s.high = 5
 print(n(s.low) .. "," .. n(s.high))
+
+-- Out-of-range assignments truncate to the field width.
+local wrap = ffi.new("struct signed_bits")
+wrap.low = 8
+print(n(wrap.low))
+wrap.low = -9
+print(n(wrap.low))
+f.a = 9
+print(n(f.a))

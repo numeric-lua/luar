@@ -961,6 +961,13 @@ static ffi_type *build_struct_type (lua_State *L, FFIState *S, CType *ct,
     }
     if (offs[g] != expected) {
       free(offs);
+      if (ct->pack == 1)
+        luaL_error(L, "ffi: struct '%s' layout is not supported by value "
+                      "(field %s offset mismatch); packed aggregates with "
+                      "floating members must be passed by pointer",
+                   ffi_type_repr(S, ct),
+                   ct->fields[fi].name != NULL ? ct->fields[fi].name
+                                               : "<anon>");
       luaL_error(L, "ffi: struct '%s' layout is not supported by value "
                     "(field %s offset mismatch)",
                  ffi_type_repr(S, ct),
@@ -969,6 +976,10 @@ static ffi_type *build_struct_type (lua_State *L, FFIState *S, CType *ct,
   }
   if (ft->size != ct->size) {
     free(offs);
+    if (ct->pack == 1)
+      luaL_error(L, "ffi: struct '%s' layout is not supported by value "
+                    "(size mismatch); packed aggregates with floating "
+                    "members must be passed by pointer", ffi_type_repr(S, ct));
     luaL_error(L, "ffi: struct '%s' layout is not supported by value "
                   "(size mismatch)", ffi_type_repr(S, ct));
   }

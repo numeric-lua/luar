@@ -8,6 +8,20 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- rejecting a packed aggregate with floating members by value now terminates
+  the layout error with "; ... must be passed by pointer", an actionable
+  hint instead of only the raw field-offset mismatch.
+
+### Tests
+
+- the LuaJIT differential guard grows to 34 cases: enum comparisons,
+  arithmetic, struct fields, bitfields, callbacks and varargs; `ffi.new`
+  initializer tables (sequences, explicit keys, nested arrays, struct fields,
+  VLA initialisers and the overflow error); cdata scalars in the variadic part
+  (enum, bool, float, int64/uint64); and out-of-range bitfield truncation.
+
+### Fixed
+
 - enum signedness now follows the C23/GCC rule LuaJIT uses: an enum with a
   negative enumerator is signed, an enum whose enumerators are all
   non-negative is unsigned.  Previously every enum converted through the

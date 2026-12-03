@@ -51,6 +51,6 @@ local mixed = ffi.new("packed_mixed_t")
 mixed.c = 65
 mixed.d = 1.5
 H.raises(function () helper.helper_packed_mixed_shift(mixed, 2.5) end,
-         "layout is not supported by value")
+         "must be passed by pointer")
 
 print("ffi/406_packed_by_value ok")
