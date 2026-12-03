@@ -240,6 +240,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/439_array_fill_single_bounds.lua` covers boundary offsets,
+  zero-count no-ops and pointer offset errors for single fills.
 - `tests/ffi/438_array_fill_metatable_errors.lua` covers metatable `__len`
   and `__index` error propagation with atomic destinations.
 - `tests/ffi/437_array_string_stack_boundary.lua` covers the 256/257-byte
