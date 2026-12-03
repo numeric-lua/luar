@@ -25,6 +25,16 @@ H.check(#events >= 1, "no trace start event delivered")
 H.check(events[1]:match("^start:%d+$") ~= nil,
         "unexpected event " .. tostring(events[1]))
 
+-- Every trace released by jit.flush produces one stop event.
+local trace_count = jit.stats().traces
+H.check(trace_count >= 1, "no traces recorded")
+jit.flush()
+local stops = 0
+for _, event in ipairs(events) do
+  if event:match("^stop:") then stops = stops + 1 end
+end
+H.eq(stops, trace_count, "one stop event per released trace")
+
 jit.attach()
 local count = #events
 for _ = 1, 30 do work(1000) end

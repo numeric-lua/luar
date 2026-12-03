@@ -12397,11 +12397,14 @@ static void jit_attach_callback (lua_State *L, LuaR_JIT *J, const char *what,
   J->attach_busy = 0;
 }
 
-static void jit_queue_trace_start (LuaR_JIT *J, uint32_t number) {
+static void jit_queue_trace_event (LuaR_JIT *J, int kind, uint32_t number) {
   if (J == NULL || J->attach_ref == LUA_NOREF || !J->attach_trace)
     return;
-  if (J->pending_starts < LUAR_ATTACH_RING)
-    J->pending_trace[J->pending_starts++] = number;
+  if (J->pending_starts < LUAR_ATTACH_RING) {
+    J->pending_trace[J->pending_starts] = number;
+    J->pending_kind[J->pending_starts] = (unsigned char)kind;
+    J->pending_starts++;
+  }
   else
     J->pending_dropped++;
 }
@@ -12414,11 +12417,14 @@ static void jit_drain_trace_events (lua_State *L) {
   while (J->pending_starts > 0 && J->attach_ref != LUA_NOREF &&
          J->attach_trace && !J->attach_busy) {
     uint32_t number = J->pending_trace[0];
+    int kind = J->pending_kind[0];
     int index;
-    for (index = 1; index < J->pending_starts; index++)
+    for (index = 1; index < J->pending_starts; index++) {
       J->pending_trace[index - 1] = J->pending_trace[index];
+      J->pending_kind[index - 1] = J->pending_kind[index];
+    }
     J->pending_starts--;
-    jit_attach_callback(L, J, "start", (int)number, 1);
+    jit_attach_callback(L, J, kind == 0 ? "start" : "stop", (int)number, 1);
   }
 }
 
@@ -12474,7 +12480,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
     t->nins = (uint32_t)n;
     memcpy(t->code, p->code + target, (size_t)n * sizeof(Instruction));
     J->traces++;
-    jit_queue_trace_start(J, J->traces);
+    jit_queue_trace_event(J, 0, J->traces);
     if (J->dump_trace || J->dump_ir) {
       int top = lua_gettop(L);
       if (J->dump_trace) {
@@ -12669,6 +12675,9 @@ static int jit_flush (lua_State *L) {
   jit_drain_trace_events(L);
   J = checkjit(L);
   if (J != NULL) {
+    int trace_number;
+    for (trace_number = 0; trace_number < (int)J->traces; trace_number++)
+      jit_queue_trace_event(J, 1, (uint32_t)(trace_number + 1));
     J->epoch++;
     J->hotloops = 0;
     J->traces = 0;
@@ -12677,6 +12686,7 @@ static int jit_flush (lua_State *L) {
       J->flush_pending = 1;   /* cannot unmap code that is still running */
     else {
       free_code(J);
+      jit_drain_trace_events(L);
       jit_emit_flush(L);
     }
   }

@@ -104,9 +104,10 @@ typedef struct LuaR_JIT {
   int attach_flush;		/* callback wants the flush event */
   int attach_trace;		/* callback wants trace start events */
   int attach_busy;		/* re-entrancy guard while calling it */
-  int pending_starts;		/* queued trace start events */
-  int pending_dropped;		/* starts dropped on ring overflow */
+  int pending_starts;		/* queued trace events */
+  int pending_dropped;		/* events dropped on ring overflow */
   uint32_t pending_trace[16];	/* queued trace numbers */
+  unsigned char pending_kind[16];	/* 0 = start, 1 = stop */
 } LuaR_JIT;
 
 

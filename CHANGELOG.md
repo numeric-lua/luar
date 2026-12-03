@@ -18,8 +18,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `jit.attach(fn, "flush")` registers a flush callback and
   `jit.attach(fn, "trace")` now delivers `start` events through a bounded
   queue drained at safe points (next hotloop entry or a `jit` API call);
-  callbacks may flush or disable the JIT while draining.  `record` fails
-  explicitly and `stop`/`abort` are not delivered yet.
+  callbacks may flush or disable the JIT while draining.  `jit.flush` also
+  delivers one `stop` event per released trace.  `record` fails explicitly and
+  `abort` is not delivered yet.
 
 - Passing a Lua function where a C function pointer is expected now creates a
   callback for the duration of the call, and `ffi.cast` to a
