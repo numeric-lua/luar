@@ -217,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/435_array_fill_table_len_default.lua` covers default counts
+  for `__len`/plain/lazy table sources in strided fills.
 - `tests/ffi/434_array_fill_single_source_step.lua` covers one-element
   fills with non-unit source steps for string/lazy/cdata/pointer sources.
 - `tests/ffi/433_array_fill_cdata_single_reverse.lua` covers one-element
