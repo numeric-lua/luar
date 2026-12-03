@@ -21,6 +21,9 @@ local function listdir (path)
 end
 
 
+local jit_available = type(jit) == "table" and type(jit.status) == "function"
+local jit_default = jit_available and jit.status() or nil
+
 local suites = {...}
 if #suites == 0 then
   suites = {"semantics", "compat", "jit", "ffi", "consumer"}
@@ -47,6 +50,11 @@ for _, suite in ipairs(suites) do
       if not ok then
         failed = failed + 1
         failures[#failures + 1] = path .. ": " .. tostring(rerr)
+      end
+      -- Some suites switch the JIT off to exercise the interpreter.  Restore
+      -- the starting state so one file cannot silently skip later tests.
+      if jit_available and jit.status() ~= jit_default then
+        if jit_default then jit.on() else jit.off() end
       end
     end
   end

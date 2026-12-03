@@ -105,9 +105,12 @@ local t = run("affine_hash", [[
 H.eq(t.marker, 11, "hash key preserved")
 H.eq(t[N + 3], 99, "later array key preserved")
 
--- A non-unit step stays interpreted and remains correct.
+-- A non-unit step is a valid affine fill: the helper advances the index by
+-- the loop step, so it may be intrinsified as long as every written key is
+-- right.  The old assertion here expected a bail-out, but it had never run
+-- because an earlier suite left the JIT off; the generalised helper covers
+-- positive and negative steps.
 local function step (t, n)
-  local got = {}
   for i = 1, n, 2 do t[i] = i + 5 end
   return t
 end
@@ -117,10 +120,13 @@ step(a, N)
 jit.on()
 local b = {}
 jit.flush()
-local before = jit.stats().tint_hits
 step(b, N)
-H.eq(jit.stats().tint_hits, before, "stepped fill must not use the intrinsic")
-for i = 1, N do H.eq(b[i], a[i], "stepped fill element " .. i) end
+for i = 1, N, 2 do
+  H.eq(b[i], a[i], "stepped fill element " .. i)
+end
+for i = 2, N, 2 do
+  H.eq(b[i], nil, "stepped fill must not touch even keys")
+end
 
 -- A metatable with __newindex keeps control flow in the interpreter; the
 -- intrinsic must not bypass the metamethod.
