@@ -33,6 +33,11 @@ int pipe (int fd[2]);
 int write (int fd, const void *p, size_t n);
 int read (int fd, void *p, size_t n);
 int close (int fd);
+float fabsf (float x);
+float sqrtf (float x);
+double strtod (const char *s, char **end);
+long strtol (const char *s, char **end, int base);
+long long strtoll (const char *s, char **end, int base);
 ]]
 
 H.eq(ffi.C.abs(-7), 7)
@@ -75,5 +80,11 @@ H.eq(tonumber(ffi.C.read(fds[0], received, 2)), 2)
 H.eq(ffi.string(received, 2), "hi")
 ffi.C.close(fds[0])
 ffi.C.close(fds[1])
+
+H.eq(ffi.C.fabsf(-2.5), 2.5)
+H.eq(ffi.C.sqrtf(9.0), 3.0)
+H.eq(ffi.C.strtod("2.5", nil), 2.5)
+H.eq(tonumber(ffi.C.strtol("123", nil, 10)), 123)
+H.eq(tonumber(ffi.C.strtoll("9000000000", nil, 10)), 9000000000)
 
 print("ffi/403_fast_scalar_calls ok")

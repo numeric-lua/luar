@@ -8,6 +8,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- the direct scalar call matrix also covers `float` arguments/returns
+  (`fabsf`, `sqrtf`) and the string-parsing shapes `strtod`/`strtol`/
+  `strtoll`, which stay on the fast path on x86-64.
+
+### Added
+
 - the direct scalar call matrix covers the three-argument pointer forms
   (`memset`, `memcpy`, `strncpy`, `read`, `write`), mixed `double`+`int`
   (`ldexp`), pointer+int (`access`) and Lua strings as `const char *`

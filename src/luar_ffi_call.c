@@ -1800,9 +1800,12 @@ static int fast_convert_number (lua_State *L, FFIState *S, CType *at,
     return 1;
   }
   if (t == LUA_TNUMBER) {
-    if (at->kind == CT_FLOAT && at->size == 8) {
+    if (at->kind == CT_FLOAT) {
       memset(slot, 0, sizeof(*slot));
-      slot->d = lua_tonumber(L, idx);
+      if (at->size == 4)
+        slot->f = (float)lua_tonumber(L, idx);
+      else
+        slot->d = lua_tonumber(L, idx);
       *avalue = slot;
       return 1;
     }
@@ -1865,7 +1868,7 @@ static int fast_convert_number (lua_State *L, FFIState *S, CType *at,
 ** the 0-3 argument integer/double/pointer forms that dominate chatty FFI
 ** bindings.  The SysV x86-64 ABI makes the exact-width prototypes below
 ** interchangeable with the resolved function. */
-enum { FAST_I32, FAST_I64, FAST_F64, FAST_PTR, FAST_VOID };
+enum { FAST_I32, FAST_I64, FAST_F64, FAST_PTR, FAST_VOID, FAST_F32 };
 
 static int fast_kind (const CType *ct, int *kind) {
   switch (ct->kind) {
@@ -1878,6 +1881,7 @@ static int fast_kind (const CType *ct, int *kind) {
       return 1;
     case CT_FLOAT:
       if (ct->size == 8) { *kind = FAST_F64; return 1; }
+      if (ct->size == 4) { *kind = FAST_F32; return 1; }
       return 0;
     case CT_POINTER:
     case CT_FUNC:
@@ -1893,6 +1897,7 @@ static int fast_kind (const CType *ct, int *kind) {
 #define FAST_RET_I64(call) do { ret->i = (int64_t)(call); return 1; } while (0)
 #define FAST_RET_F64(call) do { ret->d = (double)(call); return 1; } while (0)
 #define FAST_RET_PTR(call) do { ret->p = (void *)(call); return 1; } while (0)
+#define FAST_RET_F32(call) do { ret->f = (float)(call); return 1; } while (0)
 #define FAST_RET_VOID(call) do { (call); return 1; } while (0)
 
 static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
@@ -1942,6 +1947,14 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
         case FAST_VOID: FAST_RET_VOID(((void (*)(double))fn)(x));
       }
     }
+    else if (k0 == FAST_F32) {
+      float x = a[0].f;
+      switch (rk) {
+        case FAST_F32: FAST_RET_F32(((float (*)(float))fn)(x));
+        case FAST_F64: FAST_RET_F64(((double (*)(float))fn)(x));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(float))fn)(x));
+      }
+    }
     else {
       void *x = a[0].p;
       switch (rk) {
@@ -1980,6 +1993,11 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
         case FAST_VOID: FAST_RET_VOID(((void (*)(double, double))fn)(x, y));
       }
     }
+    else if (k0 == FAST_F32 && k1 == FAST_F32) {
+      float x = a[0].f, y = a[1].f;
+      if (rk == FAST_F32)
+        FAST_RET_F32(((float (*)(float, float))fn)(x, y));
+    }
     else if (k0 == FAST_F64 && k1 == FAST_I32) {
       double x = a[0].d;
       int32_t y = (int32_t)a[1].i;
@@ -1997,6 +2015,7 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
       switch (rk) {
         case FAST_I32: FAST_RET_I32(((int32_t (*)(void *, void *))fn)(x, y));
         case FAST_PTR: FAST_RET_PTR(((void *(*)(void *, void *))fn)(x, y));
+        case FAST_F64: FAST_RET_F64(((double (*)(void *, void *))fn)(x, y));
         case FAST_VOID: FAST_RET_VOID(((void (*)(void *, void *))fn)(x, y));
       }
     }
@@ -2014,6 +2033,9 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
         case FAST_PTR:
           FAST_RET_PTR(((void *(*)(void *, void *, int64_t))fn)(
             a[0].p, a[1].p, a[2].i));
+        case FAST_I64:
+          FAST_RET_I64(((int64_t (*)(void *, void *, int32_t))fn)(
+            a[0].p, a[1].p, (int32_t)a[2].i));
         case FAST_VOID:
           FAST_RET_VOID(((void (*)(void *, void *, int64_t))fn)(
             a[0].p, a[1].p, a[2].i));

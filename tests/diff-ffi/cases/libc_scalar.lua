@@ -23,6 +23,11 @@ void *memcpy (void *d, const void *s, size_t n);
 char *strncpy (char *d, const char *s, size_t n);
 double ldexp (double x, int e);
 int access (const char *p, int mode);
+float fabsf (float x);
+float sqrtf (float x);
+double strtod (const char *s, char **end);
+long strtol (const char *s, char **end, int base);
+long long strtoll (const char *s, char **end, int base);
 ]]
 print(n(ffi.C.abs(-7)))
 print(n(tonumber(ffi.C.labs(-9))))
@@ -46,3 +51,8 @@ ffi.C.strncpy(buffer, "xy", 2)
 print(ffi.string(buffer, 2))
 print(f(ffi.C.ldexp(1.5, 3)))
 print(n(ffi.C.access("/dev/null", 0)))
+print(f(ffi.C.fabsf(-2.5)))
+print(f(ffi.C.sqrtf(9.0)))
+print(f(ffi.C.strtod("2.5", nil)))
+print(n(tonumber(ffi.C.strtol("123", nil, 10))))
+print(n(tonumber(ffi.C.strtoll("9000000000", nil, 10))))
