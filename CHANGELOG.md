@@ -217,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/434_array_fill_single_source_step.lua` covers one-element
+  fills with non-unit source steps for string/lazy/cdata/pointer sources.
 - `tests/ffi/433_array_fill_cdata_single_reverse.lua` covers one-element
   cdata-array/pointer sources with negative destinations and range errors.
 - `tests/ffi/432_array_fill_string_single_step.lua` covers one-element
