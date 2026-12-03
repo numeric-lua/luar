@@ -2200,7 +2200,7 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     }
     if (mok && pc >= 1 && ms <= 5 && mchunks <= 6 &&
         mchunks + mint <= 6)
-      return packed_mixed_call(L, S, fn, ft, ft->ret, argstart, pidx, pc);
+      do { if (getenv("LUAR_PACKED_DEBUG")) fprintf(stderr, "path %s\n", "packed_mixed_call"); return packed_mixed_call(L, S, fn, ft, ft->ret, argstart, pidx, pc); } while (0);
   }
   if (!ft->vararg && nargs >= 1 && nargs <= 3 &&
       ft->ret->kind == CT_STRUCT && ft->ret->pack == 1 &&
@@ -2215,14 +2215,14 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
       total += (int)((at->size + 7) / 8);
     }
     if (ok && total <= 6)
-      return packed_multi_call(L, S, fn, ft, ft->ret, argstart);
+      do { if (getenv("LUAR_PACKED_DEBUG")) fprintf(stderr, "path %s\n", "packed_multi_call"); return packed_multi_call(L, S, fn, ft, ft->ret, argstart); } while (0);
   }
   if (!ft->vararg &&
       ft->ret->kind == CT_STRUCT && ft->ret->pack == 1 &&
       ft->ret->align_override == 0 && ft->ret->size > 0 &&
       packed_int_type(ft->ret) &&
       packed_return_signature(ft))
-    return packed_return_call(L, S, fn, ft, ft->ret, argstart);
+    do { if (getenv("LUAR_PACKED_DEBUG")) fprintf(stderr, "path %s\n", "packed_return_call"); return packed_return_call(L, S, fn, ft, ft->ret, argstart); } while (0);
   if (!ft->vararg && nargs == 1 && provided == 1) {
     CType *at = ft->args[0];
     CType *rt0 = ft->ret;

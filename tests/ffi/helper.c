@@ -605,3 +605,29 @@ float trace_float_ret (void) { return 1.25f; }
 double trace_double_ret (void) { return 2.5; }
 signed char trace_schar_ret (void) { return -5; }
 unsigned int trace_uint_ret (void) { return 0xffffffffu; }
+
+/* Packed aggregates by value.  The cdef must use the same pack pragma. */
+#pragma pack(push, 1)
+typedef struct { char c; int i; } packed_pair_t;
+typedef struct { char a; short b; int c; } packed_triple_t;
+typedef struct { char c; double d; } packed_mixed_t;
+#pragma pack(pop)
+
+packed_pair_t helper_packed_pair_add (packed_pair_t p, int k) {
+  p.c = (char)(p.c + k);
+  p.i += k;
+  return p;
+}
+
+packed_triple_t helper_packed_triple_add (packed_triple_t p, int k) {
+  p.a = (char)(p.a + k);
+  p.b = (short)(p.b + k);
+  p.c += k;
+  return p;
+}
+
+packed_mixed_t helper_packed_mixed_shift (packed_mixed_t p, double k) {
+  p.c = (char)(p.c + 1);
+  p.d += k;
+  return p;
+}

@@ -197,7 +197,9 @@ preprocessor subset is available.
   by-value unions and large HFA/memory-class unions now work on arm64 and
   are exercised in macOS CI.  Packed aggregate arguments, returns and
   callbacks also work on arm64 through the generic libffi closure path
-  (x86-64 keeps the custom packed thunks).  Darwin thread-local symbols are
+  (x86-64 keeps the custom packed thunks).  Packed aggregates that contain
+  floating members are rejected by value with a layout error instead of
+  crashing (LuaJIT accepts some of those shapes); pass them by pointer.  Darwin thread-local symbols are
   resolved through their TLV descriptor on both reads and writes.  The core FFI (cdef, cdata, scalar
   calls, varargs, callbacks without packed aggregates) is also exercised
   on macOS arm64 in CI; on x86-64 a callback taking one packed

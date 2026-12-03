@@ -35,8 +35,8 @@ local mixed = ffi.new("mixed", { a = 7, b = 9.5 })
 local swapped = helper.mixed_swap(mixed)
 print(n(swapped.a) .. "," .. f(swapped.b))
 
--- Packed structs passed by value crash both LuaJIT and Luar on this shape
--- (char + int, five bytes), so the comparison stops at layout queries and
--- leaves by-value packed calls out of the guard.  See doc/compatibility.md.
+-- Packed by-value calls live in packed_by_value.lua: the cdef must use the
+-- same pack pragma as the helper, otherwise the layouts disagree and the
+-- call is undefined behaviour.
 print(n(ffi.sizeof("packed_pair")))
 print(n(ffi.offsetof("packed_pair", "i")))

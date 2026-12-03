@@ -6,6 +6,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Fixed
+
+- the documented "packed struct by value crashes" limitation was a test bug:
+  the cdef lacked the `#pragma pack` used by the C helper, so the layouts
+  disagreed.  Integer-only packed aggregates by value work and are now
+  compared with LuaJIT (`packed_by_value`, 30/30); packed aggregates with
+  floating members raise a clear layout error instead of crashing
+  (`ffi/406_packed_by_value`).  `doc/compatibility.md` and `doc/ffi.md` are
+  corrected.
+
 ### Performance
 
 - variadic calls keep four `ffi_cif` shapes per function type instead of one,

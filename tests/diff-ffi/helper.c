@@ -79,3 +79,24 @@ big24 big24_scale (big24 p, double k) {
   p.c *= k;
   return p;
 }
+
+#pragma pack(push, 1)
+typedef struct { char c; double d; } packed_mixed;
+#pragma pack(pop)
+
+packed_mixed packed_mixed_shift (packed_mixed p, double k) {
+  p.c = (char)(p.c + 1);
+  p.d += k;
+  return p;
+}
+
+#pragma pack(push, 1)
+typedef struct { char a; short b; int c; } packed_triple;
+#pragma pack(pop)
+
+packed_triple packed_triple_add (packed_triple p, int k) {
+  p.a = (char)(p.a + k);
+  p.b = (short)(p.b + k);
+  p.c += k;
+  return p;
+}
