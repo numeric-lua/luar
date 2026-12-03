@@ -23,6 +23,7 @@ void *memcpy (void *d, const void *s, size_t n);
 char *strncpy (char *d, const char *s, size_t n);
 double ldexp (double x, int e);
 int access (const char *p, int mode);
+enum { DIFF_CONST_A = 5, DIFF_CONST_B = 7 };
 float fabsf (float x);
 float sqrtf (float x);
 double strtod (const char *s, char **end);
@@ -56,3 +57,4 @@ print(f(ffi.C.sqrtf(9.0)))
 print(f(ffi.C.strtod("2.5", nil)))
 print(n(tonumber(ffi.C.strtol("123", nil, 10))))
 print(n(tonumber(ffi.C.strtoll("9000000000", nil, 10))))
+print(n(ffi.C.DIFF_CONST_A), n(ffi.C.DIFF_CONST_B))

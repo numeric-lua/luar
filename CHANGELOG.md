@@ -8,6 +8,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Performance
 
+- `ffi.C` caches integer enum/`#define` constants in the same four-slot
+  cache as function symbols: a constant read drops from ~160 ns to ~66 ns,
+  and the `__index`/`__newindex` metamethods no longer revalidate the cdata
+  userdata or look up the FFI state on every access.
+
+### Performance
+
 - variadic calls cache the last `ffi_cif` on the function type when every
   argument type is a static libffi descriptor, skipping
   `ffi_prep_cif_var` for repeated shapes; the `snprintf` benchmark and the

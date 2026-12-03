@@ -1821,9 +1821,13 @@ static int cdata_integer_index (lua_State *L, int idx) {
 
 
 static int cdata_index (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
-  CData *cd = ffi_checkcdata(L, 1, "__index");
-  CType *ct = cd->ct;
+  CData *cd = (CData *)lua_touserdata(L, 1);
+  FFIState *S;
+  CType *ct;
+  if (cd == NULL)
+    return luaL_error(L, "ffi: cdata expected");
+  S = cd->S;
+  ct = cd->ct;
   if ((cd->flags & CDATA_CTYPE) != 0)
     luaL_error(L, "ffi: cannot index a C type");
   if (lua_type(L, 2) == LUA_TSTRING) {
@@ -1856,6 +1860,10 @@ static int cdata_index (lua_State *L) {
                              check_c_int_arg(L, 2, "array index", 0, 0));
   }
   if (lua_type(L, 2) == LUA_TNUMBER) {
+    if ((ct->kind == CT_ARRAY || ct->kind == CT_POINTER) &&
+        lua_isinteger(L, 2))
+      return cdata_get_index(L, S, cd,
+                             (lua_Integer)lua_tointeger(L, 2));
     if (ct->kind == CT_ARRAY || ct->kind == CT_POINTER)
       return cdata_get_index(L, S, cd,
                              check_c_int_arg(L, 2, "array index", 0, 0));
@@ -1878,9 +1886,13 @@ static int cdata_index (lua_State *L) {
 
 
 static int cdata_newindex (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
-  CData *cd = ffi_checkcdata(L, 1, "__newindex");
-  CType *ct = cd->ct;
+  CData *cd = (CData *)lua_touserdata(L, 1);
+  FFIState *S;
+  CType *ct;
+  if (cd == NULL)
+    return luaL_error(L, "ffi: cdata expected");
+  S = cd->S;
+  ct = cd->ct;
   if ((cd->flags & CDATA_CTYPE) != 0)
     luaL_error(L, "ffi: cannot index a C type");
   luaL_checkany(L, 3);
@@ -1906,6 +1918,11 @@ static int cdata_newindex (lua_State *L) {
     }
   }
   if (lua_type(L, 2) == LUA_TNUMBER) {
+    if ((ct->kind == CT_ARRAY || ct->kind == CT_POINTER) &&
+        lua_isinteger(L, 2)) {
+      cdata_set_index(L, S, cd, (lua_Integer)lua_tointeger(L, 2));
+      return 0;
+    }
     if (ct->kind == CT_ARRAY || ct->kind == CT_POINTER) {
       cdata_set_index(L, S, cd,
                       check_c_int_arg(L, 2, "array index", 0, 0));

@@ -53,6 +53,8 @@ typedef struct CLibrary {
   void *handle;
   int is_default;
   int refs[LUAR_CLIB_CACHE];	/* registry refs to resolved functions */
+  lua_Integer values[LUAR_CLIB_CACHE];	/* cached integer constants */
+  unsigned char kinds[LUAR_CLIB_CACHE];	/* 0 = function, 1 = constant */
   char names[LUAR_CLIB_CACHE][LUAR_CLIB_NAME];
   int next;			/* round-robin insertion slot */
   FFIState *S;			/* owning FFI state */
@@ -217,12 +219,32 @@ static void *darwin_tls_value (void *desc) {
 static int clib_cached (lua_State *L, CLibrary *cl, const char *name) {
   int i;
   for (i = 0; i < LUAR_CLIB_CACHE; i++) {
-    if (cl->refs[i] != LUA_NOREF && strcmp(cl->names[i], name) == 0) {
-      lua_rawgeti(L, LUA_REGISTRYINDEX, cl->refs[i]);
+    if (cl->kinds[i] != 2 && strcmp(cl->names[i], name) == 0) {
+      if (cl->kinds[i] == 1)
+        lua_pushinteger(L, cl->values[i]);
+      else
+        lua_rawgeti(L, LUA_REGISTRYINDEX, cl->refs[i]);
       return 1;
     }
   }
   return 0;
+}
+
+static void clib_cache_const (lua_State *L, CLibrary *cl, const char *name,
+                              lua_Integer value) {
+  size_t len = strlen(name);
+  int slot;
+  if (len >= LUAR_CLIB_NAME)
+    return;
+  slot = cl->next;
+  cl->next = (cl->next + 1) % LUAR_CLIB_CACHE;
+  if (cl->refs[slot] != LUA_NOREF) {
+    luaL_unref(L, LUA_REGISTRYINDEX, cl->refs[slot]);
+    cl->refs[slot] = LUA_NOREF;
+  }
+  cl->kinds[slot] = 1;
+  cl->values[slot] = value;
+  memcpy(cl->names[slot], name, len + 1);
 }
 
 static void clib_cache_put (lua_State *L, CLibrary *cl, const char *name) {
@@ -236,6 +258,7 @@ static void clib_cache_put (lua_State *L, CLibrary *cl, const char *name) {
     luaL_unref(L, LUA_REGISTRYINDEX, cl->refs[slot]);
   lua_pushvalue(L, -1);
   cl->refs[slot] = luaL_ref(L, LUA_REGISTRYINDEX);
+  cl->kinds[slot] = 0;
   memcpy(cl->names[slot], name, len + 1);
 }
 
@@ -246,6 +269,7 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
     int64_t v;
     if (ffi_table_get_int(L, S, FFI_UV_CONSTS, name, &v)) {
       lua_pushinteger(L, (lua_Integer)v);
+      clib_cache_const(L, cl, name, (lua_Integer)v);
       return;
     }
     luaL_error(L, "ffi.C: missing declaration for symbol '%s' "
@@ -361,6 +385,7 @@ static int clib_gc (lua_State *L) {
           luaL_unref(L, LUA_REGISTRYINDEX, cl->refs[slot]);
           cl->refs[slot] = LUA_NOREF;
         }
+        cl->kinds[slot] = 2;
       }
     }
     if (cl != NULL && !cl->is_default && cl->handle != NULL) {
@@ -398,6 +423,7 @@ void ffi_push_clib (lua_State *L, FFIState *S, void *handle,
     int slot;
     for (slot = 0; slot < LUAR_CLIB_CACHE; slot++) {
       cl->refs[slot] = LUA_NOREF;
+      cl->kinds[slot] = 2;	/* empty */
       cl->names[slot][0] = '\0';
     }
     cl->next = 0;
