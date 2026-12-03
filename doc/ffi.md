@@ -844,8 +844,10 @@ same libc `int abs(int)` call in two forms (`j4/ffi_c_call_hoisted` and
 
 J4 records the hoisted call into a native loop.  On x86-64 the interpreter
 also calls common scalar prototypes (0-3 integer, double or pointer
-arguments, scalar return) directly instead of entering libffi; aggregates,
-variadics, mixed shapes and other ABIs keep the libffi path.  Each library
+arguments, scalar return, including `memset`/`strncpy`/`read`/`write` and
+mixed `double`+`int` forms) directly instead of entering libffi, with Lua
+strings and character-like pointers passed without the generic conversion;
+aggregates, variadics, mixed shapes and other ABIs keep the libffi path.  Each library
 caches up to four resolved function symbols, so repeated `ffi.C.NAME` reads
 (including alternating hot symbols) skip the declaration-table walk.  The
 lookup itself is still not traced, so hot FFI loops should hoist the symbol:

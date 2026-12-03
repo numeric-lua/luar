@@ -1778,12 +1778,27 @@ static int packed_single_call (lua_State *L, FFIState *S, CData *fn,
 #endif
 
 
+static int fast_char_like (const CType *ct) {
+  if (ct == NULL)
+    return 0;
+  if (ct->kind == CT_VOID)
+    return 1;
+  return ct->kind == CT_INT && ct->size == 1;
+}
+
 /* Numeric and boolean arguments for a scalar signature need none of the
 ** generic cdata conversion machinery; handle them directly and leave
 ** pointers, strings and cdata to convert_call_arg. */
 static int fast_convert_number (lua_State *L, FFIState *S, CType *at,
                                 int idx, ArgSlot *slot, void **avalue) {
   int t = lua_type(L, idx);
+  if (t == LUA_TSTRING && at->kind == CT_POINTER &&
+      fast_char_like(at->child)) {
+    memset(slot, 0, sizeof(*slot));
+    slot->p = (void *)lua_tolstring(L, idx, NULL);
+    *avalue = slot;
+    return 1;
+  }
   if (t == LUA_TNUMBER) {
     if (at->kind == CT_FLOAT && at->size == 8) {
       memset(slot, 0, sizeof(*slot));
@@ -1809,6 +1824,29 @@ static int fast_convert_number (lua_State *L, FFIState *S, CType *at,
       *avalue = slot;
       return 1;
     }
+  }
+  else if (t == LUA_TUSERDATA && at->kind == CT_POINTER) {
+    CData *cd = ffi_tocdata(L, idx);
+    if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0) {
+      CType *inner = cd->ct;
+      if (inner->kind == CT_POINTER || inner->kind == CT_FUNC) {
+        /* Scalar/function cdata store the pointer value in v.p; the
+        ** payload-inline rule below applies only to aggregates. */
+        memset(slot, 0, sizeof(*slot));
+        slot->p = cd->v.p;
+        *avalue = slot;
+        return 1;
+      }
+      if (inner->kind == CT_ARRAY ||
+          ((inner->kind == CT_STRUCT || inner->kind == CT_UNION) &&
+           (inner == at->child || at->child->kind == CT_VOID))) {
+        memset(slot, 0, sizeof(*slot));
+        slot->p = cdata_value_addr(cd);
+        *avalue = slot;
+        return 1;
+      }
+    }
+    return 0;
   }
   else if (t == LUA_TBOOLEAN &&
            (at->kind == CT_BOOL || at->kind == CT_INT ||
@@ -1942,6 +1980,18 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
         case FAST_VOID: FAST_RET_VOID(((void (*)(double, double))fn)(x, y));
       }
     }
+    else if (k0 == FAST_F64 && k1 == FAST_I32) {
+      double x = a[0].d;
+      int32_t y = (int32_t)a[1].i;
+      if (rk == FAST_F64)
+        FAST_RET_F64(((double (*)(double, int32_t))fn)(x, y));
+    }
+    else if (k0 == FAST_PTR && k1 == FAST_I32) {
+      void *x = a[0].p;
+      int32_t y = (int32_t)a[1].i;
+      if (rk == FAST_I32)
+        FAST_RET_I32(((int32_t (*)(void *, int32_t))fn)(x, y));
+    }
     else if (k0 == FAST_PTR && k1 == FAST_PTR) {
       void *x = a[0].p, *y = a[1].p;
       switch (rk) {
@@ -1961,9 +2011,42 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
         case FAST_I32:
           FAST_RET_I32(((int32_t (*)(void *, void *, int64_t))fn)(
             a[0].p, a[1].p, a[2].i));
+        case FAST_PTR:
+          FAST_RET_PTR(((void *(*)(void *, void *, int64_t))fn)(
+            a[0].p, a[1].p, a[2].i));
         case FAST_VOID:
           FAST_RET_VOID(((void (*)(void *, void *, int64_t))fn)(
             a[0].p, a[1].p, a[2].i));
+      }
+    }
+    else if (k0 == FAST_PTR && k1 == FAST_I32 && k2 == FAST_I64) {
+      void *x = a[0].p;
+      int32_t y = (int32_t)a[1].i;
+      int64_t z = a[2].i;
+      switch (rk) {
+        case FAST_PTR:
+          FAST_RET_PTR(((void *(*)(void *, int32_t, int64_t))fn)(x, y, z));
+        case FAST_I32:
+          FAST_RET_I32(((int32_t (*)(void *, int32_t, int64_t))fn)(x, y, z));
+        case FAST_VOID:
+          FAST_RET_VOID(((void (*)(void *, int32_t, int64_t))fn)(x, y, z));
+      }
+    }
+    else if (k0 == FAST_PTR && k1 == FAST_I32 && k2 == FAST_I32) {
+      void *x = a[0].p;
+      int32_t y = (int32_t)a[1].i, z = (int32_t)a[2].i;
+      if (rk == FAST_I32)
+        FAST_RET_I32(((int32_t (*)(void *, int32_t, int32_t))fn)(x, y, z));
+    }
+    else if (k0 == FAST_I32 && k1 == FAST_PTR && k2 == FAST_I64) {
+      int32_t x = (int32_t)a[0].i;
+      void *y = a[1].p;
+      int64_t z = a[2].i;
+      switch (rk) {
+        case FAST_I64:
+          FAST_RET_I64(((int64_t (*)(int32_t, void *, int64_t))fn)(x, y, z));
+        case FAST_I32:
+          FAST_RET_I32(((int32_t (*)(int32_t, void *, int64_t))fn)(x, y, z));
       }
     }
     else if (k0 == FAST_F64 && k1 == FAST_F64 && k2 == FAST_F64) {

@@ -18,6 +18,11 @@ double atof (const char *s);
 int getpid (void);
 unsigned int rand (void);
 void srand (unsigned int seed);
+void *memset (void *p, int c, size_t n);
+void *memcpy (void *d, const void *s, size_t n);
+char *strncpy (char *d, const char *s, size_t n);
+double ldexp (double x, int e);
+int access (const char *p, int mode);
 ]]
 print(n(ffi.C.abs(-7)))
 print(n(tonumber(ffi.C.labs(-9))))
@@ -33,3 +38,11 @@ print(f(ffi.C.atof("2.5")))
 print(ffi.C.getpid() > 0 and "pid" or "bad")
 ffi.C.srand(1)
 print(n(ffi.C.rand()))
+local buffer = ffi.new("char[?]", 16)
+print(ffi.string(ffi.C.memset(buffer, 65, 4), 4))
+ffi.C.memcpy(buffer, "abcd", 4)
+print(ffi.string(buffer, 4))
+ffi.C.strncpy(buffer, "xy", 2)
+print(ffi.string(buffer, 2))
+print(f(ffi.C.ldexp(1.5, 3)))
+print(n(ffi.C.access("/dev/null", 0)))

@@ -24,6 +24,15 @@ void *calloc (size_t n, size_t size);
 int getpid (void);
 unsigned int rand (void);
 void srand (unsigned int seed);
+void *memset (void *p, int c, size_t n);
+void *memcpy (void *d, const void *s, size_t n);
+char *strncpy (char *d, const char *s, size_t n);
+double ldexp (double x, int e);
+int access (const char *p, int mode);
+int pipe (int fd[2]);
+int write (int fd, const void *p, size_t n);
+int read (int fd, void *p, size_t n);
+int close (int fd);
 ]]
 
 H.eq(ffi.C.abs(-7), 7)
@@ -48,5 +57,23 @@ ffi.C.srand(1)
 local first = ffi.C.rand()
 ffi.C.srand(1)
 H.eq(ffi.C.rand(), first, "srand/rand deterministic")
+
+local buffer = ffi.new("char[?]", 16)
+H.eq(ffi.string(ffi.C.memset(buffer, 65, 4), 4), "AAAA")
+ffi.C.memcpy(buffer, "abcd", 4)
+H.eq(ffi.string(buffer, 4), "abcd")
+ffi.C.strncpy(buffer, "xy", 2)
+H.eq(ffi.string(buffer, 2), "xy")
+H.eq(ffi.C.ldexp(1.5, 3), 12.0)
+H.eq(ffi.C.access("/dev/null", 0), 0)
+H.check(ffi.C.access("/definitely/not/here", 0) ~= 0, "access failure")
+local fds = ffi.new("int[2]")
+H.eq(ffi.C.pipe(fds), 0)
+H.eq(tonumber(ffi.C.write(fds[1], "hi", 2)), 2)
+local received = ffi.new("char[4]")
+H.eq(tonumber(ffi.C.read(fds[0], received, 2)), 2)
+H.eq(ffi.string(received, 2), "hi")
+ffi.C.close(fds[0])
+ffi.C.close(fds[1])
 
 print("ffi/403_fast_scalar_calls ok")

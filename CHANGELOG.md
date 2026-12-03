@@ -6,6 +6,20 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- the direct scalar call matrix covers the three-argument pointer forms
+  (`memset`, `memcpy`, `strncpy`, `read`, `write`), mixed `double`+`int`
+  (`ldexp`), pointer+int (`access`) and Lua strings as `const char *`
+  arguments, so those calls bypass libffi on x86-64 as well.
+
+### Fixed
+
+- cdata pointer arguments are passed as their stored pointer (`v.p`) instead
+  of the address of the inline value; the latter wrote through the cdata
+  userdata and corrupted the heap.  Found with ASan while extending the
+  matrix; the full ASan/UBSan suite is clean again.
+
 ### Performance
 
 - on x86-64 the interpreter calls common scalar C prototypes (0-3 integer,
