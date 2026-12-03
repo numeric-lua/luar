@@ -6,6 +6,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.262.0] — 2026-12-03
+
 ### Fixed
 
 - variadic C calls now convert every Lua number to `double`, as LuaJIT does;
