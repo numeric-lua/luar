@@ -214,6 +214,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/428_array_fill_pointer_single_reverse.lua` covers one-element
+  pointer sources with negative destination steps and range errors.
 - `tests/ffi/427_array_fill_pointer_single_step.lua` covers one-element
   object/void/function pointer sources, offsets and range errors.
 - `tests/ffi/426_array_fill_scalar_single_matrix.lua` compares one-element
