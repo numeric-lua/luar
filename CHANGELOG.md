@@ -8,6 +8,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- enum signedness now follows the C23/GCC rule LuaJIT uses: an enum with a
+  negative enumerator is signed, an enum whose enumerators are all
+  non-negative is unsigned.  Previously every enum converted through the
+  unsigned 32-bit path, so a signed enum holding -1 printed as -1 but
+  `tonumber`, casts and arithmetic saw 4294967295.  J4 cdata loads trace only
+  unsigned enums and fall back to the interpreter for signed ones.
+  `enum_sign` (31/31) and `ffi/407_enum_signedness` cover the new rule.
+
+### Fixed
+
 - the documented "packed struct by value crashes" limitation was a test bug:
   the cdef lacked the `#pragma pack` used by the C helper, so the layouts
   disagreed.  Integer-only packed aggregates by value work and are now

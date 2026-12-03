@@ -2547,7 +2547,7 @@ static int64_t packed_callback_scalar_value (CType *ct, const void *p) {
   size_t i;
   for (i = 0; i < ct->size && i < 8; i++)
     u |= (uint64_t)b[i] << (8 * i);
-  if (ct->is_unsigned || ct->kind == CT_BOOL || ct->kind == CT_ENUM)
+  if (ct->is_unsigned || ct->kind == CT_BOOL)
     return (int64_t)u;
   if (ct->size < 8 && (u & ((uint64_t)1 << (ct->size * 8 - 1))) != 0)
     u |= ~(((uint64_t)1 << (ct->size * 8)) - 1);

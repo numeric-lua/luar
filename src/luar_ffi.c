@@ -248,7 +248,7 @@ static int ffi_scalar_truth (lua_State *L, FFIState *S, int idx, int *ok) {
         }
       }
       if (ffi_is_numeric(ct)) {
-        if (ct->is_unsigned || ct->kind == CT_ENUM)
+        if (ct->is_unsigned)
           return ffi_load_uint(p, ct->size) != 0;
         return ffi_load_int(p, ct->size) != 0;
       }
@@ -353,7 +353,7 @@ uint64_t ffi_to_uint (lua_State *L, FFIState *S, int idx, int *ok) {
             return ffi_double_to_u64(d);
           }
         }
-        if (ct->is_unsigned || ct->kind == CT_ENUM)
+        if (ct->is_unsigned)
           return ffi_load_uint(p, ct->size);
         return (uint64_t)ffi_load_int(p, ct->size);
       }
@@ -398,7 +398,7 @@ int64_t ffi_to_int (lua_State *L, FFIState *S, int idx, int *ok) {
             return ffi_double_to_i64(d);
           }
         }
-        if (ct->is_unsigned || ct->kind == CT_ENUM)
+        if (ct->is_unsigned)
           return (int64_t)ffi_load_uint(p, ct->size);
         return ffi_load_int(p, ct->size);
       }
@@ -435,7 +435,7 @@ double ffi_to_double (lua_State *L, FFIState *S, int idx, int *ok) {
             return d;
           }
         }
-        if (ct->is_unsigned || ct->kind == CT_ENUM)
+        if (ct->is_unsigned)
           return (double)ffi_load_uint(p, ct->size);
         return (double)ffi_load_int(p, ct->size);
       }
@@ -496,8 +496,9 @@ int ffi_convert (lua_State *L, FFIState *S, CType *ct, void *dst,
       ** out-of-range double gets the signed INT64_MIN sentinel, exactly as
       ** LuaJIT.  Converting through uint64 first would map 1e19 to the
       ** in-range unsigned value and then reinterpret it as a different
-      ** negative integer.  Enums keep their unsigned 32-bit view. */
-      if (ct->kind == CT_INT && !ct->is_unsigned)
+      ** negative integer.  Enums use their C underlying signedness: signed
+      ** only when an enumerator is negative. */
+      if (!ct->is_unsigned)
         v = (uint64_t)ffi_to_int(L, S, idx, &ok);
       else
         v = ffi_to_uint(L, S, idx, &ok);
@@ -1529,9 +1530,15 @@ static int ffi_try_get_value (CType *elem, const char *p, TValue *out) {
       else
         setbfvalue(out);
       return 1;
-    case CT_ENUM:
-      setivalue(out, (lua_Integer)ffi_load_uint(p, elem->size));
+    case CT_ENUM: {
+      if (elem->is_unsigned) {
+        setivalue(out, (lua_Integer)ffi_load_uint(p, elem->size));
+      }
+      else {
+        setivalue(out, (lua_Integer)ffi_load_int(p, elem->size));
+      }
       return 1;
+    }
     case CT_INT:
       if (elem->size == 8)
         return 0;
@@ -1964,9 +1971,10 @@ void ffi_push_value_len (lua_State *L, FFIState *S, CType *ct, void *p,
       lua_pushboolean(L, ffi_load_uint(p, ct->size) != 0);
       break;
     case CT_ENUM: {
-      /* LUAR: enum values stored as -1 display as -1 but convert as the
-      ** unsigned 32-bit value 4294967295, matching LuaJIT's numeric view. */
-      lua_pushinteger(L, (lua_Integer)ffi_load_uint(p, ct->size));
+      if (ct->is_unsigned)
+        lua_pushinteger(L, (lua_Integer)ffi_load_uint(p, ct->size));
+      else
+        lua_pushinteger(L, (lua_Integer)ffi_load_int(p, ct->size));
       break;
     }
     case CT_INT:

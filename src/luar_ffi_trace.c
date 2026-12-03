@@ -87,9 +87,9 @@ int luar_ffi_trace_array_kind (TValue *tv) {
   if (elem->kind == CT_INT &&
       (elem->size == 1 || elem->size == 2 || elem->size == 4))
     return 1;
-  /* An enum element reads as its unsigned 32-bit numeric view, exactly
-  ** like ffi_push_value's CT_ENUM case. */
-  if (elem->kind == CT_ENUM && elem->size == 4)
+  /* Only unsigned enums keep the straightforward 32-bit load; signed enum
+  ** elements fall back to the interpreter where sign extension happens. */
+  if (elem->kind == CT_ENUM && elem->size == 4 && elem->is_unsigned)
     return 1;
   if (elem->kind == CT_FLOAT &&
       (elem->size == 4 || elem->size == 8))
@@ -134,9 +134,8 @@ int luar_ffi_trace_array_store_kind (TValue *tv) {
       (elem->size == 1 || elem->size == 2 || elem->size == 4 ||
        elem->size == 8))
     return 1;
-  /* Enum storage is a 32-bit integer store; ffi_convert uses the same
-  ** unsigned conversion for CT_ENUM destinations. */
-  if (elem->kind == CT_ENUM && elem->size == 4)
+  /* Only unsigned enum destinations use the plain 32-bit store path. */
+  if (elem->kind == CT_ENUM && elem->size == 4 && elem->is_unsigned)
     return 1;
   /* A bool destination only stores the normalized truth of a Lua number;
   ** no element is ever loaded into a Lua slot. */

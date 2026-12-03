@@ -631,3 +631,9 @@ packed_mixed_t helper_packed_mixed_shift (packed_mixed_t p, double k) {
   p.d += k;
   return p;
 }
+
+enum HelperNeg { HELPER_NEG = -1, HELPER_POS = 7 };
+
+enum HelperNeg helper_neg_enum (enum HelperNeg e) {
+  return (enum HelperNeg)((int)e - 2);
+}

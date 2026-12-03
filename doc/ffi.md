@@ -414,10 +414,12 @@ and non-builtin overrides are unchanged.
 
 C conversions follow C truncation/width rules: `ffi.new("uint8_t", 300)`
 stores 44, `ffi.new("int", 3.9)` stores 3, and `ffi.cast("uint8_t", -1)`
-is 255.  An enum keeps its signed storage/display form (an enum holding -1
-prints as `-1`), but its numeric view is the unsigned 32-bit value, as in
-LuaJIT: `tonumber`, casts, arithmetic and comparisons see 4294967295, and
-struct enum fields use the same conversion.  Conversion to `_Bool` is the C
+is 255.  An enum uses the C underlying signedness, as in C23/GCC
+and LuaJIT: an enum with a negative enumerator is signed, while an enum whose
+enumerators are all non-negative is unsigned.  A signed enum holding -1
+prints and converts as -1; an unsigned enum holding 0xffffffff converts as
+4294967295.  `tonumber`, casts, arithmetic, comparisons, struct enum fields
+and array elements all use the same rule.  Conversion to `_Bool` is the C
 scalar rule, not a truncation:
 every non-zero scalar (including a fractional, infinite or NaN float, and a
 non-NULL pointer) becomes 1, and zero or a NULL pointer becomes 0.  `_Bool`

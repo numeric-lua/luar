@@ -18,8 +18,7 @@ if jit.status() ~= true then
 end
 
 ffi.cdef[[
-typedef enum J2Enum { J2_ZERO = 0, J2_ONE = 1, J2_NEG = -1,
-                     J2_BIG = 0x7fffffff } J2Enum;
+typedef enum J2Enum { J2_ZERO = 0, J2_ONE = 1, J2_BIG = 0x7fffffff } J2Enum;
 ]]
 H.eq(ffi.sizeof("J2Enum"), 4, "enum size")
 
@@ -63,7 +62,8 @@ local function run (name, f, fill, ...)
   H.check(hits > 0, name .. ": did not use a cdata intrinsic")
 end
 
--- Values include -1, which reads back as 0xffffffff, plus a high-bit value.
+-- The enum has no negative enumerator, so it is unsigned and a stored -1
+-- reads back as 0xffffffff; a high-bit value is included as well.
 local function seed (i)
   local v = (i * 37) % 11 - 5
   if i == 3 then v = -1 end

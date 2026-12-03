@@ -1515,6 +1515,7 @@ static CType *parse_enum (Parser *P) {
   char tag[256];
   CType *ct = NULL;
   int64_t value = 0;
+  int any_negative = 0;
   int first = 1;
   tag[0] = '\0';
   lex_next(P);			/* consume enum */
@@ -1548,6 +1549,8 @@ static CType *parse_enum (Parser *P) {
       else
         value = value + 1;
       ffi_table_set_int(P->L, P->S, FFI_UV_CONSTS, name, value);
+      if (value < 0)
+        any_negative = 1;
       first = 0;
       if (accept_punct(P, ',')) {
         if (tok_is_punct(P, '}'))
@@ -1557,6 +1560,11 @@ static CType *parse_enum (Parser *P) {
       break;
     }
     expect_punct(P, '}', "}");
+    /* C picks an unsigned underlying type when no enumerator is negative
+    ** (C23/GCC rule); LuaJIT follows the same rule for enum storage and
+    ** conversion, so negative-containing enums read as signed. */
+    if (!any_negative)
+      ct->is_unsigned = 1;
     return ct;
   }
   if (tag[0] != '\0') {
