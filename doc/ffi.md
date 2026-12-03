@@ -830,30 +830,30 @@ Call features:
 
 Fixed scalar signatures cache their libffi `ffi_cif` on the function type,
 and calls with up to eight arguments keep the argument arrays on the stack,
-so a call does not pay allocator round-trips.  On this machine (best of one
-million calls, `jit.off()`, libc `int abs(int)`, native `luajit` for
-reference):
+so a call does not pay allocator round-trips.  `bench/bench.lua` measures the
+same libc `int abs(int)` call in two forms (`j4/ffi_c_call_hoisted` and
+`j4/ffi_c_call_lookup`); best of five samples of 100k calls on this machine:
 
-| form | ns/call |
-| --- | --- |
-| hoisted `local abs = ffi.C.abs; abs(-3)` | ~270 |
-| `ffi.C.abs(-3)` inside the loop | ~510 |
-| native LuaJIT interpreter, hoisted | ~100 |
-| native LuaJIT with its JIT | ~3 |
+| form | J4 off | J4 on |
+| --- | --- | --- |
+| hoisted `local abs = ffi.C.abs; abs(-3)` | ~200 ns/call | ~37 ns/call |
+| `ffi.C.abs(-3)` inside the loop | ~460 ns/call | ~450 ns/call |
+| native LuaJIT interpreter, hoisted | ~100 ns/call | - |
+| native LuaJIT with its JIT | - | ~3 ns/call |
 
-The namespace lookup costs roughly as much as the call itself because the
-function cdata is cached in a Lua table that is consulted on every access,
-so hot FFI loops should hoist the symbol:
+J4 records the hoisted call into a native loop.  The `ffi.C.NAME` namespace
+lookup itself is not traced: it re-checks the declaration table and the
+per-library symbol cache on every access, so it costs roughly as much as the
+call.  Hot FFI loops should hoist the symbol:
 
 ```lua
 local abs = ffi.C.abs          -- once
 for i = 1, n do total = total + abs(delta[i]) end
 ```
 
-The JIT does not inline C calls yet (see ADR 0002 and the T3 milestone), so
-the gap against LuaJIT-compiled code stays until that lands.  Struct-by-value
-and variadic calls take the generic libffi path and are slower than the
-scalar table above.
+The gap against LuaJIT-compiled code is JIT inlining of C calls (ADR 0002 and
+the T3 milestone), not the call stub.  Struct-by-value and variadic calls take
+the generic libffi path and are slower than the scalar table above.
 
 ## Intentional deviations from LuaJIT
 

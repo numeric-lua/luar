@@ -1098,6 +1098,40 @@ def {
 }
 
 def {
+  name = "j4/ffi_c_call_hoisted", group = "j4",
+  skip = j4_ffi_skip,
+  prepare = function ()
+    local ffi = require("ffi")
+    ffi.cdef[[int abs (int);]]
+    j4_abs = ffi.C.abs
+    j4_prepare()
+  end,
+  run = function ()
+    local abs = j4_abs
+    local s = 0
+    for i = 1, N(100000) do s = s + abs(-3) end
+    return s
+  end,
+}
+
+def {
+  name = "j4/ffi_c_call_lookup", group = "j4",
+  skip = j4_ffi_skip,
+  prepare = function ()
+    local ffi = require("ffi")
+    ffi.cdef[[int abs (int);]]
+    j4_ffi = ffi
+    j4_prepare()
+  end,
+  run = function ()
+    local ffi = j4_ffi
+    local s = 0
+    for i = 1, N(100000) do s = s + ffi.C.abs(-3) end
+    return s
+  end,
+}
+
+def {
   name = "j4/tfor_bulk_sum", group = "j4",
   skip = j4_ffi_skip,
   prepare = function ()
