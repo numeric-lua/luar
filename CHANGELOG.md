@@ -8,6 +8,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Performance
 
+- variadic calls keep four `ffi_cif` shapes per function type instead of one,
+  so alternating `snprintf`/`printf` formats no longer rebuild the cif on
+  every switch (~953 ns to ~822 ns in the local alternating run); a fifth
+  shape replaces the round-robin slot.
+
+### Performance
+
 - `ffi.C` caches integer enum/`#define` constants in the same four-slot
   cache as function symbols: a constant read drops from ~160 ns to ~66 ns,
   and the `__index`/`__newindex` metamethods no longer revalidate the cdata

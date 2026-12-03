@@ -2119,15 +2119,23 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
 }
 #endif
 
-/* One cached ffi_cif for the last variadic argument shape of a function.
-** Variadic calls used to rebuild the cif on every call; the atypes pointers
-** copied here are the static ffi_type descriptors (the cache is only used
-** when no FTAlloc temporary type was needed). */
+/* Per-function cache of variadic ffi_cif shapes.  Variadic calls used to
+** rebuild the cif on every call; alternating printf formats used to redo the
+** preparation on every switch, so four slots are kept.  The atypes pointers
+** copied here are static ffi_type descriptors: the cache is only used when no
+** FTAlloc temporary type was needed. */
+#define LUAR_VARARG_CACHE 4
+
 typedef struct FVarCache {
-  int ntotal;
+  int ntotal;			/* 0 when the slot is empty */
   ffi_type *atypes[LUAR_FCALL_MAX_ARGS];
   ffi_cif cif;
 } FVarCache;
+
+typedef struct FVarCacheSet {
+  int next;			/* round-robin replacement slot */
+  FVarCache entries[LUAR_VARARG_CACHE];
+} FVarCacheSet;
 
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
@@ -2313,29 +2321,35 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     int prepared = 0;
     if (ft->vararg && allocs == NULL &&
         ntotal > 0 && ntotal <= LUAR_FCALL_MAX_ARGS) {
-      FVarCache *vc = (FVarCache *)ft->vararg_cache;
-      int match = vc != NULL && vc->ntotal == ntotal;
-      int j;
-      for (j = 0; match && j < ntotal; j++)
-        if (vc->atypes[j] != atypes[j])
-          match = 0;
-      if (match) {
-        cifp = &vc->cif;
-        prepared = 1;
+      FVarCacheSet *set = (FVarCacheSet *)ft->vararg_cache;
+      FVarCache *vc = NULL;
+      int slot, j;
+      if (set == NULL) {
+        set = (FVarCacheSet *)ffi_alloc(S, sizeof(*set));
+        ft->vararg_cache = set;
       }
-      else {
-        if (vc == NULL) {
-          vc = (FVarCache *)ffi_alloc(S, sizeof(*vc));
-          ft->vararg_cache = vc;
-        }
+      for (slot = 0; slot < LUAR_VARARG_CACHE && vc == NULL; slot++) {
+        FVarCache *entry = &set->entries[slot];
+        int match = entry->ntotal == ntotal;
+        for (j = 0; match && j < ntotal; j++)
+          if (entry->atypes[j] != atypes[j])
+            match = 0;
+        if (match)
+          vc = entry;
+      }
+      if (vc == NULL) {
+        vc = &set->entries[set->next];
+        set->next = (set->next + 1) % LUAR_VARARG_CACHE;
         for (j = 0; j < ntotal; j++)
           vc->atypes[j] = atypes[j];
+        vc->ntotal = 0;
         if (ffi_prep_cif_var(&vc->cif, FFI_DEFAULT_ABI, (unsigned)nargs,
-                             (unsigned)ntotal, rtype, vc->atypes) == FFI_OK) {
+                             (unsigned)ntotal, rtype, vc->atypes) == FFI_OK)
           vc->ntotal = ntotal;
-          cifp = &vc->cif;
-          prepared = 1;
-        }
+      }
+      if (vc->ntotal == ntotal) {
+        cifp = &vc->cif;
+        prepared = 1;
       }
     }
     if (!prepared) {

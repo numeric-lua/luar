@@ -1173,6 +1173,32 @@ def {
 }
 
 def {
+  name = "j4/ffi_vararg_alternating", group = "j4",
+  skip = j4_ffi_skip,
+  prepare = function ()
+    local ffi = require("ffi")
+    ffi.cdef[[int snprintf (char *buf, size_t n, const char *fmt, ...);]]
+    j4_vararg_alt_ffi = ffi
+    j4_vararg_alt_buf = ffi.new("char[?]", 128)
+    j4_prepare()
+  end,
+  run = function ()
+    local ffi = j4_vararg_alt_ffi
+    local buf = j4_vararg_alt_buf
+    local cast = ffi.cast
+    local s = 0
+    for i = 1, N(100000) do
+      if i % 2 == 0 then
+        s = s + ffi.C.snprintf(buf, 128, "%.1f", 1.5)
+      else
+        s = s + ffi.C.snprintf(buf, 128, "%d", cast("int", 7))
+      end
+    end
+    return s
+  end,
+}
+
+def {
   name = "j4/tfor_bulk_sum", group = "j4",
   skip = j4_ffi_skip,
   prepare = function ()

@@ -34,6 +34,18 @@ for index = 1, 8 do
   H.eq(text, tostring(index))
 end
 
+-- Alternate two shapes many times: both stay cached instead of paying a
+-- fresh ffi_prep_cif_var on every switch.
+for index = 1, 50 do
+  if index % 2 == 0 then
+    text = format("%.1f", 1.5)
+    H.eq(text, "1.5")
+  else
+    text = format("%d", ffi.cast("int", 7))
+    H.eq(text, "7")
+  end
+end
+
 -- Function with no variadic part keeps working after the cached shapes.
 ffi.cdef[[size_t strlen(const char *s);]]
 H.eq(tonumber(ffi.C.strlen("abcd")), 4)
