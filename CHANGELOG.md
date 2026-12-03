@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `jit.attach(fn, "flush")` registers a flush callback (and `jit.attach()`
+  clears it); `trace`/`record` events fail explicitly with a "not supported
+  yet" error instead of being silently ignored, because the hotloop hook
+  cannot safely run a user callback that might flush the JIT.
+
 - Passing a Lua function where a C function pointer is expected now creates a
   callback for the duration of the call, and `ffi.cast` to a
   function-pointer type returns the callback cdata, matching LuaJIT;

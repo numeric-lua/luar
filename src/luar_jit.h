@@ -100,6 +100,9 @@ typedef struct LuaR_JIT {
   int flush_pending;		/* jit.flush() requested during a trace */
   LuaR_Code code[LUAR_JIT_MAXCODE];
   LuaR_Trace trace[LUAR_JIT_MAXTRACES];
+  int attach_ref;		/* registry ref for jit.attach callback */
+  int attach_flush;		/* callback wants the flush event */
+  int attach_busy;		/* re-entrancy guard while calling it */
 } LuaR_JIT;
 
 

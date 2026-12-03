@@ -70,6 +70,7 @@ void luari_jit_init (lua_State *L) {
   if (J == NULL)
     return;
   memset(J, 0, sizeof(*J));
+  J->attach_ref = LUA_NOREF;
   J->epoch = 1;
   J->enabled = 1;
   J->hotloop = LUAR_JIT_HOTCOUNT;
@@ -12610,6 +12611,8 @@ static int jit_off (lua_State *L) {
 }
 
 
+static void jit_emit_flush (lua_State *L);
+
 static int jit_flush (lua_State *L) {
   LuaR_JIT *J = checkjit(L);
   if (J != NULL) {
@@ -12619,8 +12622,10 @@ static int jit_flush (lua_State *L) {
     J->aborts = 0;
     if (J->active_depth > 0)
       J->flush_pending = 1;   /* cannot unmap code that is still running */
-    else
+    else {
       free_code(J);
+      jit_emit_flush(L);
+    }
   }
   return 0;
 }
@@ -13314,12 +13319,64 @@ static int jit_trace_ir (lua_State *L) {
 }
 
 
+
+/* jit.attach: currently the safe "flush" event.  Trace events would need to
+** call back from inside the hotloop hook, where a user callback could flush
+** or disable the JIT under the recorder's feet; the API rejects them
+** explicitly instead of pretending to support them. */
+static void jit_emit_flush (lua_State *L) {
+  LuaR_JIT *J = G(L)->luar_jit;
+  int top;
+  if (J == NULL || J->attach_ref == LUA_NOREF || !J->attach_flush ||
+      J->attach_busy)
+    return;
+  top = lua_gettop(L);
+  J->attach_busy = 1;
+  lua_rawgeti(L, LUA_REGISTRYINDEX, J->attach_ref);
+  lua_pushliteral(L, "flush");
+  if (lua_pcall(L, 1, 0, 0) != LUA_OK)
+    lua_pop(L, 1);   /* errors in callbacks are ignored, as in LuaJIT */
+  lua_settop(L, top);
+  J->attach_busy = 0;
+}
+
+
+static int jit_attach (lua_State *L) {
+  LuaR_JIT *J = checkjit(L);
+  const char *event;
+  if (J == NULL)
+    return 0;
+  if (lua_gettop(L) == 0 || lua_isnil(L, 1)) {
+    if (J->attach_ref != LUA_NOREF) {
+      luaL_unref(L, LUA_REGISTRYINDEX, J->attach_ref);
+      J->attach_ref = LUA_NOREF;
+    }
+    J->attach_flush = 0;
+    return 0;
+  }
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  event = luaL_checkstring(L, 2);
+  if (strcmp(event, "flush") != 0) {
+    if (strcmp(event, "trace") == 0 || strcmp(event, "record") == 0)
+      return luaL_error(L, "jit.attach: the '%s' event is not supported yet",
+                        event);
+    return luaL_error(L, "jit.attach: unknown event '%s'", event);
+  }
+  if (J->attach_ref != LUA_NOREF)
+    luaL_unref(L, LUA_REGISTRYINDEX, J->attach_ref);
+  lua_pushvalue(L, 1);
+  J->attach_ref = luaL_ref(L, LUA_REGISTRYINDEX);
+  J->attach_flush = 1;
+  return 0;
+}
+
 static const luaL_Reg jitlib[] = {
   {"on", jit_on},
   {"off", jit_off},
   {"flush", jit_flush},
   {"dump", jit_dump},
   {"status", jit_status},
+  {"attach", jit_attach},
   {"stats", jit_stats},
   {"trace", jit_trace},
   {"ir", jit_ir},
