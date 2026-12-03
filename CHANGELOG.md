@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- Passing a Lua function where a C function pointer is expected now creates a
+  callback for the duration of the call, and `ffi.cast` to a
+  function-pointer type returns the callback cdata, matching LuaJIT;
+  variadic callback types still fail explicitly.
+
 - Strided cdata-array sources in `ffi.array_fill` convert numeric scalar
   elements (integer/float/boolean) with the same rules as contiguous fills.
 

@@ -187,8 +187,8 @@ H.raises(function() return ffi.load("no-such-library-for-luar-tests") end,
 H.raises(function() return ffi.C.no_such_luar_symbol end,
          "missing declaration")
 H.raises(function() return ffi.C.abs(1, 2) end, "wrong number")
-H.raises(function() h.fn_apply(function() return 1 end, 1) end,
-         "cannot convert")
+-- A Lua function converts to a function pointer implicitly, as in LuaJIT.
+H.eq(h.fn_apply(function (x) return x + 1 end, 41), 42)
 H.eq(h.val_int(ffi.new("union Val", {i = 3})), 3)
 H.eq(h.val_make(4).i, 4)
 H.eq(h.with_array_sum(ffi.new("struct WithArray", {a = {1, 2, 3}})), 6)

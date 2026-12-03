@@ -533,6 +533,18 @@ int ffi_convert (lua_State *L, FFIState *S, CType *ct, void *dst,
           conv_error(L, S, ct, idx, what);
         p = (void *)lua_tolstring(L, idx, NULL);
       }
+      else if (t == LUA_TFUNCTION && idx > 0 && what != NULL &&
+               strcmp(what, "function argument") == 0 &&
+               ct->child != NULL && ct->child->kind == CT_FUNC) {
+        /* LUAR: LuaJIT converts a Lua function passed where a C function
+        ** pointer is expected into a callback.  The callback cdata stays on
+        ** the stack for the duration of the call, which keeps its
+        ** trampoline alive. */
+        CData *created;
+        ffi_callback_new(L, S, ct->child, idx);
+        created = ffi_tocdata(L, -1);
+        p = (created != NULL) ? created->v.p : NULL;
+      }
       else {
         CData *cd = ffi_tocdata(L, idx);
         if (cd != NULL && (cd->flags & CDATA_CTYPE) == 0 &&
@@ -600,6 +612,15 @@ int ffi_convert (lua_State *L, FFIState *S, CType *ct, void *dst,
     case CT_FUNC: {
       CData *cd = ffi_tocdata(L, idx);
       void *p = NULL;
+      if (cd == NULL && t == LUA_TFUNCTION && idx > 0 && what != NULL &&
+          strcmp(what, "function argument") == 0) {
+        CData *created;
+        ffi_callback_new(L, S, ct, idx);
+        created = ffi_tocdata(L, -1);
+        p = (created != NULL) ? created->v.p : NULL;
+        memcpy(dst, &p, sizeof(p));
+        return 1;
+      }
       if (cd == NULL || (cd->flags & CDATA_CTYPE) != 0)
         conv_error(L, S, ct, idx, what);
       if (cd->ct->kind == CT_FUNC || cd->ct->kind == CT_POINTER)
@@ -1217,6 +1238,12 @@ static int ffi_cast (lua_State *L) {
       ** not just char pointers.  The string is not anchored by the cdata;
       ** callers must keep it alive, as documented. */
       p = (void *)lua_tolstring(L, 2, NULL);
+    }
+    else if (lua_type(L, 2) == LUA_TFUNCTION && ct->child != NULL &&
+             ct->child->kind == CT_FUNC) {
+      /* LUAR: like LuaJIT, casting a Lua function to a function pointer
+      ** creates a callback cdata and returns it. */
+      return ffi_callback_new(L, S, ct, 2);
     }
     else {
       CData *src = ffi_tocdata(L, 2);

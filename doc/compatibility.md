@@ -136,6 +136,10 @@ Deliberate deviations, all documented:
 * `ffi.callback` and `ffi.callback_error` implement C→Lua closures through
   libffi, including `cb:set`/`cb:free`; errors in the Lua callback become a
   zero C return plus a stored message.
+* Like LuaJIT, a Lua function passed where a C function pointer is expected
+  becomes a callback for the duration of the call, and `ffi.cast` to a
+  function-pointer type returns the callback cdata; variadic callback types
+  still fail explicitly.
 * Bounds checks for owned arrays are stricter than LuaJIT's.
 * `ffi.cdef`'s preprocessor supports `#elif` chains and skips the bodies of
   inactive groups.  Non-pack `#pragma` directives are ignored as diagnostic
