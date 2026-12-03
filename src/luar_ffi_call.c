@@ -1747,6 +1747,10 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *rt;
   ArgSlot retslot;
   CData *retcd = NULL;
+  ArgSlot stack_slots[LUAR_FCALL_MAX_ARGS];
+  void *stack_avalue[LUAR_FCALL_MAX_ARGS];
+  ffi_type *stack_atypes[LUAR_FCALL_MAX_ARGS];
+  int stack_arrays = 0;
 
   nargs = (int)ft->nargs;
   provided = lua_gettop(L) - argstart + 1;
@@ -1827,15 +1831,26 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   }
 #endif
 
-  atypes = (ffi_type **)malloc(sizeof(ffi_type *) *
-                                (size_t)(ntotal > 0 ? ntotal : 1));
-  slots = (ArgSlot *)malloc(sizeof(ArgSlot) *
-                            (size_t)(ntotal > 0 ? ntotal : 1));
-  avalue = (void **)malloc(sizeof(void *) *
-                           (size_t)(ntotal > 0 ? ntotal : 1));
-  if (atypes == NULL || slots == NULL || avalue == NULL) {
-    free(atypes); free(slots); free(avalue);
-    luaL_error(L, "ffi: out of memory while preparing a call");
+  /* Small calls are the common case (and the hot path for chatty
+  ** bindings); keep the three arrays on the stack and skip six allocator
+  ** round-trips per call. */
+  if (ntotal > 0 && ntotal <= (int)LUAR_FCALL_MAX_ARGS) {
+    atypes = stack_atypes;
+    slots = stack_slots;
+    avalue = stack_avalue;
+    stack_arrays = 1;
+  }
+  else {
+    atypes = (ffi_type **)malloc(sizeof(ffi_type *) *
+                                  (size_t)(ntotal > 0 ? ntotal : 1));
+    slots = (ArgSlot *)malloc(sizeof(ArgSlot) *
+                              (size_t)(ntotal > 0 ? ntotal : 1));
+    avalue = (void **)malloc(sizeof(void *) *
+                             (size_t)(ntotal > 0 ? ntotal : 1));
+    if (atypes == NULL || slots == NULL || avalue == NULL) {
+      free(atypes); free(slots); free(avalue);
+      luaL_error(L, "ffi: out of memory while preparing a call");
+    }
   }
   memset(&retslot, 0, sizeof(retslot));
 
@@ -1868,7 +1883,7 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
       : ffi_prep_cif(&cif, FFI_DEFAULT_ABI, (unsigned)ntotal, rtype, atypes);
     if (st != FFI_OK) {
       ft_free_all(allocs);
-      free(atypes); free(slots); free(avalue);
+      if (!stack_arrays) { free(atypes); free(slots); free(avalue); }
       luaL_error(L, "ffi: libffi cannot prepare a call to '%s'",
                  ffi_type_repr(S, ft));
     }
@@ -1896,9 +1911,11 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   {
     int saved_errno = errno;
     ft_free_all(allocs);
-    free(atypes);
-    free(slots);
-    free(avalue);
+    if (!stack_arrays) {
+      free(atypes);
+      free(slots);
+      free(avalue);
+    }
     errno = saved_errno;	/* ffi.errno must see the callee's errno */
   }
 
