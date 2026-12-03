@@ -136,6 +136,9 @@ Deliberate deviations, all documented:
 * `ffi.callback` and `ffi.callback_error` implement C→Lua closures through
   libffi, including `cb:set`/`cb:free`; errors in the Lua callback become a
   zero C return plus a stored message.
+* Variadic arguments follow LuaJIT: every Lua number becomes a `double`, so
+  integer variadic slots need an explicit `ffi.cast("int", n)`; Lua 5.5
+  integers are not passed as `int` implicitly.
 * Like LuaJIT, a Lua function passed where a C function pointer is expected
   becomes a callback for the duration of the call, and `ffi.cast` to a
   function-pointer type returns the callback cdata; variadic callback types

@@ -32,7 +32,7 @@ local function call (fmt, ...)
 end
 
 -- Mixed fixed and variadic arguments --------------------------------
-local s, n = call("%d %s %.1f", 42, "x", 1.5)
+local s, n = call("%d %s %.1f", ffi.cast("int", 42), "x", 1.5)
 H.eq(s, "42 x 1.5")
 H.eq(n, 8)
 
@@ -44,18 +44,24 @@ H.eq(ffi.C.printf("%s", ""), 0)
 s = call("plain")
 H.eq(s, "plain")
 
--- Lua integers: int when they fit, long long otherwise ---------------
-s = call("%d %d %d", 0, -1, 2147483647)
-H.eq(s, "0 -1 2147483647")
-s = call("%d", -2147483648)
-H.eq(s, "-2147483648")
-s = call("%lld", 2147483648)
+-- Lua numbers become double for variadic arguments, as on LuaJIT: integer
+-- slots must be cast explicitly, exactly like LuaJIT requires.
+s = call("%.1f", 1)
+H.eq(s, "1.0")
+s = call("%.0f", 2147483648)
 H.eq(s, "2147483648")
-s = call("%lld", -2147483649)
+s = call("%d %d %d", ffi.cast("int", 0), ffi.cast("int", -1),
+         ffi.cast("int", 2147483647))
+H.eq(s, "0 -1 2147483647")
+s = call("%d", ffi.cast("int", -2147483648))
+H.eq(s, "-2147483648")
+s = call("%lld", ffi.cast("long long", 2147483648))
+H.eq(s, "2147483648")
+s = call("%lld", ffi.cast("long long", -2147483649))
 H.eq(s, "-2147483649")
-s = call("%lld", math.maxinteger)
+s = call("%lld", ffi.cast("long long", math.maxinteger))
 H.eq(s, tostring(math.maxinteger))
-s = call("%lld", math.mininteger)
+s = call("%lld", ffi.cast("long long", math.mininteger))
 H.eq(s, tostring(math.mininteger))
 
 -- Lua floats become double ------------------------------------------
@@ -123,14 +129,14 @@ end
 
 -- ffi.load namespaces use the same variadic call path ---------------
 local libc = ffi.load("c")
-local len = libc.snprintf(buf, 128, "%s+%d", "libc", 9)
+local len = libc.snprintf(buf, 128, "%s+%d", "libc", ffi.cast("int", 9))
 H.eq(ffi.string(buf), "libc+9")
 H.eq(len, 6)
 H.eq(tonumber(libc.strlen("abcd")), 4)
 
 -- Two consecutive variadic calls (state is rebuilt for each call) ---
 local function twice ()
-  local first = call("%d", 11)
+  local first = call("%d", ffi.cast("int", 11))
   local second = call("%s", "twelve")
   return first, second
 end
@@ -167,7 +173,7 @@ local nofixed = ffi.cast("int (*)(...)", ffi.C.abs)
 H.raises(function() return nofixed(1) end, "without a fixed parameter")
 
 -- Errors leave the call machinery usable.
-s = call("%d", 1)
+s = call("%d", ffi.cast("int", 1))
 H.eq(s, "1")
 
 print("ffi/07_varargs ok")

@@ -6,6 +6,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Fixed
+
+- variadic C calls now convert every Lua number to `double`, as LuaJIT does;
+  previously a Lua 5.5 integer was passed as `int`, so `snprintf("%.1f", 1)`
+  read a garbage double instead of 1.0.  Integer variadic slots now need an
+  explicit `ffi.cast`, exactly as on LuaJIT.
+
 ### Added
 
 - `jit.attach(fn, "flush")` registers a flush callback (and `jit.attach()`

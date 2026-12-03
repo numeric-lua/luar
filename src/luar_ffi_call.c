@@ -1129,28 +1129,18 @@ static ffi_type *convert_vararg (lua_State *L, FFIState *S, int argidx,
   int t = lua_type(L, argidx);
   memset(slot, 0, sizeof(*slot));
   switch (t) {
-    case LUA_TNUMBER:
-      if (lua_isinteger(L, argidx)) {
-        lua_Integer v = lua_tointeger(L, argidx);
-        if (v >= (lua_Integer)INT_MIN && v <= (lua_Integer)INT_MAX) {
-          int32_t iv = (int32_t)v;
-          memcpy(slot->bytes, &iv, sizeof(iv));
-          *avalue = slot;
-          return &ffi_type_sint32;
-        }
-        else {
-          int64_t lv = (int64_t)v;
-          memcpy(slot->bytes, &lv, sizeof(lv));
-          *avalue = slot;
-          return &ffi_type_sint64;
-        }
-      }
-      else {
-        double d = (double)lua_tonumber(L, argidx);
-        memcpy(slot->bytes, &d, sizeof(d));
-        *avalue = slot;
-        return &ffi_type_double;
-      }
+    case LUA_TNUMBER: {
+      /* LUAR: LuaJIT converts every Lua number to double for variadic
+      ** arguments, because there is no declared type to guide the
+      ** conversion.  Lua 5.5 integers must follow the same rule: passing an
+      ** integer as int here made `%.1f', 1 read a garbage double, which
+      ** worked under LuaJIT.  Callers that need an integer variadic argument
+      ** cast it (ffi.cast("int", n)), exactly as they must on LuaJIT. */
+      double d = (double)lua_tonumber(L, argidx);
+      memcpy(slot->bytes, &d, sizeof(d));
+      *avalue = slot;
+      return &ffi_type_double;
+    }
     case LUA_TSTRING: {
       const char *s = lua_tolstring(L, argidx, NULL);
       slot->p = (void *)s;
