@@ -836,18 +836,19 @@ same libc `int abs(int)` call in two forms (`j4/ffi_c_call_hoisted` and
 
 | form | J4 off | J4 on |
 | --- | --- | --- |
-| hoisted `local abs = ffi.C.abs; abs(-3)` | ~200 ns/call | ~35 ns/call |
-| `ffi.C.abs(-3)` inside the loop | ~235 ns/call | ~237 ns/call |
-| alternating two symbols in the loop | ~330 ns/call | ~320 ns/call |
+| hoisted `local abs = ffi.C.abs; abs(-3)` | ~73 ns/call | ~35 ns/call |
+| `ffi.C.abs(-3)` inside the loop | ~130 ns/call | ~135 ns/call |
+| alternating two symbols in the loop | ~205 ns/call | ~215 ns/call |
 | native LuaJIT interpreter, hoisted | ~100 ns/call | - |
 | native LuaJIT with its JIT | - | ~3 ns/call |
 
-J4 records the hoisted call into a native loop.  Each library caches up to
-four resolved function symbols, so repeated `ffi.C.NAME` reads (including
-alternating hot symbols) skip the declaration-table walk and cost ~235 ns;
-scalar calls with a cached signature also skip building the libffi argument
-and return types.  The lookup itself is still not traced, so hot FFI loops
-should hoist the symbol:
+J4 records the hoisted call into a native loop.  On x86-64 the interpreter
+also calls common scalar prototypes (0-3 integer, double or pointer
+arguments, scalar return) directly instead of entering libffi; aggregates,
+variadics, mixed shapes and other ABIs keep the libffi path.  Each library
+caches up to four resolved function symbols, so repeated `ffi.C.NAME` reads
+(including alternating hot symbols) skip the declaration-table walk.  The
+lookup itself is still not traced, so hot FFI loops should hoist the symbol:
 
 ```lua
 local abs = ffi.C.abs          -- once

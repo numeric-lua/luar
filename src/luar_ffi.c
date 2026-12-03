@@ -2817,9 +2817,14 @@ static int cdata_pow (lua_State *L) {
 
 
 static int cdata_call (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
-  CData *cd = ffi_checkcdata(L, 1, "__call");
-  CType *ct = cd->ct;
+  /* Installed as the __call metamethod of cdata, so argument 1 is always a
+  ** cdata userdata; skip the metatable lookup and reuse its cached state. */
+  CData *cd = (CData *)lua_touserdata(L, 1);
+  FFIState *S = (cd != NULL) ? cd->S : ffi_getstate(L);
+  CType *ct;
+  if (cd == NULL)
+    return luaL_error(L, "ffi: cdata expected");
+  ct = cd->ct;
   if ((cd->flags & CDATA_CTYPE) != 0) {
     /* LUAR: LuaJIT lets a metatype override construction through __new;
     ** only calling the CType object goes through it.  ffi.new/ffi.cast

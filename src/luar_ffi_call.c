@@ -1778,6 +1778,216 @@ static int packed_single_call (lua_State *L, FFIState *S, CData *fn,
 #endif
 
 
+/* Numeric and boolean arguments for a scalar signature need none of the
+** generic cdata conversion machinery; handle them directly and leave
+** pointers, strings and cdata to convert_call_arg. */
+static int fast_convert_number (lua_State *L, FFIState *S, CType *at,
+                                int idx, ArgSlot *slot, void **avalue) {
+  int t = lua_type(L, idx);
+  if (t == LUA_TNUMBER) {
+    if (at->kind == CT_FLOAT && at->size == 8) {
+      memset(slot, 0, sizeof(*slot));
+      slot->d = lua_tonumber(L, idx);
+      *avalue = slot;
+      return 1;
+    }
+    if (at->kind == CT_BOOL) {
+      int truth = lua_isinteger(L, idx)
+        ? lua_tointeger(L, idx) != 0
+        : lua_tonumber(L, idx) != 0.0;   /* NaN is non-zero, as in ffi_convert */
+      memset(slot, 0, sizeof(*slot));
+      slot->i = truth;
+      *avalue = slot;
+      return 1;
+    }
+    if (at->kind == CT_INT || at->kind == CT_ENUM) {
+      memset(slot, 0, sizeof(*slot));
+      if (at->kind == CT_INT && at->is_unsigned)
+        slot->u = ffi_to_uint(L, S, idx, NULL);
+      else
+        slot->i = ffi_to_int(L, S, idx, NULL);
+      *avalue = slot;
+      return 1;
+    }
+  }
+  else if (t == LUA_TBOOLEAN &&
+           (at->kind == CT_BOOL || at->kind == CT_INT ||
+            at->kind == CT_ENUM)) {
+    memset(slot, 0, sizeof(*slot));
+    slot->i = lua_toboolean(L, idx) ? 1 : 0;
+    *avalue = slot;
+    return 1;
+  }
+  return 0;
+}
+
+#if defined(__x86_64__)
+/* Direct scalar calls for the common prototypes.  libffi is still used for
+** aggregates, variadics and uncommon shapes; these branches bypass it for
+** the 0-3 argument integer/double/pointer forms that dominate chatty FFI
+** bindings.  The SysV x86-64 ABI makes the exact-width prototypes below
+** interchangeable with the resolved function. */
+enum { FAST_I32, FAST_I64, FAST_F64, FAST_PTR, FAST_VOID };
+
+static int fast_kind (const CType *ct, int *kind) {
+  switch (ct->kind) {
+    case CT_BOOL:
+    case CT_ENUM:
+      *kind = FAST_I32;
+      return 1;
+    case CT_INT:
+      *kind = ct->size == 8 ? FAST_I64 : FAST_I32;
+      return 1;
+    case CT_FLOAT:
+      if (ct->size == 8) { *kind = FAST_F64; return 1; }
+      return 0;
+    case CT_POINTER:
+    case CT_FUNC:
+    case CT_ARRAY:
+      *kind = FAST_PTR;
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+#define FAST_RET_I32(call) do { ret->i = (int64_t)(call); return 1; } while (0)
+#define FAST_RET_I64(call) do { ret->i = (int64_t)(call); return 1; } while (0)
+#define FAST_RET_F64(call) do { ret->d = (double)(call); return 1; } while (0)
+#define FAST_RET_PTR(call) do { ret->p = (void *)(call); return 1; } while (0)
+#define FAST_RET_VOID(call) do { (call); return 1; } while (0)
+
+static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
+                             void *fn, ArgSlot *a, ArgSlot *ret) {
+  int rk, k0, k1, k2;
+  if (!fast_kind(rt, &rk))
+    return 0;
+  memset(ret, 0, sizeof(*ret));
+  if (nargs == 0) {
+    switch (rk) {
+      case FAST_I32: FAST_RET_I32(((int32_t (*)(void))fn)());
+      case FAST_I64: FAST_RET_I64(((int64_t (*)(void))fn)());
+      case FAST_F64: FAST_RET_F64(((double (*)(void))fn)());
+      case FAST_PTR: FAST_RET_PTR(((void *(*)(void))fn)());
+      case FAST_VOID: FAST_RET_VOID(((void (*)(void))fn)());
+    }
+    return 0;
+  }
+  if (nargs == 1) {
+    if (!fast_kind(args[0], &k0))
+      return 0;
+    if (k0 == FAST_I32) {
+      int32_t x = (int32_t)a[0].i;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(int32_t))fn)(x));
+        case FAST_I64: FAST_RET_I64(((int64_t (*)(int32_t))fn)(x));
+        case FAST_F64: FAST_RET_F64(((double (*)(int32_t))fn)(x));
+        case FAST_PTR: FAST_RET_PTR(((void *(*)(int32_t))fn)(x));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(int32_t))fn)(x));
+      }
+    }
+    else if (k0 == FAST_I64) {
+      int64_t x = a[0].i;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(int64_t))fn)(x));
+        case FAST_I64: FAST_RET_I64(((int64_t (*)(int64_t))fn)(x));
+        case FAST_F64: FAST_RET_F64(((double (*)(int64_t))fn)(x));
+        case FAST_PTR: FAST_RET_PTR(((void *(*)(int64_t))fn)(x));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(int64_t))fn)(x));
+      }
+    }
+    else if (k0 == FAST_F64) {
+      double x = a[0].d;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(double))fn)(x));
+        case FAST_F64: FAST_RET_F64(((double (*)(double))fn)(x));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(double))fn)(x));
+      }
+    }
+    else {
+      void *x = a[0].p;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(void *))fn)(x));
+        case FAST_I64: FAST_RET_I64(((int64_t (*)(void *))fn)(x));
+        case FAST_F64: FAST_RET_F64(((double (*)(void *))fn)(x));
+        case FAST_PTR: FAST_RET_PTR(((void *(*)(void *))fn)(x));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(void *))fn)(x));
+      }
+    }
+    return 0;
+  }
+  if (nargs == 2) {
+    if (!fast_kind(args[0], &k0) || !fast_kind(args[1], &k1))
+      return 0;
+    if (k0 == FAST_I32 && k1 == FAST_I32) {
+      int32_t x = (int32_t)a[0].i, y = (int32_t)a[1].i;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(int32_t, int32_t))fn)(x, y));
+        case FAST_I64: FAST_RET_I64(((int64_t (*)(int32_t, int32_t))fn)(x, y));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(int32_t, int32_t))fn)(x, y));
+      }
+    }
+    else if (k0 == FAST_I64 && k1 == FAST_I64) {
+      int64_t x = a[0].i, y = a[1].i;
+      switch (rk) {
+        case FAST_I64: FAST_RET_I64(((int64_t (*)(int64_t, int64_t))fn)(x, y));
+        case FAST_PTR: FAST_RET_PTR(((void *(*)(int64_t, int64_t))fn)(x, y));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(int64_t, int64_t))fn)(x, y));
+      }
+    }
+    else if (k0 == FAST_F64 && k1 == FAST_F64) {
+      double x = a[0].d, y = a[1].d;
+      switch (rk) {
+        case FAST_F64: FAST_RET_F64(((double (*)(double, double))fn)(x, y));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(double, double))fn)(x, y));
+      }
+    }
+    else if (k0 == FAST_PTR && k1 == FAST_PTR) {
+      void *x = a[0].p, *y = a[1].p;
+      switch (rk) {
+        case FAST_I32: FAST_RET_I32(((int32_t (*)(void *, void *))fn)(x, y));
+        case FAST_PTR: FAST_RET_PTR(((void *(*)(void *, void *))fn)(x, y));
+        case FAST_VOID: FAST_RET_VOID(((void (*)(void *, void *))fn)(x, y));
+      }
+    }
+    return 0;
+  }
+  if (nargs == 3) {
+    if (!fast_kind(args[0], &k0) || !fast_kind(args[1], &k1) ||
+        !fast_kind(args[2], &k2))
+      return 0;
+    if (k0 == FAST_PTR && k1 == FAST_PTR && k2 == FAST_I64) {
+      switch (rk) {
+        case FAST_I32:
+          FAST_RET_I32(((int32_t (*)(void *, void *, int64_t))fn)(
+            a[0].p, a[1].p, a[2].i));
+        case FAST_VOID:
+          FAST_RET_VOID(((void (*)(void *, void *, int64_t))fn)(
+            a[0].p, a[1].p, a[2].i));
+      }
+    }
+    else if (k0 == FAST_F64 && k1 == FAST_F64 && k2 == FAST_F64) {
+      if (rk == FAST_F64)
+        FAST_RET_F64(((double (*)(double, double, double))fn)(
+          a[0].d, a[1].d, a[2].d));
+    }
+    else if (k0 == FAST_I32 && k1 == FAST_I32 && k2 == FAST_I32) {
+      if (rk == FAST_I32)
+        FAST_RET_I32(((int32_t (*)(int32_t, int32_t, int32_t))fn)(
+          (int32_t)a[0].i, (int32_t)a[1].i, (int32_t)a[2].i));
+    }
+    return 0;
+  }
+  return 0;
+}
+#else
+static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
+                             void *fn, ArgSlot *a, ArgSlot *ret) {
+  (void)rt; (void)args; (void)nargs; (void)fn; (void)a; (void)ret;
+  return 0;
+}
+#endif
+
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
@@ -1890,12 +2100,16 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
       memset(&scalar_ret, 0, sizeof(scalar_ret));
       for (si = 0; si < nargs; si++) {
         ffi_type *override = NULL;
-        convert_call_arg(L, S, ft->args[si], argstart + si,
-                         &scalar_slots[si], &scalar_values[si], &override);
+        if (!fast_convert_number(L, S, ft->args[si], argstart + si,
+                                 &scalar_slots[si], &scalar_values[si]))
+          convert_call_arg(L, S, ft->args[si], argstart + si,
+                           &scalar_slots[si], &scalar_values[si], &override);
       }
-      ffi_call(&scalar->cif, FFI_FN(fn->v.p),
-               ft->ret->kind == CT_VOID ? NULL : (void *)&scalar_ret,
-               scalar_values);
+      if (!fast_scalar_call(ft->ret, ft->args, nargs, fn->v.p,
+                            scalar_slots, &scalar_ret))
+        ffi_call(&scalar->cif, FFI_FN(fn->v.p),
+                 ft->ret->kind == CT_VOID ? NULL : (void *)&scalar_ret,
+                 scalar_values);
       {
         int saved_errno = errno;
         if (ft->ret->kind == CT_VOID) {

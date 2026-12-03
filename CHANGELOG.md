@@ -8,6 +8,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Performance
 
+- on x86-64 the interpreter calls common scalar C prototypes (0-3 integer,
+  double or pointer arguments with a scalar return) directly instead of
+  entering libffi, and `__call` skips the redundant userdata check while
+  reusing the cached FFI state; boolean arguments keep the truthiness rule
+  (`0.5` is true).  A hoisted interpreted call drops from ~200 ns to ~73 ns
+  and `ffi.C` lookups to ~130 ns; aggregates, variadics, mixed shapes and
+  other ABIs keep the libffi path.
+
+### Performance
+
 - `ffi.C.NAME` caches up to four resolved functions per library and the
   `__index` metamethod no longer revalidates the library userdata on every
   read; a scalar call with a cached signature also skips building the libffi
