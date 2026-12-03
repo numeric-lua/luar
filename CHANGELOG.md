@@ -214,6 +214,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/426_array_fill_scalar_single_matrix.lua` compares one-element
+  scalar cdata sources between contiguous and strided fills for all types.
 - `tests/ffi/425_array_fill_aggregate_single_step.lua` covers exact
   aggregate cdata sources, reverse offsets, mismatches and range errors.
 - `tests/ffi/424_array_fill_scalar_cdata_single_step.lua` covers scalar
