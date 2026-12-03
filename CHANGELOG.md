@@ -6,6 +6,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Performance
+
+- variadic calls cache the last `ffi_cif` on the function type when every
+  argument type is a static libffi descriptor, skipping
+  `ffi_prep_cif_var` for repeated shapes; the `snprintf` benchmark and the
+  varargs suite cover shape switching and replacement.
+
 ### Added
 
 - the direct scalar call matrix also covers `float` arguments/returns

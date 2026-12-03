@@ -2093,6 +2093,16 @@ static int fast_scalar_call (CType *rt, CType *const *args, int nargs,
 }
 #endif
 
+/* One cached ffi_cif for the last variadic argument shape of a function.
+** Variadic calls used to rebuild the cif on every call; the atypes pointers
+** copied here are the static ffi_type descriptors (the cache is only used
+** when no FTAlloc temporary type was needed). */
+typedef struct FVarCache {
+  int ntotal;
+  ffi_type *atypes[LUAR_FCALL_MAX_ARGS];
+  ffi_cif cif;
+} FVarCache;
+
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
@@ -2274,17 +2284,47 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
       cifp = &cc->cif;
   }
   if (cifp == NULL) {
-    ffi_status st = ft->vararg
-      ? ffi_prep_cif_var(&cif, FFI_DEFAULT_ABI, (unsigned)nargs,
-                         (unsigned)ntotal, rtype, atypes)
-      : ffi_prep_cif(&cif, FFI_DEFAULT_ABI, (unsigned)ntotal, rtype, atypes);
-    if (st != FFI_OK) {
-      ft_free_all(allocs);
-      if (!stack_arrays) { free(atypes); free(slots); free(avalue); }
-      luaL_error(L, "ffi: libffi cannot prepare a call to '%s'",
-                 ffi_type_repr(S, ft));
+    int prepared = 0;
+    if (ft->vararg && allocs == NULL &&
+        ntotal > 0 && ntotal <= LUAR_FCALL_MAX_ARGS) {
+      FVarCache *vc = (FVarCache *)ft->vararg_cache;
+      int match = vc != NULL && vc->ntotal == ntotal;
+      int j;
+      for (j = 0; match && j < ntotal; j++)
+        if (vc->atypes[j] != atypes[j])
+          match = 0;
+      if (match) {
+        cifp = &vc->cif;
+        prepared = 1;
+      }
+      else {
+        if (vc == NULL) {
+          vc = (FVarCache *)ffi_alloc(S, sizeof(*vc));
+          ft->vararg_cache = vc;
+        }
+        for (j = 0; j < ntotal; j++)
+          vc->atypes[j] = atypes[j];
+        if (ffi_prep_cif_var(&vc->cif, FFI_DEFAULT_ABI, (unsigned)nargs,
+                             (unsigned)ntotal, rtype, vc->atypes) == FFI_OK) {
+          vc->ntotal = ntotal;
+          cifp = &vc->cif;
+          prepared = 1;
+        }
+      }
     }
-    cifp = &cif;
+    if (!prepared) {
+      ffi_status st = ft->vararg
+        ? ffi_prep_cif_var(&cif, FFI_DEFAULT_ABI, (unsigned)nargs,
+                           (unsigned)ntotal, rtype, atypes)
+        : ffi_prep_cif(&cif, FFI_DEFAULT_ABI, (unsigned)ntotal, rtype, atypes);
+      if (st != FFI_OK) {
+        ft_free_all(allocs);
+        if (!stack_arrays) { free(atypes); free(slots); free(avalue); }
+        luaL_error(L, "ffi: libffi cannot prepare a call to '%s'",
+                   ffi_type_repr(S, ft));
+      }
+      cifp = &cif;
+    }
   }
 
   retkind = rt->kind;

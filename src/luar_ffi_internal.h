@@ -129,6 +129,7 @@ struct CType {
   char *repr;		/* cached human-readable representation */
   int metatype_ref;	/* registry ref to ffi.metatype table, or LUA_NOREF */
   FCallCache *call;	/* lazily built libffi call cache */
+  void *vararg_cache;	/* lazily built libffi cif for variadic calls */
   /* LUAR: one-entry cache for the hot get/set field-name lookup.  Only
   ** direct, non-bitfield fields are cached; adding a field invalidates. */
   struct TString *last_field_name;
