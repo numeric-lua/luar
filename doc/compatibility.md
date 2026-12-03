@@ -154,7 +154,10 @@ local paths, `LUAR_FFI_INCLUDE`/`CPATH`/`C_INCLUDE_PATH`, and the usual
 `/usr/local/include`/`/usr/include` directories),
 oversized unions, `long double`/complex/vector
 types, C→Lua callbacks `ffi.typeinfo`, and aggregate/variadic
-callback shapes.  `ffi.callback` itself is implemented, including
+callback shapes.  A packed struct passed by value (for example
+`struct { char c; int i; }` with `#pragma pack(1)`) crashes the process, as it
+does on LuaJIT; pass packed structs by pointer instead, and keep by-value
+packed calls out of the differential guard.  `ffi.callback` itself is implemented, including
 struct-by-value arguments and returns.
 
 ### 3.4 Other LuaJIT libraries

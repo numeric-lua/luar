@@ -21,6 +21,18 @@ if ! "$LUAR" -e 'os.exit(pcall(require, "ffi") and 0 or 1)' >/dev/null 2>&1; the
   exit 0
 fi
 
+# Compile the small C helper used by struct-by-value cases.  When no compiler
+# is available the cases print a skip marker that both interpreters agree on.
+HELPER_SRC="$ROOT/tests/diff-ffi/helper.c"
+HELPER_SO="$TMP/helper.so"
+DIFF_FFI_HELPER=""
+if command -v cc >/dev/null 2>&1 && [ -f "$HELPER_SRC" ]; then
+  if cc -shared -fPIC -O2 -o "$HELPER_SO" "$HELPER_SRC" 2>/dev/null; then
+    DIFF_FFI_HELPER="$HELPER_SO"
+  fi
+fi
+export DIFF_FFI_HELPER
+
 failed=0
 total=0
 for f in "$ROOT"/tests/diff-ffi/cases/*.lua; do
