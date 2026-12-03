@@ -217,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/433_array_fill_cdata_single_reverse.lua` covers one-element
+  cdata-array/pointer sources with negative destinations and range errors.
 - `tests/ffi/432_array_fill_string_single_step.lua` covers one-element
   string sources, trailing NUL, reverse destinations and errors.
 - `tests/ffi/431_array_fill_metatable_len_reverse.lua` covers `__len`
