@@ -217,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/431_array_fill_metatable_len_reverse.lua` covers `__len`
+  checks in reverse one-element metatable fills.
 - `tests/ffi/430_array_fill_metatable_len_single.lua` covers authoritative
   `__len` values in the one-element table fast path.
 - `tests/ffi/429_array_fill_single_fast_fuzz.lua` compares randomized
