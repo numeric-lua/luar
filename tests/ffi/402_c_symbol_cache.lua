@@ -27,4 +27,13 @@ ffi.cdef[[int atoi (const char *s);]]
 H.eq(ffi.C.atoi("42"), 42)
 H.check(rawequal(abs, ffi.C.abs), "new declarations keep the symbol cache valid")
 
+-- The cache holds several entries, so alternating hot symbols still hit it.
+ffi.cdef[[int getpid (void);]]
+local pid = ffi.C.getpid
+for _ = 1, 10 do
+  H.check(rawequal(ffi.C.abs, abs), "abs left the cache")
+  H.check(rawequal(ffi.C.getpid, pid), "getpid left the cache")
+  H.check(rawequal(ffi.C.strlen, strlen), "strlen left the cache")
+end
+
 print("ffi/402_c_symbol_cache ok")

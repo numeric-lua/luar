@@ -1132,6 +1132,25 @@ def {
 }
 
 def {
+  name = "j4/ffi_c_call_alternating", group = "j4",
+  skip = j4_ffi_skip,
+  prepare = function ()
+    local ffi = require("ffi")
+    ffi.cdef[[int abs (int); int getpid (void);]]
+    j4_ffi_alt = ffi
+    j4_prepare()
+  end,
+  run = function ()
+    local ffi = j4_ffi_alt
+    local s = 0
+    for i = 1, N(100000) do
+      if i % 2 == 0 then s = s + ffi.C.abs(-3) else s = s + ffi.C.getpid() end
+    end
+    return s
+  end,
+}
+
+def {
   name = "j4/tfor_bulk_sum", group = "j4",
   skip = j4_ffi_skip,
   prepare = function ()

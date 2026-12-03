@@ -46,11 +46,15 @@
 #include "luar_ffi_internal.h"
 
 
+#define LUAR_CLIB_CACHE	4
+#define LUAR_CLIB_NAME	48
+
 typedef struct CLibrary {
   void *handle;
   int is_default;
-  int last_ref;			/* registry ref to the last function symbol */
-  char last_name[64];		/* "" when the cache is empty */
+  int refs[LUAR_CLIB_CACHE];	/* registry refs to resolved functions */
+  char names[LUAR_CLIB_CACHE][LUAR_CLIB_NAME];
+  int next;			/* round-robin insertion slot */
   FFIState *S;			/* owning FFI state */
 } CLibrary;
 
@@ -206,18 +210,33 @@ static void *darwin_tls_value (void *desc) {
 #endif
 
 
-/* Cache the function cdata on top of the stack for the next lookup.  The
-** per-library Lua table cache already avoids dlsym; this skips the table
-** walk itself, which dominated repeated ffi.C.NAME reads. */
-static void clib_cache_last (lua_State *L, CLibrary *cl, const char *name) {
+/* Small direct-mapped cache of resolved function cdata.  The per-library
+** Lua table cache already avoids dlsym; this skips the table walk itself,
+** which dominated repeated ffi.C.NAME reads.  Four slots keep alternating
+** hot symbols (for example strlen/free in a loop) on the fast path. */
+static int clib_cached (lua_State *L, CLibrary *cl, const char *name) {
+  int i;
+  for (i = 0; i < LUAR_CLIB_CACHE; i++) {
+    if (cl->refs[i] != LUA_NOREF && strcmp(cl->names[i], name) == 0) {
+      lua_rawgeti(L, LUA_REGISTRYINDEX, cl->refs[i]);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static void clib_cache_put (lua_State *L, CLibrary *cl, const char *name) {
   size_t len = strlen(name);
-  if (len >= sizeof(cl->last_name))
+  int slot;
+  if (len >= LUAR_CLIB_NAME)
     return;
-  if (cl->last_ref != LUA_NOREF)
-    luaL_unref(L, LUA_REGISTRYINDEX, cl->last_ref);
+  slot = cl->next;
+  cl->next = (cl->next + 1) % LUAR_CLIB_CACHE;
+  if (cl->refs[slot] != LUA_NOREF)
+    luaL_unref(L, LUA_REGISTRYINDEX, cl->refs[slot]);
   lua_pushvalue(L, -1);
-  cl->last_ref = luaL_ref(L, LUA_REGISTRYINDEX);
-  memcpy(cl->last_name, name, len + 1);
+  cl->refs[slot] = luaL_ref(L, LUA_REGISTRYINDEX);
+  memcpy(cl->names[slot], name, len + 1);
 }
 
 static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
@@ -234,10 +253,6 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
   }
   if (ct->kind == CT_FUNC) {
     void *p;
-    if (cl->last_ref != LUA_NOREF && strcmp(cl->last_name, name) == 0) {
-      lua_rawgeti(L, LUA_REGISTRYINDEX, cl->last_ref);
-      return;
-    }
     /* LUAR: LuaJIT returns the same function cdata for repeated lookups
     ** (rawequal is true) and resolving a symbol through dlsym plus a fresh
     ** userdata is expensive in hot FFI code.  Cache function symbols in
@@ -255,7 +270,7 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
       if (cached != NULL && (cached->flags & CDATA_CTYPE) == 0 &&
           cached->ct->kind == CT_FUNC) {
         lua_remove(L, -2);
-        clib_cache_last(L, cl, name);
+        clib_cache_put(L, cl, name);
         return;
       }
     }
@@ -267,7 +282,7 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
     lua_pushvalue(L, -1);
     lua_setfield(L, -3, name);
     lua_remove(L, -2);
-    clib_cache_last(L, cl, name);
+    clib_cache_put(L, cl, name);
     return;
   }
   else {
@@ -300,10 +315,8 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
 static int clib_index (lua_State *L) {
   CLibrary *cl = (CLibrary *)lua_touserdata(L, 1);
   const char *name = luaL_checkstring(L, 2);
-  if (cl->last_ref != LUA_NOREF && strcmp(cl->last_name, name) == 0) {
-    lua_rawgeti(L, LUA_REGISTRYINDEX, cl->last_ref);
+  if (clib_cached(L, cl, name))
     return 1;
-  }
   push_symbol(L, cl->S, cl, name);
   return 1;
 }
@@ -341,9 +354,14 @@ static int clib_newindex (lua_State *L) {
 static int clib_gc (lua_State *L) {
   if (lua_type(L, 1) == LUA_TUSERDATA) {
     CLibrary *cl = (CLibrary *)lua_touserdata(L, 1);
-    if (cl != NULL && cl->last_ref != LUA_NOREF) {
-      luaL_unref(L, LUA_REGISTRYINDEX, cl->last_ref);
-      cl->last_ref = LUA_NOREF;
+    if (cl != NULL) {
+      int slot;
+      for (slot = 0; slot < LUAR_CLIB_CACHE; slot++) {
+        if (cl->refs[slot] != LUA_NOREF) {
+          luaL_unref(L, LUA_REGISTRYINDEX, cl->refs[slot]);
+          cl->refs[slot] = LUA_NOREF;
+        }
+      }
     }
     if (cl != NULL && !cl->is_default && cl->handle != NULL) {
       dlclose(cl->handle);
@@ -376,8 +394,14 @@ void ffi_push_clib (lua_State *L, FFIState *S, void *handle,
   cl = (CLibrary *)lua_newuserdatauv(L, sizeof(CLibrary), 1);
   cl->handle = handle;
   cl->is_default = is_default;
-  cl->last_ref = LUA_NOREF;
-  cl->last_name[0] = '\0';
+  {
+    int slot;
+    for (slot = 0; slot < LUAR_CLIB_CACHE; slot++) {
+      cl->refs[slot] = LUA_NOREF;
+      cl->names[slot][0] = '\0';
+    }
+    cl->next = 0;
+  }
   cl->S = S;
   luaL_setmetatable(L, LUAR_FFI_CLIB_MT);
 }
@@ -1853,6 +1877,37 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
       return packed_single_call(L, S, fn, at, rt0, argstart);
   }
 #endif
+
+  /* Cached scalar signature: skip build_ffi_type for every argument and
+  ** the return type, and reuse the cached ffi_cif directly. */
+  if (!ft->vararg && ntotal == nargs) {
+    FCallCache *scalar = ffi_scalar_cif(S, ft);
+    if (scalar != NULL) {
+      ArgSlot scalar_slots[LUAR_FCALL_MAX_ARGS];
+      void *scalar_values[LUAR_FCALL_MAX_ARGS];
+      ArgSlot scalar_ret;
+      int si;
+      memset(&scalar_ret, 0, sizeof(scalar_ret));
+      for (si = 0; si < nargs; si++) {
+        ffi_type *override = NULL;
+        convert_call_arg(L, S, ft->args[si], argstart + si,
+                         &scalar_slots[si], &scalar_values[si], &override);
+      }
+      ffi_call(&scalar->cif, FFI_FN(fn->v.p),
+               ft->ret->kind == CT_VOID ? NULL : (void *)&scalar_ret,
+               scalar_values);
+      {
+        int saved_errno = errno;
+        if (ft->ret->kind == CT_VOID) {
+          errno = saved_errno;
+          return 0;
+        }
+        ffi_push_value(L, S, ft->ret, &scalar_ret, 0);
+        errno = saved_errno;	/* keep the callee's errno visible */
+      }
+      return 1;
+    }
+  }
 
   /* Small calls are the common case (and the hot path for chatty
   ** bindings); keep the three arrays on the stack and skip six allocator

@@ -8,10 +8,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Performance
 
-- `ffi.C.NAME` caches the last resolved function per library and the
+- `ffi.C.NAME` caches up to four resolved functions per library and the
   `__index` metamethod no longer revalidates the library userdata on every
-  read: repeated lookups drop from ~460 ns to ~250 ns per access in the
-  benchmark, while hoisted calls stay at ~40 ns in a J4 loop.
+  read; a scalar call with a cached signature also skips building the libffi
+  argument/return types.  Repeated lookups drop from ~460 ns to ~235 ns and
+  alternating hot symbols stay on the fast path, while hoisted calls remain
+  ~35 ns in a J4 loop.
 
 ### Added
 
