@@ -4325,7 +4325,8 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
     }
     if (t == LUA_TTABLE) {
       int hasidx = init_has_index(L, 2);
-      if (!hasidx) {
+      int haslen = hasidx ? init_has_metafield(L, 2, "__len") : 1;
+      if (haslen) {
         lua_Integer len = luaL_len(L, 2);
         if (len < 0)
           return luaL_error(L, "ffi.array_fill: invalid table length");

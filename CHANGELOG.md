@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- The one-element metatable fast path in strided `ffi.array_fill` now
+  honours an explicit `__len`, matching the buffered table path.
+
 - Repeated scalar cdata sources now work with a non-unit destination step
   in `ffi.array_fill`; previously they were rejected as non-array sources.
 
@@ -214,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/430_array_fill_metatable_len_single.lua` covers authoritative
+  `__len` values in the one-element table fast path.
 - `tests/ffi/429_array_fill_single_fast_fuzz.lua` compares randomized
   one-element scalar/array/table/aggregate/metatable fast paths with
   contiguous fills.
