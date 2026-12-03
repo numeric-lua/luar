@@ -3794,13 +3794,16 @@ static int ffi_array_string (lua_State *L) {
   if (step == 1)
     lua_pushlstring(L, (const char *)base + off * esz, n);
   else {
-    char *buf = (char *)lua_newuserdatauv(L, n, 0);
+    char small[256];
+    char *buf = (n <= sizeof(small)) ? small
+                                     : (char *)lua_newuserdatauv(L, n, 0);
     for (i = 0; i < n; i++)
       buf[i] = *(char *)((char *)base +
                          ((ptrdiff_t)off + (ptrdiff_t)i * step) *
                            (ptrdiff_t)esz);
     lua_pushlstring(L, buf, n);
-    lua_remove(L, -2);
+    if (buf != small)
+      lua_remove(L, -2);
   }
   return 1;
 }
@@ -3984,7 +3987,9 @@ static int ffi_array_cstring (lua_State *L) {
     lua_pushlstring(L, p, len);
   }
   else {
-    char *buf = (char *)lua_newuserdatauv(L, n, 0);
+    char small[256];
+    char *buf = (n <= sizeof(small)) ? small
+                                     : (char *)lua_newuserdatauv(L, n, 0);
     len = 0;
     for (i = 0; i < n; i++) {
       char c = *(char *)((char *)base +
@@ -3995,7 +4000,8 @@ static int ffi_array_cstring (lua_State *L) {
       buf[len++] = c;
     }
     lua_pushlstring(L, buf, len);
-    lua_remove(L, -2);
+    if (buf != small)
+      lua_remove(L, -2);
   }
   return 1;
 }

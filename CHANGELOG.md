@@ -171,6 +171,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- Skip the temporary userdata allocation for strided
+  `array_string`/`array_cstring` results up to 256 bytes by using a stack
+  buffer, falling back for larger results.
+
 - One-element strided `ffi.array_fill` calls with `nil`, string, number,
   boolean, table (including `__index`), scalar/aggregate cdata or
   cdata-array/pointer sources write the destination directly instead of
@@ -217,6 +221,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/436_array_string_step_large.lua` covers small/large strided
+  string buffers, NUL stops and empty results.
 - `tests/ffi/435_array_fill_table_len_default.lua` covers default counts
   for `__len`/plain/lazy table sources in strided fills.
 - `tests/ffi/434_array_fill_single_source_step.lua` covers one-element
