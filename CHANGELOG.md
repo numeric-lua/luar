@@ -221,6 +221,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/437_array_string_stack_boundary.lua` covers the 256/257-byte
+  stack/heap boundary for strided string extraction.
 - `tests/ffi/436_array_string_step_large.lua` covers small/large strided
   string buffers, NUL stops and empty results.
 - `tests/ffi/435_array_fill_table_len_default.lua` covers default counts
