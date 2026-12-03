@@ -34,3 +34,48 @@ packed_pair packed_pair_add (packed_pair p, int k) {
 int pair_int_sum (pair_int p) {
   return p.a + p.b;
 }
+
+typedef struct { float a; float b; } pair_float;
+typedef struct { float a; float b; float c; } triple_float;
+typedef struct { double a; int b; } mixed16;
+typedef struct { int a; int b; int c; } triple_int;
+typedef struct { char c; } single_char;
+typedef struct { double a; double b; double c; } big24;
+
+pair_float pair_float_add (pair_float p, float k) {
+  p.a += k;
+  p.b += k;
+  return p;
+}
+
+triple_float triple_float_sum (triple_float p, float k) {
+  p.a += k;
+  p.b += k;
+  p.c += k;
+  return p;
+}
+
+mixed16 mixed16_add (mixed16 p, int k) {
+  p.a += k;
+  p.b += k;
+  return p;
+}
+
+triple_int triple_int_sum (triple_int p, int k) {
+  p.a += k;
+  p.b += k;
+  p.c += k;
+  return p;
+}
+
+single_char single_char_next (single_char p) {
+  p.c = (char)(p.c + 1);
+  return p;
+}
+
+big24 big24_scale (big24 p, double k) {
+  p.a *= k;
+  p.b *= k;
+  p.c *= k;
+  return p;
+}
