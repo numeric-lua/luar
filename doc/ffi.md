@@ -826,6 +826,35 @@ Call features:
   current thread; complex relocations and cross-thread access are not
   handled.
 
+## Performance
+
+Fixed scalar signatures cache their libffi `ffi_cif` on the function type,
+and calls with up to eight arguments keep the argument arrays on the stack,
+so a call does not pay allocator round-trips.  On this machine (best of one
+million calls, `jit.off()`, libc `int abs(int)`, native `luajit` for
+reference):
+
+| form | ns/call |
+| --- | --- |
+| hoisted `local abs = ffi.C.abs; abs(-3)` | ~270 |
+| `ffi.C.abs(-3)` inside the loop | ~510 |
+| native LuaJIT interpreter, hoisted | ~100 |
+| native LuaJIT with its JIT | ~3 |
+
+The namespace lookup costs roughly as much as the call itself because the
+function cdata is cached in a Lua table that is consulted on every access,
+so hot FFI loops should hoist the symbol:
+
+```lua
+local abs = ffi.C.abs          -- once
+for i = 1, n do total = total + abs(delta[i]) end
+```
+
+The JIT does not inline C calls yet (see ADR 0002 and the T3 milestone), so
+the gap against LuaJIT-compiled code stays until that lands.  Struct-by-value
+and variadic calls take the generic libffi path and are slower than the
+scalar table above.
+
 ## Intentional deviations from LuaJIT
 
 * Lua 5.5 has no native cdata type.  cdata is implemented as full userdata;
