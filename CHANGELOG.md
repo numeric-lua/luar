@@ -6,6 +6,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Performance
+
+- `ffi.C.NAME` caches the last resolved function per library and the
+  `__index` metamethod no longer revalidates the library userdata on every
+  read: repeated lookups drop from ~460 ns to ~250 ns per access in the
+  benchmark, while hoisted calls stay at ~40 ns in a J4 loop.
+
 ### Added
 
 - `jit.attach(fn, "trace")` now delivers `abort` events through the same

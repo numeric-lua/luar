@@ -49,6 +49,9 @@
 typedef struct CLibrary {
   void *handle;
   int is_default;
+  int last_ref;			/* registry ref to the last function symbol */
+  char last_name[64];		/* "" when the cache is empty */
+  FFIState *S;			/* owning FFI state */
 } CLibrary;
 
 
@@ -168,11 +171,6 @@ void ffi_libffi_init (lua_State *L) {
 }
 
 
-static void check_clib (lua_State *L, int idx) {
-  (void)luaL_checkudata(L, idx, LUAR_FFI_CLIB_MT);
-}
-
-
 static void *clib_getsym (lua_State *L, CLibrary *cl, const char *name,
                           int required) {
   void *p;
@@ -208,6 +206,20 @@ static void *darwin_tls_value (void *desc) {
 #endif
 
 
+/* Cache the function cdata on top of the stack for the next lookup.  The
+** per-library Lua table cache already avoids dlsym; this skips the table
+** walk itself, which dominated repeated ffi.C.NAME reads. */
+static void clib_cache_last (lua_State *L, CLibrary *cl, const char *name) {
+  size_t len = strlen(name);
+  if (len >= sizeof(cl->last_name))
+    return;
+  if (cl->last_ref != LUA_NOREF)
+    luaL_unref(L, LUA_REGISTRYINDEX, cl->last_ref);
+  lua_pushvalue(L, -1);
+  cl->last_ref = luaL_ref(L, LUA_REGISTRYINDEX);
+  memcpy(cl->last_name, name, len + 1);
+}
+
 static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
                          const char *name) {
   CType *ct = ffi_table_get_type(L, S, FFI_UV_SYMS, name);
@@ -222,6 +234,10 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
   }
   if (ct->kind == CT_FUNC) {
     void *p;
+    if (cl->last_ref != LUA_NOREF && strcmp(cl->last_name, name) == 0) {
+      lua_rawgeti(L, LUA_REGISTRYINDEX, cl->last_ref);
+      return;
+    }
     /* LUAR: LuaJIT returns the same function cdata for repeated lookups
     ** (rawequal is true) and resolving a symbol through dlsym plus a fresh
     ** userdata is expensive in hot FFI code.  Cache function symbols in
@@ -239,6 +255,7 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
       if (cached != NULL && (cached->flags & CDATA_CTYPE) == 0 &&
           cached->ct->kind == CT_FUNC) {
         lua_remove(L, -2);
+        clib_cache_last(L, cl, name);
         return;
       }
     }
@@ -250,6 +267,7 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
     lua_pushvalue(L, -1);
     lua_setfield(L, -3, name);
     lua_remove(L, -2);
+    clib_cache_last(L, cl, name);
     return;
   }
   else {
@@ -280,25 +298,23 @@ static void push_symbol (lua_State *L, FFIState *S, CLibrary *cl,
 
 
 static int clib_index (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
-  CLibrary *cl;
-  const char *name;
-  check_clib(L, 1);
-  cl = (CLibrary *)lua_touserdata(L, 1);
-  name = luaL_checkstring(L, 2);
-  push_symbol(L, S, cl, name);
+  CLibrary *cl = (CLibrary *)lua_touserdata(L, 1);
+  const char *name = luaL_checkstring(L, 2);
+  if (cl->last_ref != LUA_NOREF && strcmp(cl->last_name, name) == 0) {
+    lua_rawgeti(L, LUA_REGISTRYINDEX, cl->last_ref);
+    return 1;
+  }
+  push_symbol(L, cl->S, cl, name);
   return 1;
 }
 
 
 static int clib_newindex (lua_State *L) {
-  FFIState *S = ffi_getstate(L);
-  CLibrary *cl;
+  CLibrary *cl = (CLibrary *)lua_touserdata(L, 1);
+  FFIState *S = cl->S;
   const char *name;
   CType *ct;
   void *p;
-  check_clib(L, 1);
-  cl = (CLibrary *)lua_touserdata(L, 1);
   name = luaL_checkstring(L, 2);
   luaL_checkany(L, 3);
   ct = ffi_table_get_type(L, S, FFI_UV_SYMS, name);
@@ -325,6 +341,10 @@ static int clib_newindex (lua_State *L) {
 static int clib_gc (lua_State *L) {
   if (lua_type(L, 1) == LUA_TUSERDATA) {
     CLibrary *cl = (CLibrary *)lua_touserdata(L, 1);
+    if (cl != NULL && cl->last_ref != LUA_NOREF) {
+      luaL_unref(L, LUA_REGISTRYINDEX, cl->last_ref);
+      cl->last_ref = LUA_NOREF;
+    }
     if (cl != NULL && !cl->is_default && cl->handle != NULL) {
       dlclose(cl->handle);
       cl->handle = NULL;
@@ -356,6 +376,9 @@ void ffi_push_clib (lua_State *L, FFIState *S, void *handle,
   cl = (CLibrary *)lua_newuserdatauv(L, sizeof(CLibrary), 1);
   cl->handle = handle;
   cl->is_default = is_default;
+  cl->last_ref = LUA_NOREF;
+  cl->last_name[0] = '\0';
+  cl->S = S;
   luaL_setmetatable(L, LUAR_FFI_CLIB_MT);
 }
 

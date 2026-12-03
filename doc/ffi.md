@@ -836,15 +836,15 @@ same libc `int abs(int)` call in two forms (`j4/ffi_c_call_hoisted` and
 
 | form | J4 off | J4 on |
 | --- | --- | --- |
-| hoisted `local abs = ffi.C.abs; abs(-3)` | ~200 ns/call | ~37 ns/call |
-| `ffi.C.abs(-3)` inside the loop | ~460 ns/call | ~450 ns/call |
+| hoisted `local abs = ffi.C.abs; abs(-3)` | ~200 ns/call | ~40 ns/call |
+| `ffi.C.abs(-3)` inside the loop | ~250 ns/call | ~250 ns/call |
 | native LuaJIT interpreter, hoisted | ~100 ns/call | - |
 | native LuaJIT with its JIT | - | ~3 ns/call |
 
-J4 records the hoisted call into a native loop.  The `ffi.C.NAME` namespace
-lookup itself is not traced: it re-checks the declaration table and the
-per-library symbol cache on every access, so it costs roughly as much as the
-call.  Hot FFI loops should hoist the symbol:
+J4 records the hoisted call into a native loop.  Each library caches the
+last resolved function symbol, so repeated `ffi.C.NAME` reads skip the
+declaration-table walk and cost ~250 ns; the lookup itself is still not
+traced, so hot FFI loops should hoist the symbol:
 
 ```lua
 local abs = ffi.C.abs          -- once
