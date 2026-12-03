@@ -217,6 +217,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/432_array_fill_string_single_step.lua` covers one-element
+  string sources, trailing NUL, reverse destinations and errors.
 - `tests/ffi/431_array_fill_metatable_len_reverse.lua` covers `__len`
   checks in reverse one-element metatable fills.
 - `tests/ffi/430_array_fill_metatable_len_single.lua` covers authoritative
