@@ -11,6 +11,7 @@ make test-shared       # shared-library embedding, C module ABI, luar.pc
 make test-semantics    # tests/semantics/*.lua
 make test-compat       # tests/compat/*.lua
 make test-diff         # same scripts under stock lua 5.5 and luar
+make test-diff-ffi     # same FFI scripts under luajit and luar (WITH_FFI=1)
 make test-ffi          # tests/ffi/*.lua (requires WITH_FFI=1)
 make test-asan         # clean ASan+UBSan build, suites and cdef fuzz
 make test-fuzz         # deterministic ffi.cdef fuzzer (builds WITH_FFI=1)
@@ -30,6 +31,7 @@ make bench-jit         # JIT-on vs JIT-off report for the j4 group
 | `tests/diff/` | byte-for-byte output comparison vs stock `lua` | yes by construction |
 | `tests/compat/` | LuaJIT-style extensions and strict-55 rules | no |
 | `tests/ffi/` | FFI parser, cdata, calls | no |
+| `tests/diff-ffi/` | byte-for-byte FFI comparison vs LuaJIT | n/a |
 | `tests/consumer/` | real `libluatorch.so` over FFI (skips if absent) | n/a |
 | `tests/cli.sh` | binaries, bytecode, ABI, embedding | no |
 | `tests/shared.sh` | `libluar.so` soname, exports, embedding, C module ABI | no |
@@ -54,6 +56,12 @@ deterministic: no addresses, no `pairs` order, no wall-clock output. This is
 the cheapest and strongest anti-fork test; new language-visible changes
 belong here as well as in `tests/semantics/`. If no stock `lua` is on
 `PATH`, the runner prints a skip and exits successfully.
+
+`tests/diff-ffi/run.sh` applies the same idea to the FFI surface, comparing
+each script under LuaJIT and `src/luar` (built with `WITH_FFI=1`).  The cases
+use Lua 5.1 syntax so both interpreters read them; they skip when LuaJIT is
+missing or when Luar has no FFI.  `make test` runs this guard automatically
+for FFI builds.
 
 The semantics files are also expected to pass under stock Lua. CI runs them
 that way to catch tests that accidentally encode Luar behaviour.

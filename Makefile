@@ -76,6 +76,7 @@ test: build
 	@echo "== suites =="
 	./src/luar tests/run.lua semantics compat jit consumer
 	@if [ "$(WITH_FFI)" = "1" ]; then ./src/luar tests/run.lua ffi; fi
+	@if [ "$(WITH_FFI)" = "1" ]; then ./tests/diff-ffi/run.sh; fi
 	@echo "== differential vs stock lua =="
 	./tests/diff/run.sh
 
@@ -93,6 +94,10 @@ test-compat: build
 test-ffi: WITH_FFI=1
 test-ffi: build
 	./src/luar tests/run.lua ffi
+	./tests/diff-ffi/run.sh
+
+test-diff-ffi: build
+	./tests/diff-ffi/run.sh
 
 test-diff: build
 	./tests/diff/run.sh

@@ -32,6 +32,14 @@ jobs:
             sudo apt-get install -y libffi-dev
           fi
 
+      - name: Ensure luajit
+        if: matrix.with_ffi == '1'
+        run: |
+          if ! command -v luajit >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y luajit
+          fi
+
       - name: Build and test
         run: make WITH_FFI=${{ matrix.with_ffi }} test
 
@@ -47,6 +55,13 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y libffi-dev
           fi
+      - name: Ensure luajit
+        run: |
+          if ! command -v luajit >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y luajit
+          fi
+
       - name: Build and test with clang
         run: make CC=clang WITH_FFI=1 test
 
