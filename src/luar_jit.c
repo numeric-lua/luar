@@ -12424,7 +12424,9 @@ static void jit_drain_trace_events (lua_State *L) {
       J->pending_kind[index - 1] = J->pending_kind[index];
     }
     J->pending_starts--;
-    jit_attach_callback(L, J, kind == 0 ? "start" : "stop", (int)number, 1);
+    jit_attach_callback(L, J,
+      kind == 0 ? "start" : (kind == 1 ? "stop" : "abort"),
+      (int)number, 1);
   }
 }
 
@@ -12513,6 +12515,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
     if (recorded && ir_has_tnew(&ir) && !J->enable_alloc) {
       J->ir_aborts++;
       recorded = 0;
+      jit_queue_trace_event(J, 2, J->traces);
     }
     if (recorded) {
       J->ir_traces++;
@@ -12611,8 +12614,10 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
                 ir.nins, ir.nexits, ir.depth);
       }
     }
-    else
+    else {
       J->ir_aborts++;
+      jit_queue_trace_event(J, 2, J->traces);
+    }
   }
   /* J4 only owns integer-controlled for-loop backedges.  When ir=1 is
   ** enabled but this backedge was not installed as an IR root (a while or

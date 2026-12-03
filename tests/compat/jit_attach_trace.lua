@@ -58,6 +58,30 @@ jit.status()
 jit.on()
 jit.attach()
 
+-- A loop whose recording is rejected reports abort with the failed trace
+-- number.
+local aborts = 0
+jit.attach(function (what, number)
+  if what == "abort" then
+    aborts = aborts + 1
+    H.check(type(number) == "number" and number >= 1,
+            "bad abort trace number")
+  end
+end, "trace")
+jit.opt.start("hotloop=1")
+jit.flush()
+local function branching (n)
+  local sum = 0
+  for i = 1, n do
+    if i % 7 == 0 then sum = sum + i end
+  end
+  return sum
+end
+for _ = 1, 20 do branching(200) end
+jit.status()
+H.check(aborts >= 1, "no abort event for a rejected recording")
+jit.attach()
+
 H.raises(function () jit.attach(function () end, "record") end,
          "not supported")
 print("compat/jit_attach_trace ok")

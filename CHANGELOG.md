@@ -6,6 +6,14 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- `jit.attach(fn, "trace")` now delivers `abort` events through the same
+  bounded queue as `start`/`stop` when a trace snapshot cannot be recorded
+  into IR (a rejected recording, or a TNEW while the allocator is disabled);
+  the callback receives the trace number that failed.  `record` still fails
+  explicitly.
+
 ## [0.262.0] — 2026-12-03
 
 ### Fixed
