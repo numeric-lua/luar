@@ -4380,10 +4380,15 @@ static int ffi_array_fill_step (lua_State *L, FFIState *S, CType *elem,
                             "ffi.array_fill: incompatible source element type");
         return 1;
       }
-      if (sc->ct->kind != CT_ARRAY && sc->ct->kind != CT_POINTER &&
-          array_scalar_kind(elem) && array_scalar_kind(sc->ct)) {
-        array_convert_scalar(elem, dst, sc->ct, value_addr(sc));
-        return 1;
+      if (sc->ct->kind != CT_ARRAY && sc->ct->kind != CT_POINTER) {
+        if (sc->ct == elem) {
+          memcpy(dst, value_addr(sc), esz);
+          return 1;
+        }
+        if (array_scalar_kind(elem) && array_scalar_kind(sc->ct)) {
+          array_convert_scalar(elem, dst, sc->ct, value_addr(sc));
+          return 1;
+        }
       }
     }
   }
