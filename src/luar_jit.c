@@ -12373,6 +12373,55 @@ static int ir_has_tnew (const LuaR_TraceIR *ir) {
 }
 
 
+/* jit.attach support.  Trace start events are queued inside the hotloop hook
+** and delivered from a safe point (the next hotloop entry or a jit API call),
+** where no trace pointer is live and a callback may flush or disable the JIT. */
+#define LUAR_ATTACH_RING 16
+
+static void jit_attach_callback (lua_State *L, LuaR_JIT *J, const char *what,
+                                 int number, int has_number) {
+  int top;
+  if (J == NULL || J->attach_ref == LUA_NOREF || J->attach_busy)
+    return;
+  top = lua_gettop(L);
+  J->attach_busy = 1;
+  lua_rawgeti(L, LUA_REGISTRYINDEX, J->attach_ref);
+  lua_pushstring(L, what);
+  if (has_number)
+    lua_pushinteger(L, number);
+  else
+    lua_pushnil(L);
+  if (lua_pcall(L, 2, 0, 0) != LUA_OK)
+    lua_pop(L, 1);   /* errors in callbacks are ignored, as in LuaJIT */
+  lua_settop(L, top);
+  J->attach_busy = 0;
+}
+
+static void jit_queue_trace_start (LuaR_JIT *J, uint32_t number) {
+  if (J == NULL || J->attach_ref == LUA_NOREF || !J->attach_trace)
+    return;
+  if (J->pending_starts < LUAR_ATTACH_RING)
+    J->pending_trace[J->pending_starts++] = number;
+  else
+    J->pending_dropped++;
+}
+
+static void jit_drain_trace_events (lua_State *L) {
+  LuaR_JIT *J = G(L)->luar_jit;
+  if (J == NULL || J->attach_ref == LUA_NOREF || !J->attach_trace ||
+      J->attach_busy)
+    return;
+  while (J->pending_starts > 0 && J->attach_ref != LUA_NOREF &&
+         J->attach_trace && !J->attach_busy) {
+    uint32_t number = J->pending_trace[0];
+    int index;
+    for (index = 1; index < J->pending_starts; index++)
+      J->pending_trace[index - 1] = J->pending_trace[index];
+    J->pending_starts--;
+    jit_attach_callback(L, J, "start", (int)number, 1);
+  }
+}
+
 int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
                        void *base) {
   LuaR_JIT *J = G(L)->luar_jit;
@@ -12385,6 +12434,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
     if (J == NULL)
       return 0;
   }
+  jit_drain_trace_events(L);
   J->hotloops++;
   if (!J->enabled)
     return 0;
@@ -12424,6 +12474,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
     t->nins = (uint32_t)n;
     memcpy(t->code, p->code + target, (size_t)n * sizeof(Instruction));
     J->traces++;
+    jit_queue_trace_start(J, J->traces);
     if (J->dump_trace || J->dump_ir) {
       int top = lua_gettop(L);
       if (J->dump_trace) {
@@ -12614,7 +12665,9 @@ static int jit_off (lua_State *L) {
 static void jit_emit_flush (lua_State *L);
 
 static int jit_flush (lua_State *L) {
-  LuaR_JIT *J = checkjit(L);
+  LuaR_JIT *J;
+  jit_drain_trace_events(L);
+  J = checkjit(L);
   if (J != NULL) {
     J->epoch++;
     J->hotloops = 0;
@@ -12643,8 +12696,11 @@ static int jit_dump (lua_State *L) {
 
 
 static int jit_status (lua_State *L) {
-  LuaR_JIT *J = G(L)->luar_jit;
-  int on = luar_has_jit() && J != NULL && J->enabled;
+  LuaR_JIT *J;
+  int on;
+  jit_drain_trace_events(L);
+  J = G(L)->luar_jit;
+  on = luar_has_jit() && J != NULL && J->enabled;
   lua_pushboolean(L, on);
   if (on)
     lua_pushstring(L, luar_arch());
@@ -12806,6 +12862,7 @@ static int jit_trace (lua_State *L) {
 
 
 static int jit_traces (lua_State *L) {
+  jit_drain_trace_events(L);
   LuaR_JIT *J = checkjit(L);
   uint32_t i;
   lua_createtable(L, J != NULL ? (int)J->traces : 0, 0);
@@ -12820,6 +12877,7 @@ static int jit_traces (lua_State *L) {
 
 
 static int jit_stats (lua_State *L) {
+  jit_drain_trace_events(L);
   LuaR_JIT *J = checkjit(L);
   lua_createtable(L, 0, 8);
   lua_pushinteger(L, J != NULL ? (lua_Integer)J->hotloops : 0);
@@ -13326,18 +13384,9 @@ static int jit_trace_ir (lua_State *L) {
 ** explicitly instead of pretending to support them. */
 static void jit_emit_flush (lua_State *L) {
   LuaR_JIT *J = G(L)->luar_jit;
-  int top;
-  if (J == NULL || J->attach_ref == LUA_NOREF || !J->attach_flush ||
-      J->attach_busy)
+  if (J == NULL || !J->attach_flush)
     return;
-  top = lua_gettop(L);
-  J->attach_busy = 1;
-  lua_rawgeti(L, LUA_REGISTRYINDEX, J->attach_ref);
-  lua_pushliteral(L, "flush");
-  if (lua_pcall(L, 1, 0, 0) != LUA_OK)
-    lua_pop(L, 1);   /* errors in callbacks are ignored, as in LuaJIT */
-  lua_settop(L, top);
-  J->attach_busy = 0;
+  jit_attach_callback(L, J, "flush", 0, 0);
 }
 
 
@@ -13352,21 +13401,31 @@ static int jit_attach (lua_State *L) {
       J->attach_ref = LUA_NOREF;
     }
     J->attach_flush = 0;
+    J->attach_trace = 0;
+    J->pending_starts = 0;
     return 0;
   }
   luaL_checktype(L, 1, LUA_TFUNCTION);
   event = luaL_checkstring(L, 2);
-  if (strcmp(event, "flush") != 0) {
-    if (strcmp(event, "trace") == 0 || strcmp(event, "record") == 0)
-      return luaL_error(L, "jit.attach: the '%s' event is not supported yet",
-                        event);
+  if (strcmp(event, "trace") == 0) {
+    J->attach_trace = 1;
+    J->attach_flush = 0;
+  }
+  else if (strcmp(event, "flush") == 0) {
+    J->attach_trace = 0;
+    J->attach_flush = 1;
+  }
+  else if (strcmp(event, "record") == 0) {
+    return luaL_error(L, "jit.attach: the 'record' event is not supported yet");
+  }
+  else {
     return luaL_error(L, "jit.attach: unknown event '%s'", event);
   }
   if (J->attach_ref != LUA_NOREF)
     luaL_unref(L, LUA_REGISTRYINDEX, J->attach_ref);
   lua_pushvalue(L, 1);
   J->attach_ref = luaL_ref(L, LUA_REGISTRYINDEX);
-  J->attach_flush = 1;
+  J->pending_starts = 0;
   return 0;
 }
 

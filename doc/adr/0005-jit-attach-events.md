@@ -1,13 +1,15 @@
 # ADR 0005 — jit.attach event scope
 
-Status: accepted for the 0.261 line; trace events are future work.
+Status: accepted for the 0.261 line.  The `flush` and trace `start` events
+are implemented; `record`, `stop` and `abort` remain future work.
 
 ## Context
 
 LuaJIT exposes `jit.attach(callback, events)` with the `"trace"` events
 (`"start"`, `"stop"`, `"abort"`), the `"record"` event and `"flush"`.
-Luar implements the `"flush"` callback and rejects `"trace"`/`"record"` with
-an explicit "not supported yet" error.
+Luar implements the `"flush"` callback and deferred trace `"start"` events.
+`"record"` is rejected with an explicit error, and the trace `"stop"`/`"abort"`
+events are not delivered.
 
 The obstacle is the call site.  Luar's only trace lifecycle hook,
 `luari_jit_hotloop`, runs inside the interpreter while `LuaR_JIT` holds
@@ -20,13 +22,21 @@ be freed or replaced under its feet.
 
 ## Decision
 
-Keep `jit.attach` flush-only and fail fast for `"trace"`/`"record"`.
+Deliver `flush` synchronously and queue trace `start` events in a bounded
+per-state ring (16 entries, overflow counted and dropped).  The ring is
+drained at safe points where no trace pointer is live: the next hotloop entry
+and the `jit.status` / `jit.stats` / `jit.traces` / `jit.flush` API calls.
 
-* A truthful partial API is better than a silently lossy one: programs that
-  need trace events see a clear error instead of callbacks that never fire.
-* `jit.attach()` and `jit.attach(nil)` clear the callback; re-entry is
-  guarded by `attach_busy`; callback errors are ignored, as in LuaJIT.
-* The compatibility table marks `jit.attach()` as partial.
+* The callback receives `("start", trace_number)`; `func`/`pc` are not
+  passed yet and the omission is documented.
+* A callback may flush or disable the JIT while draining: the drain loop
+  re-reads the attach state after every callback and the hotloop re-checks
+  `enabled` before touching trace state.
+* `jit.attach()` and `jit.attach(nil)` clear the callback and the pending
+  queue; re-entry is guarded by `attach_busy`; callback errors are ignored,
+  as in LuaJIT.
+* `record` is rejected explicitly; `stop`/`abort` are not delivered, and the
+  compatibility table marks `jit.attach()` as partial.
 
 ## Rejected alternatives
 
@@ -43,10 +53,9 @@ Keep `jit.attach` flush-only and fail fast for `"trace"`/`"record"`.
 
 ## Future work
 
-A safe implementation needs a bounded per-state event ring and a drain point
-where no trace is executing (the interpreter safepoint used by J4, or the
-entry of the next hotloop call).  Events would be queued with
-`(what, trace_number)` and delivered in order; the callback signature
-`(what, tr, func, pc, otr, oex)` would pass `nil` for the function/PC fields
-when they are not available, documented explicitly.  Until that design is
-implemented and tested, the error stays.
+`stop` and `abort` events need precise lifecycle points (trace retirement and
+each abort path) plus the trace's function/PC, which the current recorder
+does not retain in a form the callback can inspect.  `record` needs the
+recorder to expose its in-progress trace.  The queue and drain points are in
+place; extending the event set is a matter of adding those sites and the
+`func`/`pc` arguments.

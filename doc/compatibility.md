@@ -76,7 +76,7 @@ Lua 5.5 spelling and is left untouched.
 | `jit.flush()` | implemented | bumps the epoch, frees code and clears trace/stats; a `Proto` holding a stale J2/J4 pointer is revalidated and recompiled on its next hot backedge |
 | `jit.dump(mode)` | implemented | `"t"` prints bytecode snapshots and `"i"` linear IR to stderr; no file/function output argument |
 | `jit.opt.start(...)` | implemented | `hotloop=N` sets the threshold for newly created Protos; `hotexit=N` sets the guard-exit threshold for recording a variant; `ir=1` enables the J4 for-loop tier (non-J4 loop shapes still use J2); `table=1`/`call=1` toggle generic table emission and the partial-call tier; `tint=1` toggles the default raw fill/sum table intrinsics |
-| `jit.attach()` | partial | `flush` callbacks; `trace`/`record` events fail explicitly |
+| `jit.attach()` | partial | `flush` callbacks and deferred `trace` `start` events; `record`, `trace` `stop`/`abort` are not delivered |
 | `jit.security()` | not implemented | out of scope |
 | `jit.util.*` | not implemented | LuaJIT-specific bytecode introspection |
 | `jit.profile` | not implemented | candidate for 0.4 |

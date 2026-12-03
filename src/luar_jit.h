@@ -102,7 +102,11 @@ typedef struct LuaR_JIT {
   LuaR_Trace trace[LUAR_JIT_MAXTRACES];
   int attach_ref;		/* registry ref for jit.attach callback */
   int attach_flush;		/* callback wants the flush event */
+  int attach_trace;		/* callback wants trace start events */
   int attach_busy;		/* re-entrancy guard while calling it */
+  int pending_starts;		/* queued trace start events */
+  int pending_dropped;		/* starts dropped on ring overflow */
+  uint32_t pending_trace[16];	/* queued trace numbers */
 } LuaR_JIT;
 
 

@@ -17,8 +17,8 @@ jit.attach(nil)
 jit.flush()
 H.eq(#events, 1, "jit.attach(nil) clears the callback")
 
-H.raises(function () jit.attach(function () end, "trace") end,
-         "not supported")
+-- "trace" is accepted (start events are covered by jit_attach_trace.lua);
+-- "record" is still rejected explicitly.
 H.raises(function () jit.attach(function () end, "record") end,
          "not supported")
 H.raises(function () jit.attach(function () end, "bogus") end, "unknown")

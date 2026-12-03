@@ -15,10 +15,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
-- `jit.attach(fn, "flush")` registers a flush callback (and `jit.attach()`
-  clears it); `trace`/`record` events fail explicitly with a "not supported
-  yet" error instead of being silently ignored, because the hotloop hook
-  cannot safely run a user callback that might flush the JIT.
+- `jit.attach(fn, "flush")` registers a flush callback and
+  `jit.attach(fn, "trace")` now delivers `start` events through a bounded
+  queue drained at safe points (next hotloop entry or a `jit` API call);
+  callbacks may flush or disable the JIT while draining.  `record` fails
+  explicitly and `stop`/`abort` are not delivered yet.
 
 - Passing a Lua function where a C function pointer is expected now creates a
   callback for the duration of the call, and `ffi.cast` to a
