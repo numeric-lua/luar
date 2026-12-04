@@ -700,3 +700,11 @@ struct FfiPairHeap helper_pair16 (int a, int b, int c, int d, int e, int f, int 
     b + c + d + e + f + g + h + i + j + k + l + m + n + o };
   return r;
 }
+
+struct FfiPairHeap8 { int a; int b; };
+
+struct FfiPairHeap8 helper_pair8 (int a, int b, int c, int d, int e, int f,
+                                  int g, int h) {
+  struct FfiPairHeap8 p = { a + h, b + c + d + e + f + g };
+  return p;
+}
