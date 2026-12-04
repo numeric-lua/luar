@@ -6,6 +6,29 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.300.0] — 2026-12-04
+
+### Tests
+
+- `tests/compat/milestone_300.lua` is a torch-free milestone check: the
+  `0.300.0` version identity, the `require("jit")`/`require("jit.util")`
+  surfaces, `require("table.new")`/`require("table.clear")`, and the FFI
+  availability guard.  It passes both with and without `WITH_FFI=1`.
+- Full verification at the tag: **241** core/JIT test files, **483** FFI
+  test files, the LuaJIT differential guard **54/54** on both reference
+  builds, the 5000-case cdef fuzzer, clean ASan/UBSan, the shared-library
+  and C-ABI checks, the official Lua suite 31/31 plus canonical harness,
+  and the luatorch suite 1114/1114.
+
+### Documentation
+
+- `doc/milestone-0.300.md` records the runtime state at 0.300: the Lua
+  5.5.1 base, the FFI surface, the J1–J4 JIT tiers and `jit.util`, the
+  verification matrix and the known limitations.  README status/roadmap
+  text and `doc/roadmap.md` point at the milestone, and
+  `doc/release-notes-0.300.md` has the release highlights.
+- No runtime semantics changed.
+
 ## [0.299.0] — 2026-12-04
 
 ### Tests

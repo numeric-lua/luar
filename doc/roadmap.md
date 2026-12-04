@@ -58,6 +58,15 @@ Exit criteria:
 
 Estimated: 2–4 weeks.
 
+## 0.300 — Surface verification milestone (released 2026-12-04)
+
+A checkpoint rather than a new feature tier: the Lua 5.5.1 base, the FFI
+surface and the J1–J4 JIT tiers are verified together by the full matrix —
+core and FFI suites, the LuaJIT differential guard on both reference builds,
+the cdef fuzzer, ASan/UBSan and the real `luatorch` consumer.  See
+`doc/milestone-0.300.md` for the exact state, verification results and open
+limitations.  JIT coverage (0.4–0.7) remains the active line of work.
+
 ## 0.3+ — incremental J4/FFI releases (0.50–0.81, shipped)
 
 The original 0.3/0.4 plan was delivered as small, independently verified

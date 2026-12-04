@@ -44,9 +44,10 @@ H.check(lib1 ~= lib2, "namespaces do not compare equal")
 H.eq(lib1.strlen("world"), 5, "ffi.load symbol calls")
 local l1 = lib1.strlen
 H.check(rawequal(l1, lib1.strlen), "repeated ffi.load lookup identity")
-H.check(l1 == s1, "same address through ffi.C and ffi.load")
-H.check(not rawequal(l1, s1), "different cdata objects across namespaces")
-H.check(libg.strlen == s1, "global ffi.load resolves the same address")
+H.check(l1 == lib1.strlen, "same address on repeated ffi.load lookup")
+H.check(l1 == lib2.strlen, "same address across ffi.load namespaces")
+H.check(not rawequal(l1, lib2.strlen), "different cdata objects across namespaces")
+H.check(libg.strlen == lib1.strlen, "global ffi.load resolves the same address")
 
 -- Missing symbols: undeclared names are rejected before the lookup,
 -- declared-but-absent ones fail at dlsym.

@@ -13,10 +13,10 @@ it. Each release supports one Lua line, the current one.
 
 ```
 $ luar -v
-Luar 0.299.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
+Luar 0.300.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 ```
 
-## Status (0.299.0)
+## Status (0.300.0)
 
 | Area | State |
 | --- | --- |
@@ -31,9 +31,17 @@ Luar 0.299.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 | upstream tracking | `vendor/` + baseline checker + official-suite runner |
 
 The version above is the latest tagged release; `CHANGELOG.md` records its
-contents and `doc/release-notes-0.299.md` has the highlights.  `main` may
+contents and `doc/release-notes-0.300.md` has the highlights.  `main` may
 carry work after the tag, and `make bench-gate` checks the performance tier
 before the next release.
+
+**0.300 milestone.** The 0.300 line is the first release where the Lua
+5.5.1 base, the FFI surface and the J1–J4 JIT tiers are verified together:
+the core and FFI suites, the LuaJIT differential guard on both reference
+builds, the cdef fuzzer, ASan/UBSan and the real `luatorch` consumer are all
+green.  `doc/milestone-0.300.md` records the exact runtime state, the
+verification matrix and the known limitations; `doc/roadmap.md` tracks what
+comes next.
 
 Luar is a drop-in replacement for the `lua` 5.5 interpreter and for
 `liblua`: same bytecode format, C API and module ABI. Outside the J2
@@ -66,7 +74,7 @@ line; Luar does not add compatibility modes for older ones.
 
 ```sh
 make                    # src/luar, src/luarc, src/libluar.a
-make shared             # + src/libluar.so.0.299.0 (SONAME libluar.so.0)
+make shared             # + src/libluar.so.0.300.0 (SONAME libluar.so.0)
 make WITH_FFI=1         # + FFI (needs the libffi headers)
 make test               # smoke, CLI/ABI, semantics, compat, differential
 make test-shared        # embedding + C module against libluar.so
@@ -84,7 +92,7 @@ rebuild or disturb each other's objects; `make clean` removes both sets.
 
 ### Embedding and pkg-config
 
-`make install` installs `libluar.a`, `libluar.so.0.299.0` and the
+`make install` installs `libluar.a`, `libluar.so.0.300.0` and the
 `libluar.so.0`/`libluar.so` symlinks in `$PREFIX/lib`, together with
 `luar.pc`. Both link modes use the same package name:
 
@@ -110,7 +118,7 @@ against `libluar.so` needs no extra linker flag.
 
 ```sh
 $ luar -v
-Luar 0.299.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
+Luar 0.300.0 (Lua 5.5.1)  Copyright (C) 2026 Luar contributors
 
 $ luar -e 'print(0xdeadbeef & 0xffff, table.new and "table.new" or "?")'
 48879	table.new
@@ -119,7 +127,7 @@ $ luar -b prog.lua prog.luac   # LuaJIT-compatible bytecode mode
 $ luar -joff prog.lua          # LuaJIT-compatible JIT control
 
 $ luar -e 'print(luar.version, luar.lua_version, jit.status())'
-0.299.0	Lua 5.5.1	true
+0.300.0	Lua 5.5.1	true
 ```
 
 With `WITH_FFI=1`:
@@ -182,7 +190,11 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
 
 - [doc/architecture.md](doc/architecture.md) — value model, tiers, FFI/GC
   integration, why Lua 5.5 is the semantic authority.
-- [doc/roadmap.md](doc/roadmap.md) — 0.1 → 1.0 milestones with exit criteria.
+- [doc/roadmap.md](doc/roadmap.md) — 0.1 → 1.0 milestones with exit criteria;
+  0.300 is the surface-verification checkpoint.
+- [doc/milestone-0.300.md](doc/milestone-0.300.md) — runtime state at the
+  0.300 milestone: Lua base, FFI surface, JIT tiers, verification matrix
+  and known limitations.
 - [doc/lua55-only.md](doc/lua55-only.md) — what "5.5 only" means: reserved
   words, native bitwise operators, removed legacy names, strict C API.
 - [doc/compatibility.md](doc/compatibility.md) — the 5.5-only contract and
@@ -199,8 +211,8 @@ experimental/        DynASM bytecode-to-native prototype (not in the build)
 - [doc/testing.md](doc/testing.md) — suites, differential testing, sanitizers.
 - [doc/release-process.md](doc/release-process.md) — version sites,
   verification matrix, tag/tarball and publication checklist.
-- [CHANGELOG.md](CHANGELOG.md) — what 0.299.0 contains.
-- [doc/release-notes-0.299.md](doc/release-notes-0.299.md) — highlights,
+- [CHANGELOG.md](CHANGELOG.md) — what 0.300.0 contains.
+- [doc/release-notes-0.300.md](doc/release-notes-0.300.md) — highlights,
   verification and known limitations for this release.
 
 ## License
