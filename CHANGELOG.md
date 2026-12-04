@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/458_cdef_recovery.lua` verifies that functions, structs and
+  typedefs remain usable after rejected declarations and repeated errors.
+
 - `tests/ffi/457_cdef_unsupported.lua` covers diagnostics for `__int128`,
   `_Complex`, `_Atomic` and `long double` declarations.
 
