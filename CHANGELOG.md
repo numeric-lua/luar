@@ -6,6 +6,14 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.283.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/463_ffi_gc.lua` and the `ffi_gc` differential case cover finalizer
+  replacement, clearing with nil, re-arming, cdata identity and the
+  struct-value/table error paths (38/38 with LuaJIT).
+
 ## [0.282.0] — 2026-12-04
 
 ### Tests
