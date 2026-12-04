@@ -6,6 +6,19 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.297.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/477_ffi_integer_arith.lua` and the `integer_arith`
+  differential case cover integer cdata arithmetic: `int64_t`/`uint64_t`
+  wraparound for addition, subtraction and multiplication; 32-bit
+  `int32_t`/`uint32_t` arithmetic results (64-bit in LuaJIT) and their
+  wraparound when narrowed with `ffi.cast`; and division/modulo signs,
+  including truncation toward zero and modulo following the dividend's sign
+  (52/52 with both reference LuaJIT builds).  Shifts and division by zero
+  are excluded as unspecified.
+
 ## [0.296.0] — 2026-12-04
 
 ### Tests
