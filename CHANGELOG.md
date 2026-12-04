@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.289.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/469_ffi_callback_casts.lua` and the `callback_casts`
+  differential case cover Lua functions cast to C function-pointer ctypes:
+  zero to three scalar arguments, integer and double returns, `const char *`,
+  `int *` and `void *` arguments (including NULL, interior pointers and
+  write-back), repeated calls, implicit Lua-function conversion at a C call
+  site, and C-function-pointer identity through `void *` round-trips (44/44
+  with both reference LuaJIT builds).
+
 ## [0.288.0] — 2026-12-04
 
 ### Tests
