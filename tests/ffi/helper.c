@@ -708,3 +708,12 @@ struct FfiPairHeap8 helper_pair8 (int a, int b, int c, int d, int e, int f,
   struct FfiPairHeap8 p = { a + h, b + c + d + e + f + g };
   return p;
 }
+
+double helper_mix16 (int a, double b, int c, double d, const char *s, int e,
+                     double f, int g, const char *t, int h, double i, int j,
+                     const char *u, int k, double l, int m) {
+  return (double)a + b + (double)c + d + (double)strlen(s)
+         + (double)e + f + (double)g + (double)strlen(t)
+         + (double)h + i + (double)j + (double)strlen(u)
+         + (double)k + l + (double)m;
+}

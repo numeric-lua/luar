@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/450_ffi_call_mixed16.lua` covers sixteen-argument mixed calls
+  with Lua/cdata/pointer strings, repeats and conversion-error recovery.
+
 - `tests/ffi/449_ffi_call_struct_stack.lua` covers eight-argument struct
   returns on the stack path, repeats and recovery after a conversion error.
 
