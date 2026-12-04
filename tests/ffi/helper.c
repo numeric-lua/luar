@@ -6,6 +6,7 @@
 ** library is used.  Built at test time by tests/ffi/build_helper.sh.
 */
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <string.h>
@@ -664,4 +665,15 @@ double helper_mix9 (int a, double b, int c, double d, const char *s, int e,
                     double f, int g, const char *t) {
   return (double)a + b + (double)c + d + (double)strlen(s)
          + (double)e + f + (double)g + (double)strlen(t);
+}
+
+int helper_errno8 (int err, int a, int b, int c, int d, int e, int f, int g) {
+  errno = err;
+  return a + b + c + d + e + f + g;
+}
+
+int helper_errno9 (int err, int a, int b, int c, int d, int e, int f, int g,
+                   int h) {
+  errno = err;
+  return a + b + c + d + e + f + g + h;
 }

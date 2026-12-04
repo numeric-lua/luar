@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/445_ffi_call_errno.lua` checks that callee `errno` survives
+  both stack and heap argument-array call paths.
+
 - `tests/ffi/444_ffi_call_mixed_heap.lua` covers nine-argument mixed calls
   on the heap path, including cdata/pointer strings and repeats.
 
