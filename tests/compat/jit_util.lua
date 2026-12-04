@@ -52,6 +52,19 @@ H.eq(type(cf.addr), "number")
 H.eq(type(cf.upvalues), "number")
 H.eq(cf.ffid, 0)
 
+local upvalue = 3
+local function with_upvalue () return upvalue end
+local bc, mc = u.funcbc(work, 0)
+H.eq(type(bc), "number")
+H.eq(mc, 0)
+H.eq(select("#", u.funcbc(work, 0)), 2)
+H.eq(select("#", u.funcbc(work, 9999)), 0)
+H.eq(u.funcuvname(with_upvalue, 0), "upvalue")
+H.eq(select("#", u.funcuvname(with_upvalue, 1)), 0)
+H.eq(select("#", u.funcuvname(work, 0)), 0)
+H.raises(function () return u.funcbc(print, 0) end, "Lua function")
+H.raises(function () return u.funcuvname(print, 0) end, "Lua function")
+
 H.raises(function () return u.funcinfo(1) end)
 H.raises(function () return u.funcinfo(work, "x") end)
 

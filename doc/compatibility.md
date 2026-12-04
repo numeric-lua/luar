@@ -78,7 +78,7 @@ Lua 5.5 spelling and is left untouched.
 | `jit.opt.start(...)` | implemented | `hotloop=N` sets the threshold for newly created Protos; `hotexit=N` sets the guard-exit threshold for recording a variant; `ir=1` enables the J4 for-loop tier (non-J4 loop shapes still use J2); `table=1`/`call=1` toggle generic table emission and the partial-call tier; `tint=1` toggles the default raw fill/sum table intrinsics |
 | `jit.attach()` | partial | `flush` callbacks and deferred `trace` `start`/`stop`/`abort` events (`stop` on `jit.flush`, `abort` on rejected recordings); `record` is not delivered |
 | `jit.security()` | not implemented | out of scope |
-| `jit.util.*` | partial | `traceinfo` (nins/nk/link/linktype/nexit) and `funcinfo` (Lua and C functions) are implemented; bytecode/IR/mcode introspection is not |
+| `jit.util.*` | partial | `traceinfo` (nins/nk/link/linktype/nexit), `funcinfo` (Lua and C functions), `funcbc` (raw bytecode word) and `funcuvname` are implemented; IR, constant-pool and machine-code introspection is not |
 | `jit.profile` | not implemented | candidate for 0.4 |
 | `jit.stats()`, `jit.trace()`, `jit.traces()`, `jit.ir()` | Luar extension | J1 recorder/J2 introspection (`compiled`, `mcode`, `traces`, `tint_hits`) |
 

@@ -13535,9 +13535,44 @@ static int jit_util_funcinfo (lua_State *L) {
   return 1;
 }
 
+static Proto *jit_util_lua_proto (lua_State *L, const char *what) {
+  const TValue *o = s2v(L->ci->func.p + 1);
+  if (!ttisLclosure(o))
+    luaL_error(L, "bad argument #1 to '%s' (Lua function expected)", what);
+  return clLvalue(o)->p;
+}
+
+static int jit_util_funcbc (lua_State *L) {
+  Proto *p;
+  lua_Integer pc;
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  pc = luaL_checkinteger(L, 2);
+  p = jit_util_lua_proto(L, "funcbc");
+  if (pc < 0 || pc >= p->sizecode)
+    return 0;		/* LuaJIT: out-of-range pc yields no values */
+  lua_pushinteger(L, (lua_Integer)(uint32_t)p->code[pc]);
+  lua_pushinteger(L, 0);	/* machine code is not exposed */
+  return 2;
+}
+
+static int jit_util_funcuvname (lua_State *L) {
+  Proto *p;
+  lua_Integer slot;
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  slot = luaL_checkinteger(L, 2);
+  p = jit_util_lua_proto(L, "funcuvname");
+  if (slot < 0 || slot >= p->sizeupvalues ||
+      p->upvalues[slot].name == NULL)
+    return 0;
+  lua_pushstring(L, getstr(p->upvalues[slot].name));
+  return 1;
+}
+
 static const luaL_Reg jitutillib[] = {
   {"traceinfo", jit_util_traceinfo},
   {"funcinfo", jit_util_funcinfo},
+  {"funcbc", jit_util_funcbc},
+  {"funcuvname", jit_util_funcuvname},
   {NULL, NULL}
 };
 

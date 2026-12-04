@@ -8,6 +8,14 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- `jit.util.funcbc(f, pc)` returns the raw Lua 5.5 bytecode word for a
+  0-based instruction index plus a 0 machine-code placeholder (LuaJIT's
+  second value is an mcode address), and returns no values out of range;
+  `jit.util.funcuvname(f, slot)` returns the 0-based upvalue name and no
+  values when the slot is absent.  Both reject C functions like LuaJIT.
+
+### Added
+
 - `jit.util` is available as `require("jit.util")` (a separate table, as in
   LuaJIT) and as the `jit.util` field: `traceinfo(tr)` reports
   `nins`/`nk`/`link`/`linktype`/`nexit` from the recorded trace snapshot, and

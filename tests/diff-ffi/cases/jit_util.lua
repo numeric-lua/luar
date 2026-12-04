@@ -13,5 +13,15 @@ print("fi", type(fi), fi.params, fi.isvararg, type(fi.bytecodes),
   type(fi.upvalues), type(fi.children))
 local cf = u.funcinfo(print)
 print("cf", type(cf), type(cf.addr), type(cf.upvalues), type(cf.ffid))
+local upvalue = 7
+local function with_upvalue () return upvalue end
+local function bcfunc (x) return x + 1 end
+local okbc, bc, mc = pcall(u.funcbc, bcfunc, 0)
+print("bc", okbc, type(bc), type(mc), select("#", u.funcbc(bcfunc, 0)),
+  select("#", u.funcbc(bcfunc, 9999)))
+print("uv", u.funcuvname(with_upvalue, 0),
+  select("#", u.funcuvname(with_upvalue, 1)),
+  select("#", u.funcuvname(bcfunc, 0)))
+print("bcC", pcall(u.funcbc, print, 0) and true or false)
 print("same", rawequal(u, jit.util))
 print("bad", pcall(u.traceinfo, "x"), select("#", u.traceinfo(0)))
