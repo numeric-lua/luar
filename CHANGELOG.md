@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/456_cdef_long_double.lua` covers rejection diagnostics for
+  `long double` in parameters, returns, typedefs, fields and globals.
+
 - `tests/ffi/455_ffi_call_errno16.lua` checks errno survival on the
   16-argument heap path, including invalid-call and repeat cases.
 
