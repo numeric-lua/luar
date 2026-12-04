@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/455_ffi_call_errno16.lua` checks errno survival on the
+  16-argument heap path, including invalid-call and repeat cases.
+
 - `tests/ffi/454_ffi_scalar_cache_args.lua` covers one-argument scalar-cache
   conversions for int8/int64/uint32/double and recovery after an error.
 
