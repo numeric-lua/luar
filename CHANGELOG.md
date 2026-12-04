@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/452_ffi_call_size_fuzz.lua` fuzzes 8/9/16-argument sums, zero
+  calls and error recovery across the stack/heap boundary.
+
 - `tests/ffi/451_ffi_call_null_pointer.lua` covers nil/ffi.NULL pointer
   conversion on both stack and heap call paths.
 
