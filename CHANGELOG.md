@@ -6,6 +6,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.281.0] — 2026-12-04
+
+### Fixed
+
+- `jit.opt.start` validates option names and values instead of silently
+  ignoring typos: unknown names and malformed values raise, LuaJIT options
+  that Luar does not act on are accepted and recorded, and the Luar
+  extensions `ir=0`/`hotloop=0` stay valid.  The `jit_opt` differential case
+  compares the shared acceptance matrix with LuaJIT (37/37).
+
 ## [0.280.0] — 2026-12-04
 
 ### Fixed

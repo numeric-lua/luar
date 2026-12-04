@@ -12738,38 +12738,90 @@ static int jit_status (lua_State *L) {
 }
 
 
+static int jit_opt_name_in (const char *name, const char *const *list) {
+  while (*list != NULL) {
+    if (strcmp(name, *list) == 0)
+      return 1;
+    list++;
+  }
+  return 0;
+}
+
+static int jit_opt_digits (const char *value) {
+  if (*value == '\0')
+    return 0;
+  while (*value != '\0') {
+    if (*value < '0' || *value > '9')
+      return 0;
+    value++;
+  }
+  return 1;
+}
+
 static int jit_opt_start (lua_State *L) {
-  /* Accept and keep LuaJIT-style option strings.  Luar's experimental
-  ** table JIT is opt-in ("table=1") because it is not yet a performance
-  ** win on the reference corpus.
-  */
+  /* Accept the documented options and the LuaJIT option names Luar does not
+  ** act on, but reject unknown names and malformed values instead of
+  ** silently ignoring them.  Luar's table/tint/call/ir extensions stay
+  ** opt-in; ir=0 and hotloop=0 are valid here (LuaJIT rejects ir=0). */
+  static const char *const bool_names[] = {
+    "ir", "alloc", "table", "tint", "call",
+    "loop", "rec", "abc", "fma", "fold", "cse", "dce", "narrow", "fwd",
+    "dse", "licm", "asr", "sbx", "sink", "fuse", "gc64", "ptag", "tiny",
+    NULL
+  };
+  static const char *const number_names[] = {
+    "hotloop", "hotexit", "maxtrace", "maxrecord", "maxirconst", "maxside",
+    "maxsnap", "minstitch", "sizemcode", "maxmcode", "tryside",
+    "instunroll", "loopunroll", "callunroll", "recunroll", NULL
+  };
   LuaR_JIT *J = checkjit(L);
   int i;
   int n = lua_gettop(L);
   lua_newtable(L);
   for (i = 1; i <= n; i++) {
     const char *opt = luaL_checkstring(L, i);
-    if (J != NULL && strncmp(opt, "ir=", 3) == 0)
-      J->enable_ir = (opt[3] != '0');
-    else if (J != NULL && strncmp(opt, "alloc=", 6) == 0)
-      J->enable_alloc = (opt[6] != '0');
-    else if (J != NULL && strncmp(opt, "table=", 6) == 0) {
-      J->enable_table = (opt[6] != '0');
-      J->enable_tint = (opt[6] != '0');
+    const char *eq = strchr(opt, '=');
+    const char *value;
+    char name[48];
+    size_t namelen;
+    if (eq == NULL || eq == opt)
+      luaL_error(L, "jit.opt.start: invalid option '%s'", opt);
+    namelen = (size_t)(eq - opt);
+    if (namelen >= sizeof(name))
+      luaL_error(L, "jit.opt.start: unknown option '%s'", opt);
+    memcpy(name, opt, namelen);
+    name[namelen] = '\0';
+    value = eq + 1;
+    if (jit_opt_name_in(name, bool_names)) {
+      if (strcmp(value, "0") != 0 && strcmp(value, "1") != 0)
+        luaL_error(L, "jit.opt.start: invalid value in '%s'", opt);
     }
-    else if (J != NULL && strncmp(opt, "tint=", 5) == 0)
-      J->enable_tint = (opt[5] != '0');
-    else if (J != NULL && strncmp(opt, "call=", 5) == 0)
-      J->enable_partial = (opt[5] != '0');
-    else if (J != NULL && strncmp(opt, "hotexit=", 8) == 0) {
-      unsigned long v = strtoul(opt + 8, NULL, 10);
-      if (v >= 1 && v <= 1000000)
+    else if (jit_opt_name_in(name, number_names)) {
+      if (!jit_opt_digits(value))
+        luaL_error(L, "jit.opt.start: invalid value in '%s'", opt);
+    }
+    else
+      luaL_error(L, "jit.opt.start: unknown option '%s'", opt);
+    if (J != NULL && strcmp(name, "ir") == 0)
+      J->enable_ir = (value[0] != '0');
+    else if (J != NULL && strcmp(name, "alloc") == 0)
+      J->enable_alloc = (value[0] != '0');
+    else if (J != NULL && strcmp(name, "table") == 0) {
+      J->enable_table = (value[0] != '0');
+      J->enable_tint = (value[0] != '0');
+    }
+    else if (J != NULL && strcmp(name, "tint") == 0)
+      J->enable_tint = (value[0] != '0');
+    else if (J != NULL && strcmp(name, "call") == 0)
+      J->enable_partial = (value[0] != '0');
+    else if (J != NULL && strcmp(name, "hotexit") == 0) {
+      unsigned long v = strtoul(value, NULL, 10);
+      if (v <= 1000000)
         J->hotexit = (uint32_t)v;
     }
-    else if (J != NULL && strncmp(opt, "hotloop=", 8) == 0) {
-      char *end = NULL;
-      unsigned long v = strtoul(opt + 8, &end, 10);
-      if (end != NULL && *end == '\0' && v <= 100000)
+    else if (J != NULL && strcmp(name, "hotloop") == 0) {
+      unsigned long v = strtoul(value, NULL, 10);
+      if (v <= 100000)
         J->hotloop = (uint32_t)v;
     }
     lua_pushstring(L, opt);
