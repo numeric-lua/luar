@@ -6,6 +6,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.285.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/465_ffi_metatype_ops.lua` and the `metatype_ops` differential
+  case cover struct metatype `__eq`/`__lt`/`__le`/`__len`/`__concat`/
+  `__tostring`, the derived `~=`/`>`/`>=` operators, non-cdata comparison
+  operands, and the invalid-type/non-table metatable error paths (40/40 with
+  both reference LuaJIT builds).
+
 ## [0.284.0] — 2026-12-04
 
 ### Tests
