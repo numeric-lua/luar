@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.293.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/473_ffi_compare_extra.lua` and the `compare_extra`
+  differential case cover `int64_t`/`uint64_t` cdata comparisons against
+  integral Lua numbers (equality, ordering, negative values and values above
+  32 bits), enum cdata comparisons with integers and other enums (including
+  a negative enumerator), and pointer equality/ordering/differences within
+  one array plus NULL and const-qualified comparisons (48/48 with both
+  reference LuaJIT builds).
+
 ## [0.292.0] — 2026-12-04
 
 ### Tests
