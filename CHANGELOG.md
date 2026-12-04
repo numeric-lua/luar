@@ -6,6 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.291.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/471_ffi_layout_anon.lua` and the `layout_anon` differential case
+  cover anonymous union/struct members, nested arrays, packed bitfields
+  (unsigned, signed and zero-width), and flexible-array-member
+  `sizeof`/`offsetof` values; the unit test also pins that Luar exposes a
+  flexible member as a zero-length array (46/46 with both reference LuaJIT
+  builds).
+
 ## [0.290.0] — 2026-12-04
 
 ### Tests
