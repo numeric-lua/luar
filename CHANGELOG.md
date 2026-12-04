@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.295.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/475_ffi_metatype_ctor_gc.lua` and the `metatype_ctor_gc`
+  differential case cover metatype `__new` constructors (forwarded
+  arguments, defaults for missing arguments, the `CType` object and error
+  propagation) and the default metatype `__gc` finalizer: one run per object
+  after two explicit `collectgarbage("collect")` passes, no finalization
+  while an object is live, and no double finalization after release
+  (50/50 with both reference LuaJIT builds).
+
 ## [0.294.0] — 2026-12-04
 
 ### Tests
