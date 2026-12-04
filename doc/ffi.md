@@ -84,7 +84,8 @@ from the cdata object.  `ffi.alignof` and `ffi.offsetof` accept the same
 kind of first argument (the latter only for struct/union types).
 `ffi.offsetof` returns the byte offset and, for a bitfield, the storage-unit
 offset, the bit position within that unit and the width in bits (LuaJIT's
-three-result form).  It accepts the same dotted/indexed member designators
+three-result form).  A member that does not exist returns `nil`, as in
+LuaJIT.  It accepts the same dotted/indexed member designators
 as the cdef constant expression, for example `ffi.offsetof(T, "i.b")` and
 `ffi.offsetof(T, "a[1].x")`; direct field names keep their existing
 behaviour.  A bitfield that fills its base type and starts on a

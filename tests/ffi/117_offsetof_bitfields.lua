@@ -90,7 +90,7 @@ H.eq(ffi.offsetof("OffsetPackedA", "a"), 0)
 H.eq(select("#", ffi.offsetof("OffsetPackedB", "pad")), 1)
 H.eq(ffi.offsetof("OffsetPackedB", "pad"), 0)
 
-H.raises(function () ffi.offsetof("OffsetPackedA", "missing") end,
-         "no member")
+H.eq(ffi.offsetof("OffsetPackedA", "missing"), nil,
+     "absent bitfield offset")
 
 print("ffi/117_offsetof_bitfields ok")

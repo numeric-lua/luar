@@ -107,7 +107,9 @@ H.raises(function() return ffi.sizeof("struct LayoutNever") end, "unknown")
 H.raises(function() return ffi.sizeof("int (int)") end, "unknown")
 H.raises(function() return ffi.alignof("void") end, "unknown")
 H.raises(function() return ffi.offsetof("int", "x") end, "struct or union")
-H.raises(function() return ffi.offsetof("struct LayoutPair", "missing") end,
-         "no member")
+H.eq(ffi.offsetof("struct LayoutPair", "missing"), nil,
+     "absent field offset")
+H.raises(function() return ffi.offsetof("struct LayoutNever", "x") end,
+         "incomplete")
 
 print("ffi/03_layout ok")

@@ -6,6 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.280.0] — 2026-12-04
+
+### Fixed
+
+- `ffi.offsetof` now returns `nil` for a member that does not exist, as
+  LuaJIT does, instead of raising an error; a missing member in a dotted path
+  also yields `nil`, while incomplete/unknown struct types still raise.
+  `ffi/03_layout`, `ffi/117_offsetof_bitfields`,
+  `ffi/179_runtime_offsetof_path` and the `cdef_layout` differential case
+  cover the new behaviour.
+
 ## [0.279.0] — 2026-12-04
 
 ### Fixed

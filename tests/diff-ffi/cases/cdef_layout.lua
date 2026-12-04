@@ -16,6 +16,7 @@ print(n(ffi.sizeof("struct packed_pair")))
 print(n(ffi.offsetof("struct packed_pair", "i")))
 print(n(ffi.sizeof("struct aligned_pair")))
 print(n(ffi.offsetof("struct aligned_pair", "d")))
+print(ffi.offsetof("struct aligned_pair", "missing") == nil)
 print(n(ffi.sizeof("struct nested")))
 local value = ffi.new("struct nested")
 value.x = 3

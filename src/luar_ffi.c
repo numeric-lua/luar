@@ -3042,6 +3042,8 @@ static int ffi_offsetof (lua_State *L) {
   CField *field = NULL;
   if (ct->kind != CT_STRUCT && ct->kind != CT_UNION)
     luaL_error(L, "ffi: offsetof requires a struct or union type");
+  if (ct->incomplete)
+    luaL_error(L, "ffi: offsetof of an incomplete type");
   for (;;) {
     char fname[256];
     size_t n = 0, member_off = 0;
@@ -3055,9 +3057,11 @@ static int ffi_offsetof (lua_State *L) {
     if (n == 0)
       luaL_error(L, "ffi: expected a field name in offsetof");
     field = ffi_type_find_field(cur, fname, &member_off, &field_type);
-    if (field == NULL)
-      luaL_error(L, "ffi: '%s' has no member named '%s'",
-                 ffi_type_repr(S, cur), fname);
+    if (field == NULL) {
+      (void)S;
+      lua_pushnil(L);		/* LuaJIT: an absent field has offset nil */
+      return 1;
+    }
     off += member_off;
     cur = field_type;
     while (*p == '[') {
