@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/443_ffi_vararg_cache.lua` alternates five vararg signatures on
+  one function, covering cache reuse and eviction without stale `ffi_cif`.
+
 - `tests/ffi/442_ffi_call_mixed_boundary.lua` covers mixed int/double/string
   eight-argument calls, including cdata and pointer strings.
 
