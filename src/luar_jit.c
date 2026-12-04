@@ -12661,15 +12661,25 @@ static LuaR_JIT *checkjit (lua_State *L) {
 }
 
 
+static void jit_check_function_arg (lua_State *L, const char *what) {
+  if (lua_gettop(L) >= 1 && !lua_isfunction(L, 1))
+    luaL_error(L, "bad argument #1 to '%s' (function expected, got %s)",
+               what, luaL_typename(L, 1));
+}
+
 static int jit_on (lua_State *L) {
-  LuaR_JIT *J = checkjit(L);
+  LuaR_JIT *J;
+  jit_check_function_arg(L, "on");
+  J = checkjit(L);
   if (J != NULL) J->enabled = 1;
   return 0;
 }
 
 
 static int jit_off (lua_State *L) {
-  LuaR_JIT *J = checkjit(L);
+  LuaR_JIT *J;
+  jit_check_function_arg(L, "off");
+  J = checkjit(L);
   if (J != NULL) J->enabled = 0;
   return 0;
 }
@@ -12679,6 +12689,9 @@ static void jit_emit_flush (lua_State *L);
 
 static int jit_flush (lua_State *L) {
   LuaR_JIT *J;
+  if (lua_gettop(L) >= 1 && !lua_isnumber(L, 1) && !lua_isfunction(L, 1))
+    luaL_error(L, "bad argument #1 to 'flush' (number or function expected, "
+                  "got %s)", luaL_typename(L, 1));
   jit_drain_trace_events(L);
   J = checkjit(L);
   if (J != NULL) {

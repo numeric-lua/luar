@@ -6,6 +6,14 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Fixed
+
+- `jit.on`/`jit.off` reject non-function arguments and `jit.flush` rejects
+  anything that is neither a number nor a function, matching LuaJIT's
+  acceptance; previously the arguments were ignored.  A function argument is
+  accepted for call compatibility, but Luar applies the toggle/flush
+  globally (documented in `doc/compatibility.md`).
+
 ### Added
 
 - `jit.util.funcbc(f, pc)` returns the raw Lua 5.5 bytecode word for a
