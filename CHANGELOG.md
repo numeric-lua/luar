@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/451_ffi_call_null_pointer.lua` covers nil/ffi.NULL pointer
+  conversion on both stack and heap call paths.
+
 - `tests/ffi/450_ffi_call_mixed16.lua` covers sixteen-argument mixed calls
   with Lua/cdata/pointer strings, repeats and conversion-error recovery.
 
