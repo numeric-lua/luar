@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/457_cdef_unsupported.lua` covers diagnostics for `__int128`,
+  `_Complex`, `_Atomic` and `long double` declarations.
+
 - `tests/ffi/456_cdef_long_double.lua` covers rejection diagnostics for
   `long double` in parameters, returns, typedefs, fields and globals.
 
