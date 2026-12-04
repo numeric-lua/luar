@@ -9,8 +9,11 @@ H.eq(type(u.funcinfo), "function")
 H.eq(type(jit.util), "table")
 H.check(not rawequal(u, jit.util), "require returns its own jit.util table")
 
-jit.opt.start("hotloop=1")
-jit.flush()
+local jit_enabled = jit.status() ~= false
+if jit_enabled then
+  jit.opt.start("hotloop=1")
+  jit.flush()
+end
 local function work (x)
   local sum = 0
   for i = 1, 100 do sum = sum + x + i end
@@ -18,13 +21,15 @@ local function work (x)
 end
 for _ = 1, 50 do work(2) end
 
-local info = u.traceinfo(1)
-H.eq(type(info), "table")
-H.check(info.nins > 0, "traceinfo nins")
-H.eq(info.nk, 0)
-H.eq(info.link, 0)
-H.eq(info.nexit, 0)
-H.eq(info.linktype, "loop")
+if jit_enabled then
+  local info = u.traceinfo(1)
+  H.eq(type(info), "table")
+  H.check(info.nins > 0, "traceinfo nins")
+  H.eq(info.nk, 0)
+  H.eq(info.link, 0)
+  H.eq(info.nexit, 0)
+  H.eq(info.linktype, "loop")
+end
 H.eq(select("#", u.traceinfo(0)), 0, "invalid trace yields no values")
 H.eq(select("#", u.traceinfo(9999)), 0)
 H.raises(function () return u.traceinfo("x") end)
@@ -68,5 +73,5 @@ H.raises(function () return u.funcuvname(print, 0) end, "Lua function")
 H.raises(function () return u.funcinfo(1) end)
 H.raises(function () return u.funcinfo(work, "x") end)
 
-jit.flush()
+if jit_enabled then jit.flush() end
 print("compat/jit_util ok")
