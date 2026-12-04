@@ -6,6 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.292.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/472_ffi_extern_globals.lua`, the `extern_globals` differential
+  case and new probes in `tests/ffi/helper.c`/`tests/diff-ffi/helper.c` cover
+  `cdef extern` scalar, double, character-array and integer-array data
+  symbols: reads and writes through the namespace, write-back checked from C,
+  array-global `sizeof`/ctype and address identity, and `ffi.C` data access
+  and write through `optind` (47/47 with both reference LuaJIT builds).
+
 ## [0.291.0] — 2026-12-04
 
 ### Tests

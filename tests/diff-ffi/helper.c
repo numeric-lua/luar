@@ -100,3 +100,14 @@ packed_triple packed_triple_add (packed_triple p, int k) {
   p.c += k;
   return p;
 }
+
+/* Extern globals for the data-symbol differential case. */
+int diff_global_int = 42;
+double diff_global_double = 2.5;
+char diff_global_name[16] = "luar";
+int diff_global_values[4] = { 10, 20, 30, 40 };
+int diff_global_read_int (void) { return diff_global_int; }
+void diff_global_set_int (int v) { diff_global_int = v; }
+int diff_global_read_value (int i) { return diff_global_values[i]; }
+int *diff_global_int_ptr (void) { return &diff_global_int; }
+int *diff_global_values_ptr (void) { return diff_global_values; }

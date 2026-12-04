@@ -731,3 +731,14 @@ int helper_errno16 (int err, int a, int b, int c, int d, int e, int f, int g,
   errno = err;
   return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p;
 }
+
+/* Extern globals for the data-symbol unit test. */
+int test_global_int = 42;
+double test_global_double = 2.5;
+char test_global_name[16] = "luar";
+int test_global_values[4] = { 10, 20, 30, 40 };
+int test_global_read_int (void) { return test_global_int; }
+void test_global_set_int (int v) { test_global_int = v; }
+int test_global_read_value (int i) { return test_global_values[i]; }
+int *test_global_int_ptr (void) { return &test_global_int; }
+int *test_global_values_ptr (void) { return test_global_values; }
