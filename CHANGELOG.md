@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.296.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/476_ffi_layout_matrix.lua` and the `layout_matrix`
+  differential case pin a `sizeof`/`alignof`/`offsetof` matrix: scalar
+  types, fixed arrays and array typedefs, nested structs and unions (also
+  nested in arrays and in each other), packed structs declared with
+  `__attribute__((packed))` and `#pragma pack`, and pointer/function-pointer
+  types.  Flexible array members are deliberately excluded
+  (51/51 with both reference LuaJIT builds).
+
 ## [0.295.0] — 2026-12-04
 
 ### Tests
