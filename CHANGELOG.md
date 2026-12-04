@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/459_cdef_partial.lua` documents that declarations before a
+  later error in one `ffi.cdef` chunk remain installed and usable.
+
 - `tests/ffi/458_cdef_recovery.lua` verifies that functions, structs and
   typedefs remain usable after rejected declarations and repeated errors.
 
