@@ -659,3 +659,9 @@ double helper_mix8 (int a, double b, int c, double d, const char *s, int e,
   return (double)a + b + (double)c + d + (double)strlen(s)
          + (double)e + f + (double)g;
 }
+
+double helper_mix9 (int a, double b, int c, double d, const char *s, int e,
+                    double f, int g, const char *t) {
+  return (double)a + b + (double)c + d + (double)strlen(s)
+         + (double)e + f + (double)g + (double)strlen(t);
+}

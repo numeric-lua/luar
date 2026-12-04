@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/444_ffi_call_mixed_heap.lua` covers nine-argument mixed calls
+  on the heap path, including cdata/pointer strings and repeats.
+
 - `tests/ffi/443_ffi_vararg_cache.lua` alternates five vararg signatures on
   one function, covering cache reuse and eviction without stale `ffi_cif`.
 
