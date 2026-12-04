@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/460_ffi_c_missing_symbol.lua` covers failed `ffi.C` lookups,
+  repeated failures and later valid symbols/function pointers.
+
 - `tests/ffi/459_cdef_partial.lua` documents that declarations before a
   later error in one `ffi.cdef` chunk remain installed and usable.
 
