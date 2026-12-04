@@ -6,6 +6,15 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.282.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/462_platform.lua` covers `ffi.os`/`ffi.arch`, every ABI flag,
+  `ffi.NULL` identity, the previous-value `ffi.errno` contract, an unknown
+  ABI flag and the default namespace; the existing `platform` differential
+  case keeps the os/arch/ABI shape aligned with LuaJIT.
+
 ## [0.281.0] — 2026-12-04
 
 ### Fixed
