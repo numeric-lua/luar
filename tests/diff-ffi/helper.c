@@ -1,4 +1,6 @@
 /* Small shared helpers for the FFI differential cases. */
+#include <errno.h>
+
 typedef struct { int a; int b; } pair_int;
 typedef struct { double x; double y; } pair_double;
 typedef struct { int a; double b; } mixed;
@@ -111,3 +113,6 @@ void diff_global_set_int (int v) { diff_global_int = v; }
 int diff_global_read_value (int i) { return diff_global_values[i]; }
 int *diff_global_int_ptr (void) { return &diff_global_int; }
 int *diff_global_values_ptr (void) { return diff_global_values; }
+
+/* errno probe for the errno-contract differential case. */
+int diff_errno_set (int err, int ret) { errno = err; return ret; }

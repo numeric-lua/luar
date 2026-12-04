@@ -6,6 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.294.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/474_ffi_errno_contract.lua` and the `errno_contract`
+  differential case cover `ffi.errno(new)` returning the previous value while
+  installing the new one, errno preserved across a successful C call and
+  across a failed argument-conversion `pcall`, and clearing with
+  `ffi.errno(0)` returning the previous value (49/49 with both reference
+  LuaJIT builds).
+
 ## [0.293.0] — 2026-12-04
 
 ### Tests
