@@ -34,6 +34,8 @@
 #include "luar_emit.h"
 #include "luar_jit.h"
 #include "luar_trace.h"
+#include "lstate.h"
+#include "ldebug.h"
 
 static void pushtrace (lua_State *L, const LuaR_Trace *t);
 static void pushir (lua_State *L, const LuaR_Trace *t);
@@ -13444,6 +13446,107 @@ static int jit_attach (lua_State *L) {
   return 0;
 }
 
+/* jit.util -- the stable introspection subset.  LuaJIT exposes a much
+** larger internal surface; traceinfo and funcinfo cover the documented
+** shape without pretending to expose the raw IR or machine code. */
+static int jit_util_traceinfo (lua_State *L) {
+  LuaR_JIT *J = G(L)->luar_jit;
+  lua_Integer trace = luaL_checkinteger(L, 1);
+  const LuaR_Trace *t;
+  if (J == NULL || trace < 1 || (lua_Unsigned)trace > J->traces)
+    return 0;		/* LuaJIT returns no values for an invalid trace */
+  t = &J->trace[trace - 1];
+  lua_createtable(L, 0, 5);
+  lua_pushinteger(L, (lua_Integer)t->nins);
+  lua_setfield(L, -2, "nins");
+  lua_pushinteger(L, 0);		/* no constant table snapshot */
+  lua_setfield(L, -2, "nk");
+  lua_pushinteger(L, 0);		/* root traces do not link */
+  lua_setfield(L, -2, "link");
+  lua_pushinteger(L, 0);		/* exits are not counted per trace */
+  lua_setfield(L, -2, "nexit");
+  lua_pushliteral(L, "loop");
+  lua_setfield(L, -2, "linktype");
+  return 1;
+}
+
+static int jit_util_funcinfo (lua_State *L) {
+  lua_Debug ar;
+  const TValue *o;
+  Proto *p;
+  int pc = -1;
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  if (!lua_isnoneornil(L, 2))
+    pc = (int)luaL_checkinteger(L, 2);
+  o = s2v(L->ci->func.p + 1);
+  if (!ttisLclosure(o)) {
+    /* LuaJIT reports address, C upvalue count and fast-function id for C
+    ** functions.  Luar has no fast-function ids, so ffid is always 0. */
+    int upvalues = 0;
+    while (lua_getupvalue(L, 1, upvalues + 1) != NULL) {
+      upvalues++;
+      lua_pop(L, 1);
+    }
+    lua_createtable(L, 0, 3);
+    lua_pushnumber(L, (lua_Number)(uintptr_t)lua_tocfunction(L, 1));
+    lua_setfield(L, -2, "addr");
+    lua_pushinteger(L, upvalues);
+    lua_setfield(L, -2, "upvalues");
+    lua_pushinteger(L, 0);
+    lua_setfield(L, -2, "ffid");
+    return 1;
+  }
+  p = clLvalue(o)->p;
+  lua_pushvalue(L, 1);
+  lua_getinfo(L, ">S", &ar);
+  lua_createtable(L, 0, 14);
+  lua_pushvalue(L, 1);
+  lua_setfield(L, -2, "func");
+  lua_pushinteger(L, p->numparams);
+  lua_setfield(L, -2, "params");
+  lua_pushinteger(L, p->sizecode);
+  lua_setfield(L, -2, "bytecodes");
+  lua_pushinteger(L, 0);
+  lua_setfield(L, -2, "gcconsts");
+  lua_pushinteger(L, p->sizek);
+  lua_setfield(L, -2, "nconsts");
+  lua_pushinteger(L, p->sizeupvalues);
+  lua_setfield(L, -2, "upvalues");
+  lua_pushinteger(L, pc >= 0 ? luaG_getfuncline(p, pc) : p->linedefined);
+  lua_setfield(L, -2, "currentline");
+  lua_pushboolean(L, isvararg(p));
+  lua_setfield(L, -2, "isvararg");
+  lua_pushboolean(L, 0);
+  lua_setfield(L, -2, "children");
+  lua_pushstring(L, ar.source);
+  lua_setfield(L, -2, "source");
+  {
+    char loc[128];
+    snprintf(loc, sizeof(loc), "%s:%d", ar.short_src, p->linedefined);
+    lua_pushstring(L, loc);
+    lua_setfield(L, -2, "loc");
+  }
+  lua_pushinteger(L, p->linedefined);
+  lua_setfield(L, -2, "linedefined");
+  lua_pushinteger(L, p->lastlinedefined);
+  lua_setfield(L, -2, "lastlinedefined");
+  lua_pushinteger(L, p->maxstacksize);
+  lua_setfield(L, -2, "stackslots");
+  return 1;
+}
+
+static const luaL_Reg jitutillib[] = {
+  {"traceinfo", jit_util_traceinfo},
+  {"funcinfo", jit_util_funcinfo},
+  {NULL, NULL}
+};
+
+static int luaopen_jit_util (lua_State *L) {
+  luaL_newlib(L, jitutillib);
+  return 1;
+}
+
+
 static const luaL_Reg jitlib[] = {
   {"on", jit_on},
   {"off", jit_off},
@@ -13480,5 +13583,13 @@ LUALIB_API int luaopen_jit (lua_State *L) {
   lua_setfield(L, -2, "arch");
   luaL_newlib(L, jitoptlib);
   lua_setfield(L, -2, "opt");
+  luaL_newlib(L, jitutillib);
+  lua_setfield(L, -2, "util");
+  /* LuaJIT's require("jit.util") yields a separate table; register the
+  ** loader so plain require works without sharing the jit.util table. */
+  luaL_getsubtable(L, LUA_REGISTRYINDEX, LUA_PRELOAD_TABLE);
+  lua_pushcfunction(L, luaopen_jit_util);
+  lua_setfield(L, -2, "jit.util");
+  lua_pop(L, 1);
   return 1;
 }

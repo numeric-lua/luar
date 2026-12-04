@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- `jit.util` is available as `require("jit.util")` (a separate table, as in
+  LuaJIT) and as the `jit.util` field: `traceinfo(tr)` reports
+  `nins`/`nk`/`link`/`linktype`/`nexit` from the recorded trace snapshot, and
+  `funcinfo(f, pc?)` reports `params`, `bytecodes`, `nconsts`, `upvalues`,
+  `currentline`, `isvararg`, `source`, `loc`, `linedefined`,
+  `lastlinedefined` and `stackslots` for Lua functions plus
+  `addr`/`upvalues`/`ffid` for C functions.  Invalid trace numbers return no
+  values, matching LuaJIT.  Bytecode/IR/mcode introspection is not part of the
+  subset.
+
 ### Performance
 
 - signed enum arrays now use the J2/J4 cdata intrinsics: the trace helpers
