@@ -50,6 +50,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/440_ffi_call_vararg_boundary.lua` exercises the 8/9/11-argument
+  vararg boundary, Lua-number-to-double promotion and truncated snprintf
+  results.
+
 - the LuaJIT differential guard grows to 34 cases: enum comparisons,
   arithmetic, struct fields, bitfields, callbacks and varargs; `ffi.new`
   initializer tables (sequences, explicit keys, nested arrays, struct fields,
