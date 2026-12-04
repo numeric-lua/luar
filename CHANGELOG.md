@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/442_ffi_call_mixed_boundary.lua` covers mixed int/double/string
+  eight-argument calls, including cdata and pointer strings.
+
 - `tests/ffi/441_ffi_call_fixed_boundary.lua` covers fixed 8/9-argument
   calls and 8-double calls across the stack/heap argument-array boundary.
 

@@ -8,6 +8,7 @@
 
 #include <stdarg.h>
 #include <stddef.h>
+#include <string.h>
 #include <stdlib.h>
 
 struct Pair { int a; int b; };
@@ -651,4 +652,10 @@ int helper_sum9 (int a, int b, int c, int d, int e, int f, int g, int h,
 double helper_sum8d (double a, double b, double c, double d, double e,
                      double f, double g, double h) {
   return a + b + c + d + e + f + g + h;
+}
+
+double helper_mix8 (int a, double b, int c, double d, const char *s, int e,
+                    double f, int g) {
+  return (double)a + b + (double)c + d + (double)strlen(s)
+         + (double)e + f + (double)g;
 }
