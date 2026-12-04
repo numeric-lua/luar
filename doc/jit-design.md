@@ -6,7 +6,7 @@ the JIT work.  `luaV_execute` remains the semantic authority; a trace may
 run only when it is provably observationally equivalent to that
 interpreter.
 
-## Implementation status (0.289.0)
+## Implementation status (0.290.0)
 
 - **J1 implemented.**  Hot backedges are counted per `Proto`; the bytecode
   of the loop is snapshotted into a trace; `jit.stats`/`trace`/`traces`/`ir`,

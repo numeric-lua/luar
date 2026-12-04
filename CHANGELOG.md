@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.290.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/470_ffi_vararg_shapes.lua` and the `variadic_shapes`
+  differential case cover `snprintf`-style variadic calls with zero to four
+  arguments: `int`, `long long` and `unsigned long long` casts, cast and
+  promoted doubles, string and pointer arguments (array, cast pointer,
+  interior pointer), `%c`, repeated calls, NUL-terminated buffer tails, and
+  truncation for buffer sizes 0, 1, 4 and 7 plus the exact-fit size (45/45
+  with both reference LuaJIT builds).
+
 ## [0.289.0] — 2026-12-04
 
 ### Tests
