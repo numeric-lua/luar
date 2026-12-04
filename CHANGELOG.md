@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/441_ffi_call_fixed_boundary.lua` covers fixed 8/9-argument
+  calls and 8-double calls across the stack/heap argument-array boundary.
+
 - `tests/ffi/440_ffi_call_vararg_boundary.lua` exercises the 8/9/11-argument
   vararg boundary, Lua-number-to-double promotion and truncated snprintf
   results.

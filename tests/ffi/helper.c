@@ -637,3 +637,18 @@ enum HelperNeg { HELPER_NEG = -1, HELPER_POS = 7 };
 enum HelperNeg helper_neg_enum (enum HelperNeg e) {
   return (enum HelperNeg)((int)e - 2);
 }
+
+/* Fixed-arity calls at the stack-array argument boundary. */
+int helper_sum8 (int a, int b, int c, int d, int e, int f, int g, int h) {
+  return a + b + c + d + e + f + g + h;
+}
+
+int helper_sum9 (int a, int b, int c, int d, int e, int f, int g, int h,
+                 int i) {
+  return a + b + c + d + e + f + g + h + i;
+}
+
+double helper_sum8d (double a, double b, double c, double d, double e,
+                     double f, double g, double h) {
+  return a + b + c + d + e + f + g + h;
+}
