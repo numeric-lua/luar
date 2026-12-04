@@ -6,6 +6,16 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.286.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/466_ffi_cast_typeof.lua` and the `cast_typeof` differential case
+  cover `ffi.typeof` idempotence for ctypes and cdata (including array and
+  struct cdata), `ffi.cast` with ctype and type-name forms, pointer/`intptr_t`
+  round-trips, `ffi.istype` with both forms, and the invalid-type and missing
+  value error paths (41/41 with both reference LuaJIT builds).
+
 ## [0.285.0] — 2026-12-04
 
 ### Tests

@@ -1,0 +1,27 @@
+-- diff-ffi/cast_typeof.lua -- ffi.cast/ffi.typeof identity and forms.
+local ffi = require("ffi")
+ffi.cdef[[
+typedef struct { int a; } cast_box_t;
+]]
+local int_t = ffi.typeof("int")
+print(tostring(ffi.typeof(int_t) == int_t))
+print(tostring(ffi.typeof(ffi.new("int")) == int_t))
+print(tostring(ffi.typeof(ffi.cast("int", 1)) == int_t))
+print(tostring(ffi.typeof("int *") == ffi.typeof("int*")))
+local box_t = ffi.typeof("cast_box_t")
+print(tostring(ffi.typeof(ffi.new("cast_box_t")) == box_t))
+print(tostring(ffi.typeof(ffi.new("int[3]")) == ffi.typeof("int[3]")))
+local c1 = ffi.cast(int_t, 3.9)
+print(tostring(ffi.typeof(c1) == int_t), tonumber(c1))
+local c2 = ffi.cast("int", 4.9)
+print(tostring(c1 == 3), tostring(c2 == 4))
+local p = ffi.new("int[1]", { 42 })
+local q = ffi.cast("intptr_t", p)
+local r = ffi.cast("int *", q)
+print(tostring(r == p), tonumber(r[0]))
+print(tostring(ffi.cast("void *", p) == p))
+print(tostring(ffi.istype(int_t, c1)))
+print(tostring(ffi.istype("int", c2)))
+print((pcall(function () return ffi.cast("no_such_type_286", 1) end)))
+print((pcall(function () return ffi.typeof("no_such_type_286") end)))
+print((pcall(function () return ffi.cast("int") end)))
