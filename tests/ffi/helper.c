@@ -677,3 +677,10 @@ int helper_errno9 (int err, int a, int b, int c, int d, int e, int f, int g,
   errno = err;
   return a + b + c + d + e + f + g + h;
 }
+
+int helper_zero (void) { return 42; }
+
+int helper_sum16 (int a, int b, int c, int d, int e, int f, int g, int h,
+                  int i, int j, int k, int l, int m, int n, int o, int p) {
+  return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p;
+}

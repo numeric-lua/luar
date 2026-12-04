@@ -50,6 +50,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/446_ffi_call_size_boundaries.lua` covers zero-, eight-, nine-
+  and sixteen-argument fixed calls and repeated large calls.
+
 - `tests/ffi/445_ffi_call_errno.lua` checks that callee `errno` survives
   both stack and heap argument-array call paths.
 
