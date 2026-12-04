@@ -2168,6 +2168,7 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   void *stack_avalue[LUAR_FCALL_MAX_ARGS];
   ffi_type *stack_atypes[LUAR_FCALL_MAX_ARGS];
   int stack_arrays = 0;
+  int heap_base = 0;
 
   nargs = (int)ft->nargs;
   provided = lua_gettop(L) - argstart + 1;
@@ -2293,16 +2294,14 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     stack_arrays = 1;
   }
   else {
-    atypes = (ffi_type **)malloc(sizeof(ffi_type *) *
-                                  (size_t)(ntotal > 0 ? ntotal : 1));
-    slots = (ArgSlot *)malloc(sizeof(ArgSlot) *
-                              (size_t)(ntotal > 0 ? ntotal : 1));
-    avalue = (void **)malloc(sizeof(void *) *
-                             (size_t)(ntotal > 0 ? ntotal : 1));
-    if (atypes == NULL || slots == NULL || avalue == NULL) {
-      free(atypes); free(slots); free(avalue);
-      luaL_error(L, "ffi: out of memory while preparing a call");
-    }
+    /* Anchor the heap arrays as Lua userdata: a conversion error longjmps
+    ** past this frame, and the GC then reclaims them with the stack. */
+    size_t count = (size_t)(ntotal > 0 ? ntotal : 1);
+    heap_base = lua_gettop(L) + 1;
+    atypes = (ffi_type **)lua_newuserdatauv(L,
+                                            sizeof(ffi_type *) * count, 0);
+    slots = (ArgSlot *)lua_newuserdatauv(L, sizeof(ArgSlot) * count, 0);
+    avalue = (void **)lua_newuserdatauv(L, sizeof(void *) * count, 0);
   }
   memset(&retslot, 0, sizeof(retslot));
 
@@ -2370,7 +2369,6 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
         : ffi_prep_cif(&cif, FFI_DEFAULT_ABI, (unsigned)ntotal, rtype, atypes);
       if (st != FFI_OK) {
         ft_free_all(allocs);
-        if (!stack_arrays) { free(atypes); free(slots); free(avalue); }
         luaL_error(L, "ffi: libffi cannot prepare a call to '%s'",
                    ffi_type_repr(S, ft));
       }
@@ -2400,9 +2398,11 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     int saved_errno = errno;
     ft_free_all(allocs);
     if (!stack_arrays) {
-      free(atypes);
-      free(slots);
-      free(avalue);
+      /* Drop the three anchored userdata; scalar/aggregate results, if
+      ** any, sit above them and shift down. */
+      lua_remove(L, heap_base);
+      lua_remove(L, heap_base);
+      lua_remove(L, heap_base);
     }
     errno = saved_errno;	/* ffi.errno must see the callee's errno */
   }

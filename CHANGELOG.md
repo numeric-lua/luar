@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Large `ffi` calls (> 8 arguments) now anchor their argument arrays as Lua
+  userdata instead of `malloc`, so a conversion error longjmp cannot leak
+  the arrays and the GC reclaims them with the stack.
+
 - `jit.on`/`jit.off` reject non-function arguments and `jit.flush` rejects
   anything that is neither a number nor a function, matching LuaJIT's
   acceptance; previously the arguments were ignored.  A function argument is
@@ -49,6 +53,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   hint instead of only the raw field-offset mismatch.
 
 ### Tests
+
+- `tests/ffi/447_ffi_call_struct_heap.lua` covers 9/16-argument heap calls
+  returning structs, repeats and recovery after a conversion error.
 
 - `tests/ffi/446_ffi_call_size_boundaries.lua` covers zero-, eight-, nine-
   and sixteen-argument fixed calls and repeated large calls.

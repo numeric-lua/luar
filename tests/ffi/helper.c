@@ -684,3 +684,19 @@ int helper_sum16 (int a, int b, int c, int d, int e, int f, int g, int h,
                   int i, int j, int k, int l, int m, int n, int o, int p) {
   return a + b + c + d + e + f + g + h + i + j + k + l + m + n + o + p;
 }
+
+struct FfiPairHeap { int a; int b; };
+
+struct FfiPairHeap helper_pair9 (int a, int b, int c, int d, int e, int f,
+                                 int g, int h, int i) {
+  struct FfiPairHeap p = { a + i, b + h + c + d + e + f + g };
+  return p;
+}
+
+struct FfiPairHeap helper_pair16 (int a, int b, int c, int d, int e, int f, int g,
+                           int h, int i, int j, int k, int l, int m, int n,
+                           int o, int p) {
+  struct FfiPairHeap r = { a + p,
+    b + c + d + e + f + g + h + i + j + k + l + m + n + o };
+  return r;
+}
