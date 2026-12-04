@@ -37,17 +37,52 @@ H.eq(tonumber(array[0]), -1)
 H.eq(tonumber(array[1]), 0)
 H.eq(tonumber(array[2]), 5)
 
--- The J4 enum array read only traces unsigned enums; signed ones must fall
--- back to the interpreter with the same values.
+-- Signed enum array reads keep the cdata intrinsic: the trace helper now
+-- sign-extends according to the enum's C signedness.
 if jit and jit.status() ~= false then
-  jit.opt.start("ir=1")
-  local sum = 0
-  for _ = 1, 50 do
-    for index = 0, 2 do
-      sum = sum + tonumber(array[index])
-    end
+  jit.opt.start("ir=0", "tint=1")
+  local function total (a, n)
+    local s = 0
+    for index = 0, n - 1 do s = s + a[index] end
+    return s
   end
-  H.eq(sum, 50 * 4)
+  local big = ffi.new("enum Neg[300]")
+  local expected = 0
+  for index = 0, 299 do
+    local value = (index % 3 == 0) and -1 or ((index % 3 == 1) and 0 or 5)
+    big[index] = value
+    expected = expected + value
+  end
+  jit.flush()
+  jit.off()
+  local want = total(big, 300)
+  H.eq(want, expected)
+  jit.flush()
+  jit.on()
+  local before = jit.stats().tint_hits
+  local got = total(big, 300)
+  H.eq(got, want)
+  H.check(jit.stats().tint_hits - before > 0,
+          "signed enum sum must use a cdata intrinsic")
+
+  local function fill (a, n, value)
+    for index = 0, n - 1 do a[index] = value end
+  end
+  for _, value in ipairs({-1, 4294967295, 7, -8}) do
+    local stored = tonumber(ffi.new("enum Neg", value))
+    jit.flush()
+    jit.off()
+    local reference = ffi.new("enum Neg[300]")
+    fill(reference, 300, value)
+    local want = total(reference, 300)
+    H.eq(want, stored * 300)
+    jit.flush()
+    jit.on()
+    local traced = ffi.new("enum Neg[300]")
+    fill(traced, 300, value)
+    H.eq(total(traced, 300), want, "signed enum fill " .. tostring(value))
+  end
+  jit.flush()
 end
 
 H.raises(function () return ffi.new("enum Neg", "x") end, "convert")

@@ -87,9 +87,8 @@ int luar_ffi_trace_array_kind (TValue *tv) {
   if (elem->kind == CT_INT &&
       (elem->size == 1 || elem->size == 2 || elem->size == 4))
     return 1;
-  /* Only unsigned enums keep the straightforward 32-bit load; signed enum
-  ** elements fall back to the interpreter where sign extension happens. */
-  if (elem->kind == CT_ENUM && elem->size == 4 && elem->is_unsigned)
+  /* Enum elements load through the signedness recorded by the parser. */
+  if (elem->kind == CT_ENUM && elem->size == 4)
     return 1;
   if (elem->kind == CT_FLOAT &&
       (elem->size == 4 || elem->size == 8))
@@ -178,8 +177,7 @@ int luar_ffi_trace_sum_array (TValue *arrv, TValue *it, TValue *ct,
     is_unsigned = elem->is_unsigned;
   }
   else if (elem->kind == CT_ENUM && elem->size == 4) {
-    /* Enums are exposed through the unsigned 32-bit numeric view. */
-    is_unsigned = 1;
+    is_unsigned = elem->is_unsigned;
   }
   else if (elem->kind == CT_FLOAT &&
            (elem->size == 4 || elem->size == 8)) {
@@ -476,7 +474,7 @@ static int ffi_view_init_ex (TValue *tv, FfiView *v, int allow64) {
   }
   else if (elem->kind == CT_ENUM && elem->size == 4) {
     v->isflt = 0;
-    v->is_unsigned = 1;   /* enum reads use the unsigned 32-bit view */
+    v->is_unsigned = elem->is_unsigned;
   }
   else if (elem->kind == CT_BOOL && allow64) {
     /* A _Bool read yields a Lua boolean, not a number, so only a pure

@@ -419,7 +419,9 @@ and LuaJIT: an enum with a negative enumerator is signed, while an enum whose
 enumerators are all non-negative is unsigned.  A signed enum holding -1
 prints and converts as -1; an unsigned enum holding 0xffffffff converts as
 4294967295.  `tonumber`, casts, arithmetic, comparisons, struct enum fields
-and array elements all use the same rule.  Conversion to `_Bool` is the C
+and array elements all use the same rule.  The J2/J4 cdata array intrinsics
+sign-extend signed enums and zero-extend unsigned ones, and their stores
+convert with the same rule.  Conversion to `_Bool` is the C
 scalar rule, not a truncation:
 every non-zero scalar (including a fractional, infinite or NaN float, and a
 non-NULL pointer) becomes 1, and zero or a NULL pointer becomes 0.  `_Bool`

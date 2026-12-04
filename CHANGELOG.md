@@ -6,6 +6,14 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Performance
+
+- signed enum arrays now use the J2/J4 cdata intrinsics: the trace helpers
+  sign-extend according to the enum's C signedness instead of falling back to
+  the interpreter, and the store conversion follows the same flag.
+  `ffi/407_enum_signedness` checks the hot sum, the intrinsic hits and fills
+  with -1/0xffffffff/positive/negative values.
+
 ### Fixed
 
 - rejecting a packed aggregate with floating members by value now terminates
