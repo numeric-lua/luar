@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/454_ffi_scalar_cache_args.lua` covers one-argument scalar-cache
+  conversions for int8/int64/uint32/double and recovery after an error.
+
 - `tests/ffi/453_ffi_call_cdata_args.lua` covers int64/uint64/bool/int8
   cdata arguments at the 8/9/16-argument call boundaries.
 
