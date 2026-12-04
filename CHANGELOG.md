@@ -6,6 +6,20 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.299.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/479_ffi_copy.lua` and the `copy_matrix` differential case
+  cover `ffi.copy` between arrays, strings and cdata pointers: explicit and
+  implicit lengths (the implicit string length includes the trailing NUL),
+  copies into interior destinations and disjoint ranges of one buffer
+  without any overlapping source/destination ranges, zero-length copies,
+  `ffi.sizeof` lengths for typed arrays, and the error paths for
+  missing/negative/out-of-bounds lengths, non-cdata sources and
+  destinations, scalar cdata and NULL pointers (54/54 with both reference
+  LuaJIT builds).
+
 ## [0.298.0] — 2026-12-04
 
 ### Tests
