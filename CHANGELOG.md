@@ -6,6 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.288.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/468_ffi_string_copy_edges.lua` and the `string_copy_edges`
+  differential case cover `ffi.copy`'s implicit string length (including the
+  terminating NUL), `ffi.fill`'s default zero byte, zero-length copy/fill
+  no-ops, zero-length `ffi.string` on interior pointers, a size-0 array,
+  explicit cdata copies, and the non-cdata and missing-length error paths
+  (43/43 with both reference LuaJIT builds).
+
 ## [0.287.0] — 2026-12-04
 
 ### Tests
