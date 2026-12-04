@@ -20,6 +20,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2294,14 +2295,22 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     stack_arrays = 1;
   }
   else {
-    /* Anchor the heap arrays as Lua userdata: a conversion error longjmps
-    ** past this frame, and the GC then reclaims them with the stack. */
+    /* Anchor the heap arrays as one Lua userdata: a conversion error
+    ** longjmps past this frame, and the GC then reclaims it with the stack.
+    ** The unions keep every sub-array naturally aligned. */
     size_t count = (size_t)(ntotal > 0 ? ntotal : 1);
-    heap_base = lua_gettop(L) + 1;
-    atypes = (ffi_type **)lua_newuserdatauv(L,
-                                            sizeof(ffi_type *) * count, 0);
-    slots = (ArgSlot *)lua_newuserdatauv(L, sizeof(ArgSlot) * count, 0);
-    avalue = (void **)lua_newuserdatauv(L, sizeof(void *) * count, 0);
+    size_t align = offsetof(struct { char c; ArgSlot a; }, a);
+    size_t bytes = sizeof(ffi_type *) * count + align +
+                   sizeof(ArgSlot) * count + sizeof(void *) * count;
+    uintptr_t p = (uintptr_t)lua_newuserdatauv(L, bytes, 0);
+    heap_base = lua_gettop(L);
+    p = (p + align - 1) / align * align;
+    atypes = (ffi_type **)p;
+    p += sizeof(ffi_type *) * count;
+    p = (p + align - 1) / align * align;
+    slots = (ArgSlot *)p;
+    p += sizeof(ArgSlot) * count;
+    avalue = (void **)p;
   }
   memset(&retslot, 0, sizeof(retslot));
 
@@ -2398,10 +2407,8 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
     int saved_errno = errno;
     ft_free_all(allocs);
     if (!stack_arrays) {
-      /* Drop the three anchored userdata; scalar/aggregate results, if
-      ** any, sit above them and shift down. */
-      lua_remove(L, heap_base);
-      lua_remove(L, heap_base);
+      /* Drop the anchored array; scalar/aggregate results, if any, sit
+      ** above it and shift down. */
       lua_remove(L, heap_base);
     }
     errno = saved_errno;	/* ffi.errno must see the callee's errno */

@@ -383,6 +383,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- Large `ffi` calls anchor their argument arrays in one aligned Lua
+  userdata instead of three separate allocations.
+
 - Skip the temporary userdata allocation for strided
   `array_string`/`array_cstring` results up to 256 bytes by using a stack
   buffer, falling back for larger results.
