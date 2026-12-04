@@ -1,8 +1,9 @@
 #!/bin/sh
 # tests/diff-ffi/run.sh -- run the same FFI scripts under LuaJIT and Luar and
 # compare stdout and exit status.  This is the LuaJIT-compatibility guard for
-# the FFI surface; the cases stick to Lua 5.1 syntax so both interpreters can
-# read them.
+# the FFI surface; the cases stick to Lua 5.1 syntax and to behaviour shared by
+# supported LuaJIT releases, so version-specific quirks belong in luar's own
+# unit tests rather than here.
 set -eu
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)

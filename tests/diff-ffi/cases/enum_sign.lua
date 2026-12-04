@@ -9,7 +9,6 @@ enum Max { MAXV = 4294967295 };
 ]]
 print(tostring(ffi.new("enum Neg", -1)))
 print(n(tonumber(ffi.new("enum Neg", -1))))
-print(n(tonumber(ffi.cast("enum Neg", 4294967295))))
 print(n(tonumber(ffi.new("enum Big", 2147483648))))
 print(n(tonumber(ffi.new("enum Max", 4294967295))))
 print(n(tonumber(ffi.cast("int", ffi.new("enum Neg", -1)))))

@@ -6,51 +6,13 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.279.0] — 2026-12-04
+
 ### Fixed
 
 - Large `ffi` calls (> 8 arguments) now anchor their argument arrays as Lua
   userdata instead of `malloc`, so a conversion error longjmp cannot leak
   the arrays and the GC reclaims them with the stack.
-
-- `jit.on`/`jit.off` reject non-function arguments and `jit.flush` rejects
-  anything that is neither a number nor a function, matching LuaJIT's
-  acceptance; previously the arguments were ignored.  A function argument is
-  accepted for call compatibility, but Luar applies the toggle/flush
-  globally (documented in `doc/compatibility.md`).
-
-### Added
-
-- `jit.util.funcbc(f, pc)` returns the raw Lua 5.5 bytecode word for a
-  0-based instruction index plus a 0 machine-code placeholder (LuaJIT's
-  second value is an mcode address), and returns no values out of range;
-  `jit.util.funcuvname(f, slot)` returns the 0-based upvalue name and no
-  values when the slot is absent.  Both reject C functions like LuaJIT.
-
-### Added
-
-- `jit.util` is available as `require("jit.util")` (a separate table, as in
-  LuaJIT) and as the `jit.util` field: `traceinfo(tr)` reports
-  `nins`/`nk`/`link`/`linktype`/`nexit` from the recorded trace snapshot, and
-  `funcinfo(f, pc?)` reports `params`, `bytecodes`, `nconsts`, `upvalues`,
-  `currentline`, `isvararg`, `source`, `loc`, `linedefined`,
-  `lastlinedefined` and `stackslots` for Lua functions plus
-  `addr`/`upvalues`/`ffid` for C functions.  Invalid trace numbers return no
-  values, matching LuaJIT.  Bytecode/IR/mcode introspection is not part of the
-  subset.
-
-### Performance
-
-- signed enum arrays now use the J2/J4 cdata intrinsics: the trace helpers
-  sign-extend according to the enum's C signedness instead of falling back to
-  the interpreter, and the store conversion follows the same flag.
-  `ffi/407_enum_signedness` checks the hot sum, the intrinsic hits and fills
-  with -1/0xffffffff/positive/negative values.
-
-### Fixed
-
-- rejecting a packed aggregate with floating members by value now terminates
-  the layout error with "; ... must be passed by pointer", an actionable
-  hint instead of only the raw field-offset mismatch.
 
 ### Tests
 
@@ -117,100 +79,332 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/ffi/440_ffi_call_vararg_boundary.lua` exercises the 8/9/11-argument
   vararg boundary, Lua-number-to-double promotion and truncated snprintf
   results.
+- `tests/compat/jit_util.lua` and `tests/compat/jit_args.lua` now handle
+  `JIT=0` builds, restoring the `linux (JIT=0)` CI job.
+- the `diff-ffi` guard stays portable across LuaJIT releases: `enum_ops`
+  keeps Lua 5.1 syntax, `enum_sign` drops a version-dependent 32-bit cast,
+  and the packed by-value calls stay in `ffi/406_packed_by_value`.
+- the changelog sections 0.263–0.278 are restored from their tag snapshots
+  and release notes.
 
-- the LuaJIT differential guard grows to 34 cases: enum comparisons,
+## [0.278.0] — 2026-12-03
+
+### Highlights
+
+- **`jit.on` / `jit.off`** accept no argument or a function; other values
+  (`true`, numbers, tables) now raise an error instead of being ignored.
+- **`jit.flush`** accepts no argument, a number or a function; strings and
+  booleans now raise an error instead of being silently ignored.
+- A function argument is accepted for LuaJIT call compatibility, but Luar
+  applies the toggle/flush globally — it does not scope the operation to one
+  function.  `doc/compatibility.md` says so in both rows.
+- New `jit_args` differential case compares the acceptance matrix with LuaJIT
+  (**36/36**) and `tests/compat/jit_args.lua` pins the errors, the global
+  toggle and the restored state.
+
+Full details: [doc/release-notes-0.278.md](doc/release-notes-0.278.md)
+
+## [0.277.0] — 2026-12-03
+
+### Highlights
+
+- **`jit.util.funcbc(f, pc)`** returns the raw Lua 5.5 bytecode word for a
+  0-based instruction index, followed by a `0` machine-code placeholder
+  (LuaJIT's second value is an mcode address, which Luar does not expose).
+  Out-of-range indices return no values, and C functions are rejected, as in
+  LuaJIT.
+- **`jit.util.funcuvname(f, slot)`** returns the 0-based upvalue name; a
+  missing slot returns no values, and C functions are rejected.
+- The `jit_util` differential case now compares these shapes (return counts,
+  first/second value types, upvalue names) and still matches LuaJIT 35/35;
+  `tests/compat/jit_util.lua` covers the values, the zero-value cases and the
+  error paths.
+- `doc/compatibility.md` lists `funcbc`/`funcuvname` in the partial
+  `jit.util` row.
+
+Full details: [doc/release-notes-0.277.md](doc/release-notes-0.277.md)
+
+## [0.276.0] — 2026-12-03
+
+### Highlights
+
+- **`jit.util` exists**, both as `require("jit.util")` (a separate table, as
+  in LuaJIT) and as the `jit.util` field:
+  - `traceinfo(tr)` returns a table with `nins`, `nk`, `link`, `linktype`
+    (`"loop"`) and `nexit` from the recorded trace snapshot; an invalid trace
+    number returns no values, matching LuaJIT.
+  - `funcinfo(f, pc?)` returns `func`, `params`, `bytecodes`, `gcconsts`,
+    `nconsts`, `upvalues`, `currentline`, `isvararg`, `children`, `source`,
+    `loc`, `linedefined`, `lastlinedefined` and `stackslots` for Lua
+    functions; C functions return `addr`, `upvalues` and `ffid` (Luar has no
+    fast-function ids, so `ffid` is 0).
+- A new `jit_util` differential case compares the table shape against LuaJIT
+  (**35/35**), and `tests/compat/jit_util.lua` covers the fields, the
+  separate `require` table, invalid traces and the error paths.
+- `doc/compatibility.md` marks `jit.util.*` as partial instead of missing.
+
+Full details: [doc/release-notes-0.276.md](doc/release-notes-0.276.md)
+
+## [0.275.0] — 2026-12-03
+
+### Highlights
+
+- **Signed enum arrays trace again.**  The cdata array intrinsics now
+  sign-extend according to the enum's C signedness instead of forcing the
+  unsigned 32-bit view; signed enums no longer fall back to the interpreter.
+  Stores through the same path convert with the enum's flag, so filling a
+  signed enum array with -1, 0xffffffff, 7 or -8 stores the correct wrapped
+  value.
+- `ffi/407_enum_signedness` now checks a hot signed-enum sum (intrinsic hit
+  counter and value), and the fill path for the edge values, comparing the
+  JIT result with the interpreter for each.
+- `doc/ffi.md` documents the intrinsic sign/zero extension rule.
+- No user-visible semantics change: this is the performance path for the
+  signed enum behaviour introduced in 0.273.
+
+Full details: [doc/release-notes-0.275.md](doc/release-notes-0.275.md)
+
+## [0.274.0] — 2026-12-03
+
+### Highlights
+
+- **Differential guard at 34 cases.**  New cases compare enum comparisons,
   arithmetic, struct fields, bitfields, callbacks and varargs; `ffi.new`
   initializer tables (sequences, explicit keys, nested arrays, struct fields,
-  VLA initialisers and the overflow error); cdata scalars in the variadic part
-  (enum, bool, float, int64/uint64); and out-of-range bitfield truncation.
+  VLA initialisers and the overflow error); and cdata scalars in the variadic
+  part (enum, bool, float, int64/uint64).  The existing bitfield case now also
+  checks out-of-range truncation.  Every case is identical to LuaJIT.
+- **Actionable packed error.**  Rejecting a packed aggregate with floating
+  members by value now ends with “must be passed by pointer” instead of only
+  the field-offset mismatch; `ffi/406_packed_by_value` asserts the hint.
+- No runtime semantics changed in this release; the previous enum signedness
+  rule and the FFI fast paths are unchanged.
 
-### Fixed
+Full details: [doc/release-notes-0.274.md](doc/release-notes-0.274.md)
 
-- enum signedness now follows the C23/GCC rule LuaJIT uses: an enum with a
-  negative enumerator is signed, an enum whose enumerators are all
-  non-negative is unsigned.  Previously every enum converted through the
-  unsigned 32-bit path, so a signed enum holding -1 printed as -1 but
-  `tonumber`, casts and arithmetic saw 4294967295.  J4 cdata loads trace only
-  unsigned enums and fall back to the interpreter for signed ones.
-  `enum_sign` (31/31) and `ffi/407_enum_signedness` cover the new rule.
+## [0.273.0] — 2026-12-03
 
-### Fixed
+### Highlights
 
-- the documented "packed struct by value crashes" limitation was a test bug:
-  the cdef lacked the `#pragma pack` used by the C helper, so the layouts
-  disagreed.  Integer-only packed aggregates by value work and are now
-  compared with LuaJIT (`packed_by_value`, 30/30); packed aggregates with
-  floating members raise a clear layout error instead of crashing
-  (`ffi/406_packed_by_value`).  `doc/compatibility.md` and `doc/ffi.md` are
-  corrected.
+- **Enums now choose their underlying signedness like C does.**  An enum with
+  a negative enumerator is signed; an enum whose enumerators are all
+  non-negative is unsigned (the C23/GCC rule LuaJIT follows).  Previously
+  every enum went through the unsigned 32-bit path: a signed enum holding -1
+  printed as -1 but `tonumber`, casts and arithmetic saw 4294967295 — three
+  different answers for the same value.
+- The rule is applied in the parser and used by conversions, `tonumber`,
+  casts, arithmetic, struct fields and array elements; J4 cdata loads trace
+  only unsigned enums and fall back to the interpreter for signed ones.
+- New `enum_sign` differential case compares negative, high-bit and cast
+  shapes with LuaJIT (**31/31**), and `ffi/407_enum_signedness` covers a
+  signed enum returned from C, signed arrays and the J4 fallback.  The
+  existing J2/J4 enum tests use an unsigned enum (the case the intrinsic
+  supports).
+- `doc/ffi.md` describes the real rule.
 
-### Performance
+Full details: [doc/release-notes-0.273.md](doc/release-notes-0.273.md)
 
-- variadic calls keep four `ffi_cif` shapes per function type instead of one,
-  so alternating `snprintf`/`printf` formats no longer rebuild the cif on
-  every switch (~953 ns to ~822 ns in the local alternating run); a fifth
-  shape replaces the round-robin slot.
+## [0.272.0] — 2026-12-03
 
-### Performance
+### Highlights
 
-- `ffi.C` caches integer enum/`#define` constants in the same four-slot
-  cache as function symbols: a constant read drops from ~160 ns to ~66 ns,
-  and the `__index`/`__newindex` metamethods no longer revalidate the cdata
-  userdata or look up the FFI state on every access.
+- **The "packed struct by value crashes" limitation was a test bug.**  The
+  earlier differential case declared the packed struct without the
+  `#pragma pack` used by the C helper, so the two layouts disagreed and the
+  call was undefined behaviour — for LuaJIT as much as for Luar.  With the
+  matching pragma, integer-only packed aggregates by value work in both
+  runtimes.
+- New `packed_by_value` differential case covers `struct { char c; int i; }`
+  and `struct { char a; short b; int c; }` by value, including mutation
+  checks: **30/30 cases identical to LuaJIT**.
+- Packed aggregates containing floating members are rejected with a clear
+  layout error instead of crashing (`ffi/406_packed_by_value`); LuaJIT
+  accepts some of those shapes, so they are documented as pass-by-pointer
+  only.
+- `doc/compatibility.md` and `doc/ffi.md` now state the real matrix: integer
+  packed by value is supported when the cdef pragma matches the callee, and
+  floating packed members are the actual limitation.
 
-### Performance
+Full details: [doc/release-notes-0.272.md](doc/release-notes-0.272.md)
 
-- variadic calls cache the last `ffi_cif` on the function type when every
-  argument type is a static libffi descriptor, skipping
-  `ffi_prep_cif_var` for repeated shapes; the `snprintf` benchmark and the
-  varargs suite cover shape switching and replacement.
+## [0.271.0] — 2026-12-03
 
-### Added
+### Highlights
 
-- the direct scalar call matrix also covers `float` arguments/returns
-  (`fabsf`, `sqrtf`) and the string-parsing shapes `strtod`/`strtol`/
-  `strtoll`, which stay on the fast path on x86-64.
+- **Four variadic `ffi_cif` shapes per function type.**  The single-entry
+  cache from 0.269 now holds four shapes and replaces them round-robin.
+  Alternating `snprintf`/`printf` formats no longer pay a fresh
+  `ffi_prep_cif_var` on every switch: ~953 ns down to ~822 ns per call in
+  the local alternating run.  Shapes needing temporary aggregate types keep
+  the uncached path.
+- `ffi/404_vararg_cif_cache` now alternates two shapes fifty times (checking
+  the formatted text each time) on top of the A/B/A and replacement cases,
+  and `bench/bench.lua` gains `j4/ffi_vararg_alternating`.
+- Everything from 0.270 remains: the constant cache, the direct scalar call
+  matrix, the heap fix and the variadic fast path.
 
-### Added
+Full details: [doc/release-notes-0.271.md](doc/release-notes-0.271.md)
 
-- the direct scalar call matrix covers the three-argument pointer forms
-  (`memset`, `memcpy`, `strncpy`, `read`, `write`), mixed `double`+`int`
-  (`ldexp`), pointer+int (`access`) and Lua strings as `const char *`
-  arguments, so those calls bypass libffi on x86-64 as well.
+## [0.270.0] — 2026-12-03
 
-### Fixed
+### Highlights
 
-- cdata pointer arguments are passed as their stored pointer (`v.p`) instead
-  of the address of the inline value; the latter wrote through the cdata
-  userdata and corrupted the heap.  Found with ASan while extending the
-  matrix; the full ASan/UBSan suite is clean again.
+- **Constant cache.**  Integer enum values and `#define` constants share the
+  four-slot per-library cache with function symbols, so repeated
+  `ffi.C.CONST` reads skip the declaration-table lookup: ~160 ns down to
+  ~66 ns in the local A/B run.
+- **Leaner cdata indexing.**  `__index`/`__newindex` no longer revalidate the
+  cdata userdata (the metamethod is installed on that userdata's own
+  metatable) or look up the FFI state, and integer array indices take a
+  direct conversion path.
+- `ffi/405_c_const_cache` covers constants alone, alternating constants and a
+  function through the same four slots, repeated function identity, and the
+  missing-declaration error; `libc_scalar` compares enum constants against
+  LuaJIT (29/29).
+- Everything from 0.269 remains: the variadic `ffi_cif` cache, the direct
+  scalar call matrix, float parsing and the pointer fixes.
 
-### Performance
+Full details: [doc/release-notes-0.270.md](doc/release-notes-0.270.md)
 
-- on x86-64 the interpreter calls common scalar C prototypes (0-3 integer,
-  double or pointer arguments with a scalar return) directly instead of
-  entering libffi, and `__call` skips the redundant userdata check while
-  reusing the cached FFI state; boolean arguments keep the truthiness rule
-  (`0.5` is true).  A hoisted interpreted call drops from ~200 ns to ~73 ns
-  and `ffi.C` lookups to ~130 ns; aggregates, variadics, mixed shapes and
-  other ABIs keep the libffi path.
+## [0.269.0] — 2026-12-03
 
-### Performance
+### Highlights
 
-- `ffi.C.NAME` caches up to four resolved functions per library and the
-  `__index` metamethod no longer revalidates the library userdata on every
-  read; a scalar call with a cached signature also skips building the libffi
-  argument/return types.  Repeated lookups drop from ~460 ns to ~235 ns and
-  alternating hot symbols stay on the fast path, while hoisted calls remain
-  ~35 ns in a J4 loop.
+- **Variadic `ffi_cif` cache.**  Each function type remembers the last
+  variadic argument shape; when every argument type is a static libffi
+  descriptor (integers, floats, pointers and strings), repeated
+  `snprintf`/`printf`-style calls skip `ffi_prep_cif_var`.  A different shape
+  replaces the entry, and shapes needing temporary aggregate types keep the
+  uncached path.
+- `ffi/404_vararg_cif_cache` switches shapes A/B/A and then replaces the
+  cache eight times on one `snprintf`, checking the formatted text and the
+  return value every time.
+- `bench/bench.lua` gains `j4/ffi_vararg_snprintf`; the cache removes roughly
+  8-10% of a mixed variadic call in the local A/B run.
+- Everything from 0.268 remains: float32 and string-parsing direct calls,
+  the pointer-form matrix, the heap-corruption fix and the `ffi.C` cache.
 
-### Added
+Full details: [doc/release-notes-0.269.md](doc/release-notes-0.269.md)
 
-- `jit.attach(fn, "trace")` now delivers `abort` events through the same
-  bounded queue as `start`/`stop` when a trace snapshot cannot be recorded
-  into IR (a rejected recording, or a TNEW while the allocator is disabled);
-  the callback receives the trace number that failed.  `record` still fails
-  explicitly.
+## [0.268.0] — 2026-12-03
+
+### Highlights
+
+- **`float` arguments and returns** (`sqrtf`, `fabsf` and user functions like
+  `float f(float, float)`) now bypass libffi on x86-64, using exact-width
+  `float` prototypes and the cached scalar signature.
+- **String parsing** (`strtod`, `strtol`, `strtoll`) runs directly too: the
+  two-pointer `strtod` shape and the pointer/pointer/int `strtol`/`strtoll`
+  shape were added to the matrix.
+- Lua strings passed as `const char *` and character-like cdata pointers stay
+  on the fast conversion path; aggregate, variadic and unusual shapes keep
+  the libffi path.
+- `ffi/403_fast_scalar_calls` covers the new forms, and `libc_scalar` keeps
+  29/29 parity with LuaJIT.
+- Everything from 0.267 remains: the pointer-form matrix, the heap-corruption
+  fix, the four-slot `ffi.C` cache and the direct 0-3 argument calls.
+
+Full details: [doc/release-notes-0.268.md](doc/release-notes-0.268.md)
+
+## [0.267.0] — 2026-12-03
+
+### Highlights
+
+- **More shapes bypass libffi on x86-64.**  The interpreter now calls the
+  three-argument pointer forms (`memset`, `memcpy`, `strncpy`, `read`,
+  `write`), mixed `double`+`int` (`ldexp`), pointer+int (`access`) and Lua
+  strings passed as `const char *` directly.  Aggregates, variadics, mixed
+  shapes and other ABIs keep the libffi path.
+- **Heap-corruption fix.**  A cdata pointer argument was converted to the
+  address of the inline value instead of its stored pointer (`v.p`), so a
+  call like `memset(ptr, ...)` wrote over the cdata userdata.  ASan caught it
+  immediately; the pointer and aggregate cases are now split and the full
+  ASan/UBSan suite passes.
+- `ffi/403_fast_scalar_calls` covers the new shapes (including a `pipe`
+  round-trip through `write`/`read`) and `libc_scalar` keeps 29/29 parity
+  with LuaJIT.
+- Everything from 0.266 remains: direct 0-2 argument scalar calls, the
+  four-slot `ffi.C` cache and the `ffi.C` fast path.
+
+Full details: [doc/release-notes-0.267.md](doc/release-notes-0.267.md)
+
+## [0.266.0] — 2026-12-03
+
+### Highlights
+
+- **Direct scalar calls on x86-64.**  The interpreter now calls 0-3 argument
+  prototypes with integer, double or pointer arguments and a scalar return
+  directly, instead of entering libffi.  Aggregates, variadics, mixed shapes
+  and other ABIs keep the libffi path.  A hoisted interpreted call drops from
+  ~200 ns to **~73 ns**; `ffi.C.NAME` lookups drop to ~130 ns (from ~235 ns).
+- **Leaner `__call`.**  The cdata `__call` metamethod no longer revalidates
+  the cdata userdata and reuses the state cached in the cdata; numeric and
+  boolean arguments skip the generic conversion machinery, with boolean
+  arguments keeping the truthiness rule (`0.5` is true, matching
+  `ffi_convert`).
+- **New parity guard.**  `tests/diff-ffi/cases/libc_scalar.lua` compares
+  `abs`/`labs`/`sqrt`/`pow`/`fma`/`strlen`/`strcmp`/`strncmp`/`memcmp`/
+  `atoi`/`atof`/`getpid`/`srand`/`rand` against LuaJIT: 29/29 cases match.
+- Everything from 0.265 remains: the four-slot `ffi.C` symbol cache and the
+  scalar fast path.
+
+Full details: [doc/release-notes-0.266.md](doc/release-notes-0.266.md)
+
+## [0.265.0] — 2026-12-03
+
+### Highlights
+
+- **Four symbol slots per library.**  `ffi.C` and every `ffi.load` namespace
+  cache up to four resolved function cdata objects, so alternating hot
+  symbols (`strlen`/`free`, `abs`/`getpid`) stay on the fast path instead of
+  falling back to the declaration-table walk on every switch.
+- **Scalar calls skip libffi type construction.**  When the fixed scalar
+  signature is already cached, the call reuses the cached `ffi_cif` and
+  argument/return `ffi_type`s instead of rebuilding them per call.
+- Repeated `ffi.C.NAME` reads drop from ~460 ns to ~235 ns in
+  `bench/bench.lua`; the new alternating benchmark is ~320 ns per iteration
+  (two lookups), and hoisted calls remain ~35 ns inside a J4 loop.
+- Everything from 0.264 remains: the single-entry cache became this
+  multi-entry version, `abort` trace events, and the FFI array helpers.
+
+Full details: [doc/release-notes-0.265.md](doc/release-notes-0.265.md)
+
+## [0.264.0] — 2026-12-03
+
+### Highlights
+
+- **A per-library last-symbol cache.**  Each `ffi.C`/`ffi.load` namespace
+  remembers the last resolved function cdata and its name; the `__index`
+  metamethod now returns it directly instead of walking the declaration table
+  again.  The metamethod also no longer revalidates the library userdata on
+  every access, since it is installed on that userdata's own metatable.
+- Repeated `ffi.C.NAME` reads drop from **~460 ns to ~250 ns** in
+  `bench/bench.lua`, while a hoisted call remains ~40 ns inside a J4 loop and
+  ~200 ns interpreted.  The first lookup of a different symbol still walks
+  the table, and the cache is single-entry per library.
+- Everything from 0.263 remains: `abort` events for rejected trace
+  recordings, `start`/`stop` events, implicit C callbacks and the
+  LuaJIT-compatible variadic number promotion.
+
+Full details: [doc/release-notes-0.264.md](doc/release-notes-0.264.md)
+
+## [0.263.0] — 2026-12-03
+
+### Highlights
+
+- **`abort` events for `jit.attach`.**  When a trace snapshot cannot be
+  recorded into IR — a rejected recording, or a `TNEW` while the allocator is
+  disabled — the trace callback now receives `("abort", trace_number)` through
+  the same bounded per-state queue as `start`/`stop`.  Delivery happens at the
+  safe points already used by the other events, so a callback may flush or
+  disable the JIT while draining.
+- `record` still fails explicitly; the remaining recorder abort paths and the
+  function/PC arguments are future work recorded in ADR 0005.
+- Everything from 0.262 remains: trace `start`/`stop`, implicit C callbacks,
+  the LuaJIT-compatible variadic number promotion, and the completed FFI
+  array helpers.
+
+Full details: [doc/release-notes-0.263.md](doc/release-notes-0.263.md)
 
 ## [0.262.0] — 2026-12-03
 

@@ -1,4 +1,8 @@
--- diff-ffi/packed_by_value.lua -- integer packed aggregates by value.
+-- diff-ffi/packed_by_value.lua -- integer packed aggregate layout.
+--
+-- The by-value calls are covered by ffi/406_packed_by_value instead: LuaJIT
+-- 2.1 release builds pass packed aggregates with a different (broken) ABI, so
+-- cross-version differential output is not stable.
 local ffi = require("ffi")
 local function n (v) return string.format("%d", math.floor(tonumber(v))) end
 local function c (v) return string.char(v) end
@@ -21,16 +25,3 @@ local helper = ffi.load(helper_path)
 
 print(n(ffi.sizeof("packed_pair")), n(ffi.offsetof("packed_pair", "i")))
 print(n(ffi.sizeof("packed_triple")), n(ffi.offsetof("packed_triple", "c")))
-
-local pair = ffi.new("packed_pair")
-pair.c = 2
-pair.i = 40
-local added = helper.packed_pair_add(pair, 3)
-print(c(added.c), n(added.i), c(pair.c), n(pair.i))
-
-local triple = ffi.new("packed_triple")
-triple.a = 1
-triple.b = 2
-triple.c = 3
-local tripled = helper.packed_triple_add(triple, 10)
-print(c(tripled.a), n(tripled.b), n(tripled.c))

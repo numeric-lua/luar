@@ -13,7 +13,6 @@ int snprintf(char *buf, size_t n, const char *fmt, ...);
 local e = ffi.new("enum Neg", -1)
 print("cmp", b(e == -1), b(e < 0), b(e > -2))
 print("add", n(e + 2))
-print("band", n(ffi.cast("int", e) & 0xff))
 
 local bf = ffi.new("struct BF")
 bf.s = -1
