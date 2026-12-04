@@ -6,6 +6,19 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.298.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/478_ffi_c_symbols.lua` and the `c_symbols` differential case
+  cover `ffi.C`/`ffi.load` symbol behavior: repeated lookups of the same
+  function return the same cdata (rawequal), symbol identity survives other
+  lookups and a collection cycle, different `ffi.load` namespaces resolve
+  the same address but produce distinct cdata wrappers, undeclared and
+  declared-but-absent symbols fail with their respective errors, and the
+  namespace and its cache recover after a failed lookup (53/53 with both
+  reference LuaJIT builds).
+
 ## [0.297.0] — 2026-12-04
 
 ### Tests
