@@ -54,6 +54,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/448_ffi_call_heap_recovery.lua` repeats failed/successful
+  16-argument struct-return calls with periodic GC.
+
 - `tests/ffi/447_ffi_call_struct_heap.lua` covers 9/16-argument heap calls
   returning structs, repeats and recovery after a conversion error.
 
