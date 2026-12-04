@@ -6,6 +6,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.287.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/467_ffi_new_convert.lua` and the `new_convert` differential case
+  cover `ffi.new` scalar conversion for `bool` (zero/nonzero and cdata-vs-Lua
+  boolean equality), fixed-width integer narrowing and wrap-around,
+  floating-point-to-integer truncation, `int64_t` values, table and
+  positional initializers (missing elements, bool arrays, nested arrays,
+  structs), and the conversion error paths (42/42 with both reference LuaJIT
+  builds).
+
 ## [0.286.0] — 2026-12-04
 
 ### Tests
