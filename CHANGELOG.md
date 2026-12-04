@@ -6,6 +6,15 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+## [0.284.0] — 2026-12-04
+
+### Tests
+
+- `tests/ffi/464_ffi_load_global.lua` and the `load_global` differential case
+  cover `ffi.load` with the `global` flag true and false, symbol calls through
+  each namespace and `ffi.C`, namespace identity, and the missing-library and
+  non-string-library error paths (39/39 with both reference LuaJIT builds).
+
 ## [0.283.0] — 2026-12-04
 
 ### Tests
