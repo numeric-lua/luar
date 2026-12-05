@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/473_ffi_layout_errors.lua` covers function/incomplete layouts,
+  missing offsetof fields and bitfield offset/width triples.
+
 - `tests/ffi/472_ffi_layout_attributes.lua` covers packed, aligned and union
   layouts plus packed array stride.
 
