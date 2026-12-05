@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/478_ffi_vla_ctype_call.lua` covers VLA constructors with zero
+  initialization, table values, broadcast, negative length and one element.
+
 - `tests/ffi/477_ffi_ctype_call.lua` covers calling typeof objects for structs,
   arrays and pointers plus an invalid initializer.
 
