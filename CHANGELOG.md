@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/481_ffi_vla_incomplete.lua` covers VLA sizeof errors without a
+  length, alignof, zero/positive lengths and negative rejection.
+
 - `tests/ffi/480_ffi_vla_layout.lua` covers sizeof/alignof for VLA types,
   zero/negative lengths and constructed VLA cdata.
 
