@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/482_ffi_typeof_value.lua` covers typeof on scalar/array/struct/
+  pointer cdata and rejects non-cdata values.
+
 - `tests/ffi/481_ffi_vla_incomplete.lua` covers VLA sizeof errors without a
   length, alignof, zero/positive lengths and negative rejection.
 
