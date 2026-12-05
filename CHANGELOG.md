@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/477_ffi_ctype_call.lua` covers calling typeof objects for structs,
+  arrays and pointers plus an invalid initializer.
+
 - `tests/ffi/476_ffi_typeof.lua` covers typeof for builtins, arrays, structs,
   typedefs and incomplete types.
 
