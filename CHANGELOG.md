@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/480_ffi_vla_layout.lua` covers sizeof/alignof for VLA types,
+  zero/negative lengths and constructed VLA cdata.
+
 - `tests/ffi/479_ffi_vla_ctype_errors.lua` covers short/oversized VLA
   initializers, zero length, string rejection and cdata elements.
 
