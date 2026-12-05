@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/461_ffi_load_failure.lua` covers failed/empty library loads,
+  repeated failures and later valid namespaces.
+
 - `tests/compat/milestone_300.lua` is a torch-free milestone check: the
   `0.300.0` version identity, the `require("jit")`/`require("jit.util")`
   surfaces, `require("table.new")`/`require("table.clear")`, and the FFI
