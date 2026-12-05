@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/471_ffi_alignof.lua` covers alignment of char/int/double,
+  pointers and mixed structs.
+
 - `tests/ffi/470_ffi_layout_helpers.lua` covers sizeof/alignof/offsetof for
   structs, arrays, pointers and unknown types.
 
