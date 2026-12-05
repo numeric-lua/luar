@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/475_ffi_istype.lua` covers istype for scalars, arrays, pointers,
+  const qualifiers and structs.
+
 - `tests/ffi/474_ffi_bitfield_layout.lua` covers bitfield tuples across
   fields, byte boundaries, packed structs and unions.
 
