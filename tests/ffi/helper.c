@@ -744,3 +744,8 @@ int *test_global_int_ptr (void) { return &test_global_int; }
 int *test_global_values_ptr (void) { return test_global_values; }
 
 const int helper_const_value = 77;
+
+const int helper_const_a = 11;
+const int helper_const_b = 22;
+const int helper_const_c = 33;
+const int helper_const_d = 44;

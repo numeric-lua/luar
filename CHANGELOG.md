@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/465_ffi_clib_cache_constants.lua` mixes four constants with a
+  function to cover cache eviction in both directions.
+
 - `tests/ffi/464_ffi_c_constant.lua` covers exported integer constants via a
   loaded namespace, repeats and cache interaction with functions.
 
