@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/472_ffi_layout_attributes.lua` covers packed, aligned and union
+  layouts plus packed array stride.
+
 - `tests/ffi/471_ffi_alignof.lua` covers alignment of char/int/double,
   pointers and mixed structs.
 
