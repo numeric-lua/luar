@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/474_ffi_bitfield_layout.lua` covers bitfield tuples across
+  fields, byte boundaries, packed structs and unions.
+
 - `tests/ffi/473_ffi_layout_errors.lua` covers function/incomplete layouts,
   missing offsetof fields and bitfield offset/width triples.
 
