@@ -742,3 +742,5 @@ void test_global_set_int (int v) { test_global_int = v; }
 int test_global_read_value (int i) { return test_global_values[i]; }
 int *test_global_int_ptr (void) { return &test_global_int; }
 int *test_global_values_ptr (void) { return test_global_values; }
+
+const int helper_const_value = 77;

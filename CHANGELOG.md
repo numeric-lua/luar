@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/464_ffi_c_constant.lua` covers exported integer constants via a
+  loaded namespace, repeats and cache interaction with functions.
+
 - `tests/ffi/463_ffi_c_late_cdef.lua` covers a symbol declared after a
   failed lookup, duplicate declarations and later unknown symbols.
 
