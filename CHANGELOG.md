@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/468_ffi_aggregate_variables.lua` covers exported array, struct and
+  pointer variables as live references, including writes in both directions.
+
 - `tests/ffi/467_ffi_variables.lua` covers exported variable reads, writes,
   C-side mutation, constants and repeated updates.
 

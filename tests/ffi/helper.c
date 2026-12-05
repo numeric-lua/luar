@@ -760,3 +760,9 @@ void helper_set_vars (int a, int b) {
   helper_var_value = a;
   helper_var_other = b;
 }
+
+int helper_array[3] = { 1, 2, 3 };
+struct Pair helper_pair_global = { 4, 5 };
+int *helper_ptr_global = &helper_array[1];
+int helper_array_get (int i) { return helper_array[i]; }
+void helper_array_set (int i, int v) { helper_array[i] = v; }
