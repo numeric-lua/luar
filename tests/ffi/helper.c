@@ -753,3 +753,10 @@ const int helper_const_d = 44;
 const unsigned int helper_const_u = 4000000000u;
 const long helper_const_l = -5;
 const double helper_const_f = 1.5;
+
+int helper_var_value = 1;
+int helper_var_other = 2;
+void helper_set_vars (int a, int b) {
+  helper_var_value = a;
+  helper_var_other = b;
+}

@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/467_ffi_variables.lua` covers exported variable reads, writes,
+  C-side mutation, constants and repeated updates.
+
 - `tests/ffi/466_ffi_clib_const_types.lua` covers unsigned int, long and
   double exported constants and their interaction with cache eviction.
 
