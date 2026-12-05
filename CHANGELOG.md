@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/479_ffi_vla_ctype_errors.lua` covers short/oversized VLA
+  initializers, zero length, string rejection and cdata elements.
+
 - `tests/ffi/478_ffi_vla_ctype_call.lua` covers VLA constructors with zero
   initialization, table values, broadcast, negative length and one element.
 
