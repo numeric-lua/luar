@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/469_ffi_array_variable_shape.lua` covers exported array type,
+  size, indexing, pointer decay and writes.
+
 - `tests/ffi/468_ffi_aggregate_variables.lua` covers exported array, struct and
   pointer variables as live references, including writes in both directions.
 
