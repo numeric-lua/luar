@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/463_ffi_c_late_cdef.lua` covers a symbol declared after a
+  failed lookup, duplicate declarations and later unknown symbols.
+
 - `tests/ffi/462_ffi_c_symbol_cache.lua` covers five libc symbols through the
   small `ffi.C` cache and repeated access after eviction.
 
