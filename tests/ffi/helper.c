@@ -749,3 +749,7 @@ const int helper_const_a = 11;
 const int helper_const_b = 22;
 const int helper_const_c = 33;
 const int helper_const_d = 44;
+
+const unsigned int helper_const_u = 4000000000u;
+const long helper_const_l = -5;
+const double helper_const_f = 1.5;

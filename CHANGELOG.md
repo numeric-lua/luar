@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/466_ffi_clib_const_types.lua` covers unsigned int, long and
+  double exported constants and their interaction with cache eviction.
+
 - `tests/ffi/465_ffi_clib_cache_constants.lua` mixes four constants with a
   function to cover cache eviction in both directions.
 
