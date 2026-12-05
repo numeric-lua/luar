@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/470_ffi_layout_helpers.lua` covers sizeof/alignof/offsetof for
+  structs, arrays, pointers and unknown types.
+
 - `tests/ffi/469_ffi_array_variable_shape.lua` covers exported array type,
   size, indexing, pointer decay and writes.
 
