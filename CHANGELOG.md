@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/462_ffi_c_symbol_cache.lua` covers five libc symbols through the
+  small `ffi.C` cache and repeated access after eviction.
+
 - `tests/ffi/461_ffi_load_failure.lua` covers failed/empty library loads,
   repeated failures and later valid namespaces.
 
