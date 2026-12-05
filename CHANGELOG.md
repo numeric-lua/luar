@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/476_ffi_typeof.lua` covers typeof for builtins, arrays, structs,
+  typedefs and incomplete types.
+
 - `tests/ffi/475_ffi_istype.lua` covers istype for scalars, arrays, pointers,
   const qualifiers and structs.
 
