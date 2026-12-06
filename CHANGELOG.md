@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/487_ffi_metatype_methods.lua` covers metatype methods, `__new`,
+  `__tostring` and `__eq`.
+
 - `tests/ffi/486_ffi_gc_metatype.lua` covers ffi.gc interacting with a
   metatype `__gc`: override, detach and finalizer access to fields.
 
