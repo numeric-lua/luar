@@ -78,6 +78,16 @@ mid-loop side-trace milestone.
   trace root and a `TFORNEXT` IR op replays the VM's bulk fast path for the
   next element.  Scalar integer and float elements only; 8-byte, boolean
   and aggregate elements fall back to the interpreter.
+- Generic-for roots over C-function iterators: **implemented**
+  (`TFORCSTEP`).  When the TFORCALL target is a C closure or light C
+  function that is not a bulk iterator (for example `string.gmatch`'s
+  closure or `next`/`ipairsaux`), a helper performs the exact TFORCALL
+  (slot copies, `luaD_call`, result slots, `savedpc` for error lines) plus
+  the TFORLOOP control test at the end of each native iteration.  The loop
+  stays native across the call; the helper re-reads and re-validates the
+  iterator slot on every step and declines (exit at the TFORCALL pc) when
+  it no longer holds a C function or when hooks are active.  Lua-closure
+  iterators are still out of scope.
 
 `jit.trace_ir().selftest()` exercises IR construction, verification, exit
 snapshotting and restore.  `jit.trace_ir().exec_selftest()` compiles and
@@ -162,10 +172,35 @@ Lua integer and a float above `math.maxinteger`; booleans are rejected
 because they have no arithmetic tag.  Both stay on the interpreter's bulk
 path.
 
+## Generic-for roots over C-function iterators
+
+When the TFORCALL target is any other C-function iterator (a C closure or
+a light C function), the root is recorded with a `TFORCSTEP` op instead.
+The op's helper (`luar_trace_tfor_cstep`) mirrors the interpreter's
+`TFORCALL`+`TFORLOOP` pair exactly: it copies function/state/control, sets
+`savedpc` one instruction past the TFORCALL (so error lines match the
+interpreter's `ProtectNT` behaviour), performs `luaD_call`, and reports
+whether the control slot is non-nil.  Because `luaD_call` can move the
+stack, the helper returns the current base through an out-parameter and the
+emitted code reloads its base register after every step.
+
+The iterator slot is **not** guarded at entry: the helper re-reads and
+re-validates it on every step, so a trace stays valid across fresh iterator
+closures of the same loop and a slot that no longer holds a C function
+exits at the TFORCALL pc (before any call happened) for the interpreter to
+run the generic path.  Result slots are validated by the body's own guards
+on every iteration; an element whose tag changed mid-loop exits at the
+reading instruction, as in any other trace.  The loop terminates natively
+when the control slot becomes nil, resuming the interpreter at the
+instruction after TFORLOOP (e.g. the `CLOSE` of the loop's TBC slot).  The
+256-iteration safepoint budget is shared with the other roots; hooks make
+the helper decline because `luari_jit_try_run` already refuses entry with
+`hookmask != 0`.
+
 ## Next milestones
 
 1. Inline Lua-to-Lua iterator bodies, so generic-for roots are not limited
-   to the bulk FFI iterators.
+   to the bulk FFI iterators and plain C-function iterators (`TFORCSTEP`).
 2. Extend interior recording to call exits and multi-table bodies.
 3. Add exit-stub state spilling to the native ABI (snapshot/restore is in
    place for the IR path).

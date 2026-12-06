@@ -579,6 +579,40 @@ int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L) {
 #endif
 
 
+/* LUAR: one generic-for step through a C-function iterator for a J4
+** TFORCSTEP root.  Mirrors OP_TFORCALL plus the OP_TFORLOOP control test
+** exactly: copy function/state/control, perform the call, then check the
+** control slot.  Returns 1 to continue the loop, 0 when the iterator is
+** exhausted (the control slot is nil; the result slots were already
+** written by the call), and -1 when the fast path cannot run (hooks
+** active, or the iterator slot no longer holds a C function) without
+** having performed any call, so the trace can exit at the TFORCALL pc
+** and let the interpreter run the generic path.  savedpc is set to the
+** instruction after the TFORCALL, exactly as the interpreter's ProtectNT
+** leaves it, so error lines are unchanged.  The stack may move during the
+** call, so '*baseout' always receives the current base on return. */
+int luar_trace_tfor_cstep (lua_State *L, int a, int nres, int tforpc,
+                           StkId *baseout) {
+  CallInfo *ci = L->ci;
+  StkId ra = ci->func.p + 1 + a;
+  TValue *fv = s2v(ra);
+  *baseout = ci->func.p + 1;
+  if (L->hookmask != 0)
+    return -1;
+  if (!ttisCclosure(fv) && !ttislcf(fv))
+    return -1;
+  ci->u.l.savedpc = ci_func(ci)->p->code + tforpc + 1;
+  setobjs2s(L, ra + 5, ra + 3);  /* copy the control variable */
+  setobjs2s(L, ra + 4, ra + 1);  /* copy state */
+  setobjs2s(L, ra + 3, ra);  /* copy function */
+  L->top.p = ra + 6;
+  luaD_call(L, ra + 3, nres);
+  ra = ci->func.p + 1 + a;  /* stack may have moved */
+  *baseout = ci->func.p + 1;
+  return ttisnil(s2v(ra + 3)) ? 0 : 1;
+}
+
+
 /*
 ** Finish the table access 'val = t[key]' and return the tag of the result.
 */

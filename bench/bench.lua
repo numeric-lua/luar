@@ -1097,6 +1097,39 @@ def {
   end,
 }
 
+local j4_words
+
+def {
+  name = "j4/tfor_gmatch", group = "j4",
+  note = "generic-for over a C-closure iterator (string.gmatch), TFORCSTEP",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    j4_words = ("lorem ipsum dolor sit amet consectetur "):rep(N(15000))
+    j4_prepare()
+  end,
+  run = function ()
+    local n = 0
+    for w in string.gmatch(j4_words, "%a+") do n = n + 1 end
+    return n
+  end,
+}
+
+def {
+  name = "j4/tfor_ipairs", group = "j4",
+  note = "generic-for over a light C function iterator (ipairsaux)",
+  skip = j4_skip,
+  prepare = function ()
+    j4_array = j4_make_array(N(300000))
+    j4_prepare()
+  end,
+  run = function ()
+    local s = 0
+    for i, v in ipairs(j4_array) do s = s + v end
+    return s
+  end,
+}
+
 def {
   name = "j4/ffi_c_call_hoisted", group = "j4",
   skip = j4_ffi_skip,

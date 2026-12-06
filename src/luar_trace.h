@@ -142,6 +142,10 @@ typedef enum {
   LUAR_IR_TFORNEXT,	/* bulk generic-for step: a = TFOR base slot,
 			** b = result count, ival = ArrayIterState*; runs
 			** TFORCALL and TFORLOOP, exits when exhausted */
+  LUAR_IR_TFORCSTEP,	/* C-iterator generic-for step: a = TFOR base slot,
+			** b = result count; a helper performs the exact
+			** TFORCALL (luaD_call) and the TFORLOOP control test,
+			** then the trace loops natively or exits */
   LUAR_IR_EXIT,		/* a = exit index */
   LUAR_IR_RET
 } LuaR_IRKind;
@@ -210,6 +214,9 @@ int luar_trace_bulk_tfor_ok (const TValue *ra, int nres, int *tag,
 int luar_trace_bulk_tforcall (StkId ra, int nres, lua_State *L);
 void *luar_trace_bulk_state (StkId ra, int mode_kind, int nres);
 void luar_trace_bulk_exhaust (StkId ra, int nres, lua_State *L);
+/* Generic-for step through a C-function iterator (J4 TFORCSTEP roots). */
+int luar_trace_tfor_cstep (lua_State *L, int a, int nres, int tforpc,
+                           StkId *baseout);
 int luar_ffi_trace_kind (TValue *tv);
 int64_t luar_ffi_trace_cget_int (TValue *cdv, TValue *kt, TValue *out);
 int64_t luar_ffi_trace_cget_double (TValue *cdv, TValue *kt, TValue *out);

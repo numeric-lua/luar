@@ -1,3 +1,22 @@
+> **TFORCSTEP check (2026-12-06, development host).**
+> Generic-for loops
+> over C-function iterators (`string.gmatch`'s closure, `next`,
+> `ipairsaux`) are now J4 roots: a `TFORCSTEP` helper performs the exact
+> TFORCALL+TFORLOOP step (`luaD_call` included) at the end of each native
+> iteration, so the loop stays native across the call.  On the new
+> `j4/tfor_gmatch`/`j4/tfor_ipairs` rows this is ~1.11x/~1.08x over the
+> interpreter (best CPU ms, REPEAT=5); the C call itself dominates both
+> sides.  A gmatch word-count microcheck went from 2.75 ms (Luar default,
+> paying the per-backedge hook) to 2.49 ms with `ir=1`, parity with stock
+> Lua's 2.51 ms; LuaJIT's interpreter still wins this workload (~1.6 ms),
+> and its `recff_ipairs` specialisation (0.017 ms on the ipairs sum) shows
+> the gap that inlining Lua/C iterator bodies (jit-design §13 step 2) must
+> close.  The same change fixed the J4 recorder to mark arithmetic
+> destinations as trace-written: a body temporary that overlaps the
+> TFORCALL argument area (which holds the iterator closure copy at the
+> backedge) no longer produces a stale OTHER-tag guard that rejected the
+> whole trace.  Coverage: `tests/jit/225_tfor_cstep_ir.lua`.
+>
 > **0.261.0 unsigned-int64 TFOR check (2026-11-29, development host).**
 > `array_numbers` over `uint64_t` is now a J4 TFOR root while values fit
 > `lua_Integer`; the native step compares each element before writing and

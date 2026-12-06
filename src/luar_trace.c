@@ -475,6 +475,16 @@ int luar_trace_ir_verify (const LuaR_TraceIR *t, char *err, size_t errlen) {
           return 0;
         }
         break;
+      case LUAR_IR_TFORCSTEP:
+        /* The helper mirrors TFORCALL, so the call frame slots a+3..a+5
+        ** must be inside the frame in addition to the result slots. */
+        if (!valid_slot(t, in->a) || in->b == 0 ||
+            !valid_slot(t, in->a + 2 + in->b) ||
+            !valid_slot(t, in->a + 5)) {
+          if (err != NULL && errlen > 0) snprintf(err, errlen, "bad tforcstep");
+          return 0;
+        }
+        break;
       case LUAR_IR_EXIT:
         if (in->a >= t->nexits) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad exit");
@@ -2194,7 +2204,7 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
   LuaR_IRExitState ex;
   int sawloop = 0, partial_done = 0;
   int tfor_a = -1, tfor_nres = 0, tfor_mode = 0, tfor_kind = 0;
-  int tfor_width = 0, tfor_uns = 0;
+  int tfor_width = 0, tfor_uns = 0, tfor_cstep = 0;
   if (callpc != NULL) *callpc = -1;
   if (ns > LUAR_IR_MAX_SLOTS) ns = LUAR_IR_MAX_SLOTS;
   luar_trace_ir_init(t, p, start, ns, 0);
@@ -2221,17 +2231,35 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
       return 0;
     tfor_a = GETARG_A(tc);
     tfor_nres = GETARG_C(tc);
-    if (tfor_a + 2 + tfor_nres >= ns ||
-        !luar_trace_bulk_tfor_ok(&base[tfor_a], tfor_nres, &tag,
-                                 &tfor_mode, &tfor_kind, &tfor_width,
-                                 &tfor_uns))
+    if (tfor_a + 2 + tfor_nres >= ns)
       return 0;
-    /* The body's guards are taken from the live slot holding the current
-    ** element; it must already carry the iterator's stable tag.  The
-    ** iterator closure itself is not guarded: a generic-for rebuilds it on
-    ** every call, and the bulk helper re-validates it on each native step,
-    ** so the trace stays usable across closures of the same kind. */
-    if (ir_tag(&base[tfor_a + (tfor_nres >= 2 ? 4 : 3)]) != tag)
+    if (luar_trace_bulk_tfor_ok(&base[tfor_a], tfor_nres, &tag,
+                                &tfor_mode, &tfor_kind, &tfor_width,
+                                &tfor_uns)) {
+      /* The body's guards are taken from the live slot holding the
+      ** current element; it must already carry the iterator's stable tag.
+      ** The iterator closure itself is not guarded: a generic-for rebuilds
+      ** it on every call, and the bulk helper re-validates it on each
+      ** native step, so the trace stays usable across closures of the same
+      ** kind. */
+      if (ir_tag(&base[tfor_a + (tfor_nres >= 2 ? 4 : 3)]) != tag)
+        return 0;
+    }
+    else if (tfor_a + 5 < ns &&
+             (ttisCclosure(&base[tfor_a]) || ttislcf(&base[tfor_a]))) {
+      /* LUAR: a generic-for over any other C-function iterator is also a
+      ** valid J4 root.  A TFORCSTEP helper performs the exact TFORCALL
+      ** (slot copies, luaD_call, result slots) plus the TFORLOOP control
+      ** test at the end of each native iteration, so the loop stays native
+      ** without modelling the call.  The helper re-reads and re-validates
+      ** the iterator slot on every step (a non-C value falls back to the
+      ** interpreter at the TFORCALL pc); the body's own guards validate
+      ** the result slots on every iteration, so no iterator or result
+      ** guard is recorded here.  The call frame needs slots a+3..a+5,
+      ** hence the stronger bound. */
+      tfor_cstep = 1;
+    }
+    else
       return 0;
   }
   for (pc = start; pc <= backedge; pc++) {
@@ -2407,6 +2435,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         }
         in.kind = LUAR_IR_ADDI; in.a = (uint8_t)a; in.b = (uint8_t)b;
         in.ival = GETARG_sC(ins); in.pc = pc;
+        seen[a] = 1;   /* the trace writes the slot; its tag is the
+                       ** producer's, so later reads need no stale guard */
         r = luar_trace_ir_emit(t, &in);
         break;
       }
@@ -2466,6 +2496,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                   (GET_OPCODE(ins) == OP_MUL) ? LUAR_IR_MUL : LUAR_IR_DIV;
         in.a = (uint8_t)a; in.b = (uint8_t)b; in.c = (uint8_t)c;
         in.pc = pc;
+        seen[a] = 1;   /* the trace writes the slot; its tag is the
+                       ** producer's, so later reads need no stale guard */
         r = luar_trace_ir_emit(t, &in);
         break;
       case OP_BANDK:
@@ -2533,6 +2565,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                   (double)in.ival;
         in.kfloat = (uint8_t)ttisfloat(&p->k[c]);
         in.pc = pc;
+        seen[a] = 1;   /* the trace writes the slot; its tag is the
+                       ** producer's, so later reads need no stale guard */
         r = luar_trace_ir_emit(t, &in);
         break;
       case OP_GETTABUP: {
@@ -4872,6 +4906,13 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         ** a nested generic-for loop stays on the interpreter. */
         if (tfor_a < 0 || pc != backedge - 1)
           return 0;
+        if (tfor_cstep) {
+          in.kind = LUAR_IR_TFORCSTEP; in.a = (uint8_t)tfor_a;
+          in.b = (uint8_t)tfor_nres; in.c = 0; in.pc = pc;
+          in.ival = 0; in.nval = 0.0; in.kfloat = 0;
+          r = luar_trace_ir_emit(t, &in);
+          break;
+        }
         in.kind = LUAR_IR_TFORNEXT; in.a = (uint8_t)tfor_a;
         in.b = (uint8_t)tfor_nres; in.pc = pc;
         in.c = (uint8_t)tfor_width;

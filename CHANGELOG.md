@@ -6,6 +6,31 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- J4: a generic-for loop whose `TFORCALL` targets a C-function iterator is
+  now a trace root (`LUAR_IR_TFORCSTEP`).  A helper performs the exact
+  TFORCALL semantics (slot copies, `savedpc` for error lines, `luaD_call`,
+  result slots) plus the TFORLOOP control test at the end of each native
+  iteration, so the loop stays native across the call.  Covers C closures
+  (`string.gmatch`'s iterator) and light C functions (`next`,
+  `ipairsaux`) that are not bulk FFI iterators; the helper re-validates
+  the iterator slot on every step and exits at the TFORCALL pc (before any
+  call) when it no longer holds a C function or when hooks are active.
+  Lua-closure iterators remain interpreted.  Coverage:
+  `tests/jit/225_tfor_cstep_ir.lua`; benchmarks `j4/tfor_gmatch` and
+  `j4/tfor_ipairs`.
+
+### Fixed
+
+- J4 recorder: arithmetic ops (ADD/SUB/MUL/DIV, ADDI, ADDK..IDIVK) now
+  mark their destination slot as trace-written (`seen`), so a later read
+  of that slot no longer emits a guard against the slot's stale
+  record-time tag.  The stale guard rejected otherwise-valid traces: a
+  body temporary can overlap the TFORCALL argument area, which holds the
+  iterator closure copy (tag OTHER) at the backedge, and
+  `ir_integer_only` rejects traces with an OTHER guard.
+
 ## [0.300.0] — 2026-12-04
 
 ### Tests

@@ -12251,6 +12251,13 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       sawtable = 1;
       continue;
     }
+    if (op->kind == LUAR_IR_TFORCSTEP) {
+      /* The C-iterator step writes the result slots through luaD_call with
+      ** whatever tags the iterator returned; the body guards that follow
+      ** validate them on every iteration.  Outside the float chain. */
+      sawtable = 1;
+      continue;
+    }
     if (op->kind == LUAR_IR_FORLOOP || op->kind == LUAR_IR_RET ||
         op->kind == LUAR_IR_EXIT || op->kind == LUAR_IR_CGUARD)
       continue;

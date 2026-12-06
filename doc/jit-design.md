@@ -667,6 +667,19 @@ criteria: native TFOR prefix for the C-iterator case with differential
 results, no regression on the 14-bench gate, and `tensor:iter` within
 3–5x of LuaJIT before claiming the Lua-closure case.
 
+TFORCSTEP (landed): the C-iterator case above shipped as a native step
+rather than a CALLEXIT prefix.  When the TFORCALL target is a C closure or
+light C function that is not a bulk iterator, the J4 recorder emits
+`LUAR_IR_TFORCSTEP`; the `luar_trace_tfor_cstep` helper performs the exact
+TFORCALL (`savedpc` one past the TFORCALL, slot copies, `luaD_call`,
+result slots) and the TFORLOOP control test, and the trace loops natively.
+This is the "TFOR branch opcode" variant sketched above: it avoids the
+per-iteration exit/re-entry cost that a CALLEXIT prefix would pay (the
+`j4/call_exit` pattern measured ~0.45x).  The iterator slot is re-validated
+by the helper on every step; hooks or a non-C value exit at the TFORCALL
+pc before any call happens.  Lua-closure iterators remain interpreted;
+inlining them is step 2.  Coverage: `tests/jit/225_tfor_cstep_ir.lua`.
+
 J4 TFOR root (implemented 0.258, inlined 0.259): `record_loop` accepts
 an `OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of
 the bulk FFI iterators.  The body IR ends in `LUAR_IR_TFORNEXT`.  The
