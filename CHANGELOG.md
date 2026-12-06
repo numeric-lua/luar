@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/495_ffi_metatype_new_errors.lua` covers `__new` errors and
+  nil/number/string returns plus recovery.
+
 - `tests/ffi/494_ffi_metatype_new.lua` covers `__new` arguments, return
   values, bypass by `ffi.new` and repeated construction.
 
