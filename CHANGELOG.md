@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/486_ffi_gc_metatype.lua` covers ffi.gc interacting with a
+  metatype `__gc`: override, detach and finalizer access to fields.
+
 - `tests/ffi/485_ffi_gc_c_finalizer.lua` covers C `free` as a finalizer for
   malloc'ed pointers, including replacement, detach and held references.
 
