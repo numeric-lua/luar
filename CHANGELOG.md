@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/488_ffi_metatype_operators.lua` covers metatype `__add`, `__sub`,
+  `__lt`, `__le` and `__call`.
+
 - `tests/ffi/487_ffi_metatype_methods.lua` covers metatype methods, `__new`,
   `__tostring` and `__eq`.
 
