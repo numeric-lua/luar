@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/503_ffi_copy_fill.lua` covers cdata/string copies and fill
+  with zero, nonzero and partial lengths.
+
 - `tests/ffi/502_ffi_string_binary.lua` covers explicit/default lengths,
   embedded NULs, pointer offsets and zero-length strings.
 
