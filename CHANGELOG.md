@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/504_ffi_copy_offsets.lua` covers binary strings, zero length,
+  source/destination offsets and size-derived copies.
+
 - `tests/ffi/503_ffi_copy_fill.lua` covers cdata/string copies and fill
   with zero, nonzero and partial lengths.
 
