@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/496_ffi_metatype_newindex.lua` covers `__newindex` fallback for
+  unknown keys, direct fields and the missing-member error.
+
 - `tests/ffi/495_ffi_metatype_new_errors.lua` covers `__new` errors and
   nil/number/string returns plus recovery.
 
