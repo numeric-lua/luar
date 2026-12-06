@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/491_ffi_metatype_inheritance.lua` covers method lookup through a
+  metatype `__index` chain and isolation between base/derived types.
+
 - `tests/ffi/490_ffi_metatype_union.lua` covers union metatype methods,
   constructors, equality, tostring and coexistence with struct metatypes.
 
