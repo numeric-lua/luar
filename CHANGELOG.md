@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/490_ffi_metatype_union.lua` covers union metatype methods,
+  constructors, equality, tostring and coexistence with struct metatypes.
+
 - `tests/ffi/489_ffi_metatype_errors.lua` covers metatype rejection for
   scalars/arrays/pointers, non-table metatables and duplicate assignment.
 
