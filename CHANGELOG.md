@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/489_ffi_metatype_errors.lua` covers metatype rejection for
+  scalars/arrays/pointers, non-table metatables and duplicate assignment.
+
 - `tests/ffi/488_ffi_metatype_operators.lua` covers metatype `__add`, `__sub`,
   `__lt`, `__le` and `__call`.
 
