@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/492_ffi_metatype_index_function.lua` covers function-valued
+  `__index`, direct fields, missing keys and computed values after writes.
+
 - `tests/ffi/491_ffi_metatype_inheritance.lua` covers method lookup through a
   metatype `__index` chain and isolation between base/derived types.
 
