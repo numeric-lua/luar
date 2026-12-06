@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/502_ffi_string_binary.lua` covers explicit/default lengths,
+  embedded NULs, pointer offsets and zero-length strings.
+
 - `tests/ffi/501_ffi_tonumber_types.lua` covers tonumber for enum, bool,
   char, null pointers and tables.
 
