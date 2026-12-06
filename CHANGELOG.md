@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/500_ffi_tonumber.lua` covers tonumber for int32/uint32/int64,
+  float and double cdata.
+
 - `tests/ffi/499_ffi_float_edges.lua` covers NaN, infinities, signed zero,
   float precision and float overflow.
 
