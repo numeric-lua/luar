@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/494_ffi_metatype_new.lua` covers `__new` arguments, return
+  values, bypass by `ffi.new` and repeated construction.
+
 - `tests/ffi/493_ffi_metatype_ctype.lua` covers the ctype returned by
   `ffi.metatype`, istype/sizeof and `ffi.new` compatibility.
 
