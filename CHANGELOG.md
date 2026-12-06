@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/497_ffi_numeric_edges.lua` covers int64 max, uint64 wrap,
+  NaN/inf to int and int8 narrowing.
+
 - `tests/ffi/496_ffi_metatype_newindex.lua` covers `__newindex` fallback for
   unknown keys, direct fields and the missing-member error.
 
