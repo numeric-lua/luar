@@ -24,6 +24,14 @@ the runtime, while the Lua language surface follows upstream Lua.
   Bodies with two upvalues, a temp computed before the GETUPVAL, branches
   or nested calls stay on the existing fallbacks.
 
+- J4: TFORCSTEP roots now accept **Lua-closure iterators** too, not just C
+  functions: the helper runs the callee through the same `luaD_call` the
+  interpreter would use (identical yield/error/stack semantics), so a
+  generic-for over a Lua iterator keeps its body and loop control native
+  around the call.  Benchmark row `j4/tfor_luaiter` (~1.1x over the
+  interpreted default on the development host — the iterator call itself
+  dominates).
+
 ## [0.301.0] — 2026-12-06
 
 ### JIT

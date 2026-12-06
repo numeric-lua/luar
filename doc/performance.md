@@ -1,4 +1,16 @@
-> **Float upvalue inline check (2026-12-06, development host).**  The
+> **Lua-iterator TFORCSTEP check (2026-12-06, development host).**  TFORCSTEP
+> roots now also accept Lua-closure iterators: the helper runs the callee
+> through the same `luaD_call` the interpreter uses, so yield, error and
+> stack-growth semantics are unchanged by construction (covered: an error
+> mid-iteration with byte-identical message, a stack-growing nested call,
+> and a coroutine yield across the generic-for).  The win is only the
+> native body plus loop control around the call: `j4/tfor_luaiter` (300k
+> elements) measures 14.7 ms with `ir=1` versus 16.5 ms interpreted
+> (~1.1x).  LuaJIT fully inlines the same loop (0.43 ms, ~48x), which is
+> exactly the iterator-body-inlining milestone (jit-design §13 step 2).
+>
+> **Float upvalue inline check (2026-12-06, development host).**
+> The
 > J4 leaf inliner now accepts a captured float upvalue: `ULOADF` loads it
 > per iteration (writing nothing when the flavour changed, so the CALL-pc
 > exit state stays intact) and the body runs through the `FADD`/`FSUB`/

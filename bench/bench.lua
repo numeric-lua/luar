@@ -1131,6 +1131,25 @@ def {
 }
 
 def {
+  name = "j4/tfor_luaiter", group = "j4",
+  note = "generic-for over a Lua-closure iterator; the loop stays native",
+  skip = j4_skip,
+  prepare = j4_prepare,
+  run = function ()
+    local n = N(300000)
+    local i = 0
+    local function it ()
+      if i >= n then return nil end
+      i = i + 1
+      return i
+    end
+    local s = 0
+    for v in it do s = s + v end
+    return s
+  end,
+}
+
+def {
   name = "j4/ffi_c_call_hoisted", group = "j4",
   skip = j4_ffi_skip,
   prepare = function ()

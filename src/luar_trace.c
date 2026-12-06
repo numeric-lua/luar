@@ -2471,17 +2471,21 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         return 0;
     }
     else if (tfor_a + 5 < ns &&
-             (ttisCclosure(&base[tfor_a]) || ttislcf(&base[tfor_a]))) {
-      /* LUAR: a generic-for over any other C-function iterator is also a
+             (ttisCclosure(&base[tfor_a]) || ttislcf(&base[tfor_a]) ||
+              ttisLclosure(&base[tfor_a]))) {
+      /* LUAR: a generic-for over any function-valued iterator is also a
       ** valid J4 root.  A TFORCSTEP helper performs the exact TFORCALL
       ** (slot copies, luaD_call, result slots) plus the TFORLOOP control
       ** test at the end of each native iteration, so the loop stays native
-      ** without modelling the call.  The helper re-reads and re-validates
-      ** the iterator slot on every step (a non-C value falls back to the
-      ** interpreter at the TFORCALL pc); the body's own guards validate
-      ** the result slots on every iteration, so no iterator or result
-      ** guard is recorded here.  The call frame needs slots a+3..a+5,
-      ** hence the stronger bound. */
+      ** without modelling the call.  For a Lua-closure iterator the helper
+      ** runs the callee through the same luaD_call the interpreter uses,
+      ** so yield/error/stack semantics are identical by construction; the
+      ** callee's own loops keep their JIT hooks.  The helper re-reads and
+      ** re-validates the iterator slot on every step (a non-function value
+      ** falls back to the interpreter at the TFORCALL pc); the body's own
+      ** guards validate the result slots on every iteration, so no
+      ** iterator or result guard is recorded here.  The call frame needs
+      ** slots a+3..a+5, hence the stronger bound. */
       tfor_cstep = 1;
     }
     else

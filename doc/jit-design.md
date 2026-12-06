@@ -682,9 +682,13 @@ result slots) and the TFORLOOP control test, and the trace loops natively.
 This is the "TFOR branch opcode" variant sketched above: it avoids the
 per-iteration exit/re-entry cost that a CALLEXIT prefix would pay (the
 `j4/call_exit` pattern measured ~0.45x).  The iterator slot is re-validated
-by the helper on every step; hooks or a non-C value exit at the TFORCALL
-pc before any call happens.  Lua-closure iterators remain interpreted;
-inlining them is step 2.  Coverage: `tests/jit/225_tfor_cstep_ir.lua`.
+by the helper on every step; hooks or a non-function value exit at the
+TFORCALL pc before any call happens.  Lua-closure iterators are also
+accepted: the helper runs them through the same `luaD_call` the
+interpreter uses (identical yield/error/stack semantics by construction),
+so the loop stays native around the interpreted iterator call — a small
+win, since the call dominates.  Inlining the iterator body itself is step
+2.  Coverage: `tests/jit/225_tfor_cstep_ir.lua`.
 
 J4 TFOR root (implemented 0.258, inlined 0.259): `record_loop` accepts
 an `OP_TFORLOOP` backedge when the preceding `TFORCALL` targets one of

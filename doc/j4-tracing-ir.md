@@ -186,10 +186,15 @@ Lua integer and a float above `math.maxinteger`; booleans are rejected
 because they have no arithmetic tag.  Both stay on the interpreter's bulk
 path.
 
-## Generic-for roots over C-function iterators
+## Generic-for roots over function-valued iterators
 
-When the TFORCALL target is any other C-function iterator (a C closure or
-a light C function), the root is recorded with a `TFORCSTEP` op instead.
+When the TFORCALL target is any other function value (a C closure, a light
+C function or a Lua closure), the root is recorded with a `TFORCSTEP` op
+instead.  For a Lua-closure iterator the helper runs the callee through the
+same `luaD_call` the interpreter would use, so yield, error and
+stack-growth semantics are identical by construction, and the callee's own
+loops keep their JIT hooks; the win is only the native body and loop
+control around the call.
 The op's helper (`luar_trace_tfor_cstep`) mirrors the interpreter's
 `TFORCALL`+`TFORLOOP` pair exactly: it copies function/state/control, sets
 `savedpc` one instruction past the TFORCALL (so error lines match the
