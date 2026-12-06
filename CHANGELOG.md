@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/483_ffi_gc.lua` covers finalizer attach, detach, replacement,
+  return value and multiple collected cdata.
+
 - `tests/ffi/482_ffi_typeof_value.lua` covers typeof on scalar/array/struct/
   pointer cdata and rejects non-cdata values.
 
