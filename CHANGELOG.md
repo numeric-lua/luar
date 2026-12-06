@@ -4,6 +4,18 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### JIT
+
+- J4: the leaf-call inliner now also accepts a captured **float** upvalue
+  (in addition to integer): the new `LUAR_IR_ULOADF` op loads it when the
+  current value is a float, and the body runs through the `FADD`/`FSUB`/
+  `FMUL` helpers (new `LUAR_IR_FMUL` op) with Lua's mixed numeric
+  conversion for the guarded integer argument.  Benchmark row
+  `j4/call_leaf_upvalf` (~3.9x over the interpreted default on the
+  development host).
+
 ## [0.301.0] — 2026-12-06
 
 ### JIT

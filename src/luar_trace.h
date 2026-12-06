@@ -149,6 +149,10 @@ typedef enum {
   LUAR_IR_ULOADI,	/* a = slot: load upvalue (nval) of the CGUARDed
 			** closure (ival) only when it is an integer; writes
 			** nothing on failure so the exit state is intact */
+  LUAR_IR_ULOADF,	/* a = slot: same as ULOADI, but only when the
+			** upvalue is a float */
+  LUAR_IR_FMUL,		/* float multiply: a = base[b] * base[c], mixed
+			** numeric operands converted by the runtime helper */
   LUAR_IR_EXIT,		/* a = exit index */
   LUAR_IR_RET
 } LuaR_IRKind;
@@ -361,6 +365,8 @@ int64_t luar_trace_tget_generic (TValue *tv, lua_Integer key, int64_t *out);
 int64_t luar_trace_uload (lua_State *L, TValue *out, LClosure *expected,
                           int idx);
 int luar_trace_uload_int (TValue *out, LClosure *cl, int idx);
+int luar_trace_uload_float (TValue *out, LClosure *cl, int idx);
+int64_t luar_trace_fmul (TValue *a, TValue *b, TValue *c);
 int64_t luar_trace_tset_int (TValue *tv, lua_Integer key, TValue *val);
 int64_t luar_trace_tset_hash (TValue *tv, lua_Integer key, TValue *val);
 int64_t luar_trace_tnew (lua_State *L, TValue *out, int asize, int hsize);

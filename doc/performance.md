@@ -1,4 +1,16 @@
-> **Upvalue leaf-inline check (2026-12-06, development host).**  J4 now
+> **Float upvalue inline check (2026-12-06, development host).**  The
+> J4 leaf inliner now accepts a captured float upvalue: `ULOADF` loads it
+> per iteration (writing nothing when the flavour changed, so the CALL-pc
+> exit state stays intact) and the body runs through the `FADD`/`FSUB`/
+> `FMUL` helpers with Lua's mixed numeric conversion on the guarded integer
+> argument.  The `j4/call_leaf_upvalf` row (`s = s + f(i)` over
+> `function (x) return x * 0.5 end`, 1.5M iterations) measures 16.3 ms with
+> `ir=1` versus 64.0 ms interpreted (~3.9x); a same-shaped int-upvalue loop
+> is 11.5 ms (the float path pays the helper's conversion branches).
+> LuaJIT's register-allocated trace (1.3 ms) remains the gap.
+>
+> **Upvalue leaf-inline check (2026-12-06, development host).**
+> J4 now
 > inlines one-parameter Lua closures whose leaf body combines the argument
 > with one captured integer upvalue (`GETUPVAL`; `ADD`/`SUB`/`MUL`;
 > `RETURN1`).  The upvalue is loaded per iteration through the new

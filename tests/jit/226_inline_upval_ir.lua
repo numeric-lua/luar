@@ -108,6 +108,71 @@ H.eq(acc, 20 * (7 * 500 * 501 // 2), "gc-stressed upvalue inline")
 collectgarbage("generational")
 collectgarbage("collect")
 
+-- Float upvalues inline through ULOADF + FADD/FSUB/FMUL; the result type
+-- must stay exactly the interpreter's (float).
+local q = 0.5
+local function gmul (x) return x * q end
+local function gadd (x) return q + x end
+local function gsubr (x) return q - x end
+local function gsubl (x) return x - q end
+
+local function loopf_mul (n)
+  local s = 0.0
+  for i = 1, n do s = s + gmul(i) end
+  return s
+end
+local function loopf_add (n)
+  local s = 0.0
+  for i = 1, n do s = s + gadd(i) end
+  return s
+end
+local function loopf_subr (n)
+  local s = 0.0
+  for i = 1, n do s = s + gsubr(i) end
+  return s
+end
+local function loopf_subl (n)
+  local s = 0.0
+  for i = 1, n do s = s + gsubl(i) end
+  return s
+end
+
+jit.flush()
+jit.off()
+local wf_mul = loopf_mul(2000)
+local wf_add = loopf_add(2000)
+local wf_subr = loopf_subr(2000)
+local wf_subl = loopf_subl(2000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+
+H.eq(loopf_mul(2000), wf_mul, "x * 0.5")
+H.eq(loopf_add(2000), wf_add, "0.5 + x")
+H.eq(loopf_subr(2000), wf_subr, "0.5 - x")
+H.eq(loopf_subl(2000), wf_subl, "x - 0.5")
+H.check(math.type(loopf_mul(10)) == "float", "float result type kept")
+
+-- Same-tag float mutation stays native; a float->integer tag change makes
+-- ULOADF fail at the CALL pc and the interpreter computes the exact
+-- integer-typed result.
+q = 1.5
+jit.off()
+local wf_mut = loopf_mul(1500)
+jit.on()
+jit.opt.start("ir=1", "hotloop=1")
+H.eq(loopf_mul(1500), wf_mut, "float upvalue mutation")
+q = 2
+jit.off()
+local wf_int = loopf_mul(1500)
+jit.on()
+jit.opt.start("ir=1", "hotloop=1")
+local got_int = loopf_mul(1500)
+H.eq(got_int, wf_int, "float upvalue became integer")
+H.check(math.type(got_int) == math.type(wf_int),
+        "result type matches the interpreter")
+q = 0.5
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

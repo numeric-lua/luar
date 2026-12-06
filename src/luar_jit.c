@@ -11816,6 +11816,19 @@ static int ir_float_consistent (const LuaR_TraceIR *ir, TValue *base) {
         if (type[in->b] == 0 || type[in->b] > 2) return 0;
         type[in->a] = 2;
         break;
+      case LUAR_IR_FMUL:
+        /* Same mixed-operand rule as FADD/FSUB: both numeric, and not
+        ** both integers (the helper keeps int*int integer). */
+        if (type[in->b] == 0 || type[in->b] > 2 ||
+            type[in->c] == 0 || type[in->c] > 2)
+          return 0;
+        if (type[in->b] == 1 && type[in->c] == 1)
+          return 0;
+        type[in->a] = 2;
+        break;
+      case LUAR_IR_ULOADF:
+        type[in->a] = 2;
+        break;
       case LUAR_IR_FADDI:
         if (type[in->b] != 2) return 0;
         type[in->a] = 2;
@@ -11975,6 +11988,8 @@ static int ir_slot_type_at (const LuaR_TraceIR *ir, TValue *base,
       case LUAR_IR_FMULK:
       case LUAR_IR_FADD:
       case LUAR_IR_FSUB:
+      case LUAR_IR_FMUL:
+      case LUAR_IR_ULOADF:
       case LUAR_IR_FDIVK:
       case LUAR_IR_DIVK:
       case LUAR_IR_TGETF:
@@ -12264,6 +12279,14 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       sawtable = 1;
       continue;
     }
+    if (op->kind == LUAR_IR_ULOADF || op->kind == LUAR_IR_FMUL ||
+        op->kind == LUAR_IR_FADD || op->kind == LUAR_IR_FSUB) {
+      /* Already float-flavoured producers (the upvalue inline path);
+      ** nothing to rewrite, but the trace is a float trace. */
+      sawfloat = 1;
+      sawtable = 1;
+      continue;
+    }
     if (op->kind == LUAR_IR_FORLOOP || op->kind == LUAR_IR_RET ||
         op->kind == LUAR_IR_EXIT || op->kind == LUAR_IR_CGUARD)
       continue;
@@ -12311,6 +12334,8 @@ static int ir_integer_only (const LuaR_TraceIR *ir) {
         ir->ins[i].kind == LUAR_IR_FADDI ||
         ir->ins[i].kind == LUAR_IR_FADD ||
         ir->ins[i].kind == LUAR_IR_FSUB ||
+        ir->ins[i].kind == LUAR_IR_FMUL ||
+        ir->ins[i].kind == LUAR_IR_ULOADF ||
         ir->ins[i].kind == LUAR_IR_FMULK ||
         ir->ins[i].kind == LUAR_IR_FDIVK ||
         ir->ins[i].kind == LUAR_IR_TGETF ||

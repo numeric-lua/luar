@@ -1502,6 +1502,25 @@ def {
 }
 
 def {
+  name = "j4/call_leaf_upvalf", group = "j4",
+  note = "inlined leaf call reading a captured float upvalue",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    local k = 0.5
+    j4_uvf = function (x) return x * k end
+    j4_prepare()
+  end,
+  run = function ()
+    local n = N(1500000)
+    local f = j4_uvf
+    local s = 0.0
+    for i = 1, n do s = s + f(i) end
+    return s
+  end,
+}
+
+def {
   name = "j4/call_exit", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,

@@ -491,6 +491,19 @@ int luar_trace_ir_verify (const LuaR_TraceIR *t, char *err, size_t errlen) {
           return 0;
         }
         break;
+      case LUAR_IR_ULOADF:
+        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0) {
+          if (err != NULL && errlen > 0) snprintf(err, errlen, "bad uloadf");
+          return 0;
+        }
+        break;
+      case LUAR_IR_FMUL:
+        if (!valid_slot(t, in->a) || !valid_slot(t, in->b) ||
+            !valid_slot(t, in->c)) {
+          if (err != NULL && errlen > 0) snprintf(err, errlen, "bad fmul");
+          return 0;
+        }
+        break;
       case LUAR_IR_EXIT:
         if (in->a >= t->nexits) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad exit");
@@ -670,6 +683,37 @@ int luar_trace_uload_int (TValue *out, LClosure *cl, int idx) {
   if (!ttisinteger(v))
     return 0;
   setivalue(out, ivalue(v));
+  return 1;
+}
+
+
+/* LUAR: the float twin of luar_trace_uload_int. */
+int luar_trace_uload_float (TValue *out, LClosure *cl, int idx) {
+  UpVal *uv;
+  TValue *v;
+  if (out == NULL || cl == NULL || idx < 0 || idx >= (int)cl->nupvalues)
+    return 0;
+  uv = cl->upvals[idx];
+  if (uv == NULL || uv->v.p == NULL)
+    return 0;
+  v = uv->v.p;
+  if (!ttisfloat(v))
+    return 0;
+  setfltvalue(out, fltvalue(v));
+  return 1;
+}
+
+
+/* LUAR: float multiply with Lua's mixed numeric conversion, mirroring
+** luar_trace_fadd/fsub.  Both operands must be numbers; a both-integer
+** call is rejected so an integer trace keeps the integer type. */
+int64_t luar_trace_fmul (TValue *a, TValue *b, TValue *c) {
+  double x, y;
+  if (!ir_number(b, &x) || !ir_number(c, &y))
+    return 0;
+  if (ttisinteger(b) && ttisinteger(c))
+    return 0;   /* integer multiplication keeps integer type */
+  setfltvalue(a, x * y);
   return 1;
 }
 
@@ -1816,16 +1860,18 @@ static int inline_leaf_call2 (LuaR_TraceIR *t, int a, TValue *fn,
 
 
 /* LUAR: one-parameter Lua closure whose body is a single arithmetic op
-** between the parameter and one captured integer upvalue, e.g.
+** between the parameter and one captured numeric upvalue, e.g.
 ** 'function (x) return x * k end' (GETUPVAL; ADD/SUB/MUL; RETURN1).  The
 ** closure identity is CGUARDed by the caller.  The upvalue is loaded
-** through LUAR_IR_ULOADI into the function slot itself: that slot is dead
-** after the CGUARD (the interpreter's own poscall overwrites it with the
-** result), and ULOADI writes nothing when the current value is not an
-** integer, so a failing load exits at the CALL pc with the slot intact
-** for the interpreter's generic call.  A same-tag mutation of the
-** upvalue stays native because the load re-reads it every iteration.
-** Non-integer upvalues and any other body shape stay on the existing
+** through LUAR_IR_ULOADI/ULOADF into the function slot itself: that slot
+** is dead after the CGUARD (the interpreter's own poscall overwrites it
+** with the result), and the load writes nothing when the current value
+** has the wrong number flavour, so a failing load exits at the CALL pc
+** with the slot intact for the interpreter's generic call.  A same-tag
+** mutation of the upvalue stays native because the load re-reads it every
+** iteration.  A float upvalue uses the FADD/FSUB/FMUL helpers, which apply
+** Lua's mixed numeric conversion to the (guarded) integer argument.
+** Non-numeric upvalues and any other body shape stay on the existing
 ** fallbacks. */
 static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
                                 int pc) {
@@ -1833,6 +1879,7 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
   Proto *fp;
   Instruction guv, arith, ret;
   int uvdst, uvidx, i, n, opb, opc;
+  int uvfloat;
   TValue *uv;
   LuaR_IRIns in;
   if (!ttisLclosure(fn))
@@ -1855,8 +1902,9 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
       cl->upvals[uvidx]->v.p == NULL)
     return 0;
   uv = cl->upvals[uvidx]->v.p;
-  if (!ttisinteger(uv))
-    return 0;   /* this round inlines integer upvalues only */
+  if (!ttisinteger(uv) && !ttisfloat(uv))
+    return 0;   /* only integer and float upvalues are inlined */
+  uvfloat = ttisfloat(uv);
   arith = fp->code[1];
   if (GET_OPCODE(arith) != OP_ADD && GET_OPCODE(arith) != OP_SUB &&
       GET_OPCODE(arith) != OP_MUL)
@@ -1880,15 +1928,20 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
   if (GET_OPCODE(ret) != OP_RETURN1 || GETARG_A(ret) != GETARG_A(arith))
     return 0;
   memset(&in, 0, sizeof(in));
-  in.kind = LUAR_IR_ULOADI; in.a = (uint8_t)a;
+  in.kind = uvfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
+  in.a = (uint8_t)a;
   in.ival = (int64_t)(intptr_t)cl;
   in.nval = (double)uvidx;
   in.pc = pc;
   if (!luar_trace_ir_emit(t, &in))
     return 0;
   memset(&in, 0, sizeof(in));
-  in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_ADD :
-            (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
+  if (uvfloat)
+    in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_FADD :
+              (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_FSUB : LUAR_IR_FMUL;
+  else
+    in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_ADD :
+              (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
   in.a = (uint8_t)a;
   in.b = (uint8_t)(opb == 0 ? a + 1 : a);
   in.c = (uint8_t)(opc == 0 ? a + 1 : a);
