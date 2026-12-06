@@ -485,6 +485,12 @@ int luar_trace_ir_verify (const LuaR_TraceIR *t, char *err, size_t errlen) {
           return 0;
         }
         break;
+      case LUAR_IR_ULOADI:
+        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0) {
+          if (err != NULL && errlen > 0) snprintf(err, errlen, "bad uloadi");
+          return 0;
+        }
+        break;
       case LUAR_IR_EXIT:
         if (in->a >= t->nexits) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad exit");
@@ -642,6 +648,28 @@ int64_t luar_trace_uload (lua_State *L, TValue *out, LClosure *expected,
   if (uv == NULL || uv->v.p == NULL)
     return 0;
   *out = *uv->v.p;
+  return 1;
+}
+
+
+/* LUAR: load upvalue 'idx' of an inlined callee's closure 'cl' into 'out',
+** only when the current value is an integer.  Unlike luar_trace_uload
+** there is no current-frame check: the closure here is the CGUARDed call
+** target, pinned by identity at the call site, not the running frame's
+** closure.  Nothing is written on failure, so the exit leaves the stack
+** untouched and the interpreter can perform the real call. */
+int luar_trace_uload_int (TValue *out, LClosure *cl, int idx) {
+  UpVal *uv;
+  TValue *v;
+  if (out == NULL || cl == NULL || idx < 0 || idx >= (int)cl->nupvalues)
+    return 0;
+  uv = cl->upvals[idx];
+  if (uv == NULL || uv->v.p == NULL)
+    return 0;
+  v = uv->v.p;
+  if (!ttisinteger(v))
+    return 0;
+  setivalue(out, ivalue(v));
   return 1;
 }
 
@@ -1787,6 +1815,89 @@ static int inline_leaf_call2 (LuaR_TraceIR *t, int a, TValue *fn,
 }
 
 
+/* LUAR: one-parameter Lua closure whose body is a single arithmetic op
+** between the parameter and one captured integer upvalue, e.g.
+** 'function (x) return x * k end' (GETUPVAL; ADD/SUB/MUL; RETURN1).  The
+** closure identity is CGUARDed by the caller.  The upvalue is loaded
+** through LUAR_IR_ULOADI into the function slot itself: that slot is dead
+** after the CGUARD (the interpreter's own poscall overwrites it with the
+** result), and ULOADI writes nothing when the current value is not an
+** integer, so a failing load exits at the CALL pc with the slot intact
+** for the interpreter's generic call.  A same-tag mutation of the
+** upvalue stays native because the load re-reads it every iteration.
+** Non-integer upvalues and any other body shape stay on the existing
+** fallbacks. */
+static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
+                                int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction guv, arith, ret;
+  int uvdst, uvidx, i, n, opb, opc;
+  TValue *uv;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn))
+    return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 1 ||
+      fp->numparams != 1 || fp->maxstacksize < 2)
+    return 0;
+  n = fp->sizecode;
+  if (n < 4 || n > 6)
+    return 0;
+  guv = fp->code[0];
+  if (GET_OPCODE(guv) != OP_GETUPVAL)
+    return 0;
+  uvdst = GETARG_A(guv);
+  uvidx = GETARG_B(guv);
+  if (uvdst < 1 || uvdst >= (int)fp->maxstacksize || uvidx < 0 ||
+      uvidx >= (int)cl->nupvalues || cl->upvals[uvidx] == NULL ||
+      cl->upvals[uvidx]->v.p == NULL)
+    return 0;
+  uv = cl->upvals[uvidx]->v.p;
+  if (!ttisinteger(uv))
+    return 0;   /* this round inlines integer upvalues only */
+  arith = fp->code[1];
+  if (GET_OPCODE(arith) != OP_ADD && GET_OPCODE(arith) != OP_SUB &&
+      GET_OPCODE(arith) != OP_MUL)
+    return 0;
+  opb = GETARG_B(arith);
+  opc = GETARG_C(arith);
+  /* operands must be the param (R0) and the upvalue temp, in either
+  ** order (SUB is not commutative); the destination may alias them */
+  if (!((opb == 0 && opc == uvdst) || (opb == uvdst && opc == 0)))
+    return 0;
+  i = 2;
+  while (i < n) {
+    int mop = GET_OPCODE(fp->code[i]);
+    if (mop != OP_MMBIN && mop != OP_MMBINI && mop != OP_MMBINK)
+      break;
+    i++;
+  }
+  if (i >= n)
+    return 0;
+  ret = fp->code[i];
+  if (GET_OPCODE(ret) != OP_RETURN1 || GETARG_A(ret) != GETARG_A(arith))
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_ULOADI; in.a = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl;
+  in.nval = (double)uvidx;
+  in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in))
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_ADD :
+            (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
+  in.a = (uint8_t)a;
+  in.b = (uint8_t)(opb == 0 ? a + 1 : a);
+  in.c = (uint8_t)(opc == 0 ? a + 1 : a);
+  in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
+}
+
+
+
 /* Record-time proof that a CALL argument slot was just loaded with an
 ** integer value.  The live slot cannot be inspected: a cdata call goes
 ** through the __call metamethod, whose trampoline shifts the arguments up
@@ -2306,6 +2417,20 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         if (luar_ffi_trace_is_function(&uv)) {
           known_fn[a] = uv;
           known[a] = 1;
+        }
+        else if (ttisLclosure(&uv)) {
+          /* A Lua closure upvalue gets no tag guard: its only traceable
+          ** use is as a CALL target, where the CGUARD validates the
+          ** closure identity.  A tag guard here would be TAG_OTHER and
+          ** poison the integer-only check; any non-call use of the slot
+          ** re-guards against it and rejects the trace as before.  The
+          ** closure itself is remembered in known_fn: at the backedge the
+          ** destination slot already holds the previous call's result,
+          ** not the closure, so the live stack cannot provide it. */
+          known_fn[a] = uv;
+          known[a] = 1;
+          fn_src[a] = a;
+          seen[a] = 0;
         }
         else if (ttisboolean(&uv)) {
           /* Dynamic-key writes validate the value tag at runtime; no
@@ -4881,7 +5006,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
             if (!luar_trace_ir_emit(t, &in)) return 0;
             seen[a + 2] = 1;
           }
-          if (b == 2 ? inline_leaf_call(t, a, fn, pc)
+          if (b == 2 ? (inline_leaf_call(t, a, fn, pc) ||
+                        inline_leaf_call_uv(t, a, fn, pc))
                      : inline_leaf_call2(t, a, fn, pc)) {
             seen[a] = 1;
             r = 1;

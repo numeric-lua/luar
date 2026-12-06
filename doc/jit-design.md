@@ -557,6 +557,11 @@ drops from ~135 ns to ~11 ns per element.  The blocked shapes are generic
    captured upvalues (table/pointer/number) and a tail return, covering
    `next_value` and `reader`.  Guard iterator identity and each captured
    upvalue; a mismatch exits to the interpreter at the `TFORCALL` PC.
+   *First slice landed*: one-parameter closures with a single integer
+   upvalue and a single arithmetic op are inlined (`inline_leaf_call_uv`
+   with `LUAR_IR_ULOADI`, covered by `tests/jit/226_inline_upval_ir.lua`).
+   `next_value`/`reader` still need branch bodies and an inlined nested
+   call, which remain open.
 3. **Global/C-function reads.**  `canonical_double` calls `type` through
    `GETTABUP _ENV`; either constant-fold a known C function (`type`) with a
    guard on the `_ENV` slot, or rely on the luatorch shim that removes the

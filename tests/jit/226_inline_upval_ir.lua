@@ -1,0 +1,121 @@
+-- jit/226_inline_upval_ir.lua -- J4 inlines a one-parameter Lua closure
+-- whose leaf body reads a captured upvalue (GETUPVAL; ADD/SUB/MUL;
+-- RETURN1).  The closure identity is CGUARDed at the call site and the
+-- upvalue is loaded through LUAR_IR_ULOADI on every iteration, so a
+-- same-tag value change stays native while a tag change exits at the CALL
+-- pc with the stack intact for the interpreter's generic call.
+local H = dofile("tests/helpers.lua")
+
+if jit.status() ~= true then
+  print("jit/226_inline_upval_ir: skipped (no native target)")
+  return
+end
+
+local k = 7
+local function fmul (x) return x * k end
+local function faddr (x) return k + x end
+local function fsubr (x) return k - x end
+local function fsubl (x) return x - k end
+
+local function loop (f, n)
+  local s = 0
+  for i = 1, n do s = s + f(i) end
+  return s
+end
+
+-- Per-shape loop bodies (a trace is installed per Proto, so each inlined
+-- form needs its own textual loop to compile independently).
+local function loop_mul (n)
+  local s = 0
+  for i = 1, n do s = s + fmul(i) end
+  return s
+end
+local function loop_addr (n)
+  local s = 0
+  for i = 1, n do s = s + faddr(i) end
+  return s
+end
+local function loop_subr (n)
+  local s = 0
+  for i = 1, n do s = s + fsubr(i) end
+  return s
+end
+local function loop_subl (n)
+  local s = 0
+  for i = 1, n do s = s + fsubl(i) end
+  return s
+end
+
+-- Reference results without any native code.
+jit.flush()
+jit.off()
+local want_mul = loop_mul(2000)
+local want_add = loop_addr(2000)
+local want_subr = loop_subr(2000)
+local want_subl = loop_subl(2000)
+
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+
+H.eq(loop_mul(2000), want_mul, "x * k")
+H.eq(loop_addr(2000), want_add, "k + x")
+H.eq(loop_subr(2000), want_subr, "k - x")
+H.eq(loop_subl(2000), want_subl, "x - k")
+
+local st = jit.stats()
+H.check(st.ir_compiled >= 4, "upvalue leaf traces compiled")
+H.check(st.ir_executed >= 4, "upvalue leaf traces ran")
+H.check(st.ir_call_exits == 0, "unexpected call exits")
+
+-- A same-tag upvalue mutation between runs must be picked up: ULOADI
+-- re-reads the value on every iteration.
+k = 11
+H.eq(loop(fmul, 2000), 11 * 2000 * 2001 // 2, "upvalue value mutation")
+
+-- A tag change (integer to float) makes ULOADI fail at the CALL pc; the
+-- interpreter performs the generic call with the slot intact.
+k = 0.5
+local gotf = loop(fmul, 2000)
+H.eq(gotf, 0.5 * (2000 * 2001) / 2, "upvalue tag change to float")
+H.check(math.type(gotf) == "float", "float result type")
+k = 7
+
+-- Two closures over the same Proto with different captures: the CGUARD
+-- identity check keeps each result exact (the second one may exit to the
+-- interpreter on the first trace; results must never diverge).
+local function mk (c) return function (x) return x + c end end
+local fa, fb = mk(3), mk(9)
+H.eq(loop(fa, 1500), 1500 * 1501 // 2 + 3 * 1500, "closure instance A")
+H.eq(loop(fb, 1500), 1500 * 1501 // 2 + 9 * 1500, "closure instance B")
+H.eq(loop(fa, 1500), 1500 * 1501 // 2 + 3 * 1500, "closure instance A again")
+
+-- A fresh closure per outer call still produces exact results.
+local function with_fresh (n)
+  local f = mk(5)
+  return loop(f, n)
+end
+H.eq(with_fresh(1500), 1500 * 1501 // 2 + 5 * 1500, "fresh closure per call")
+
+-- GC pressure: the closure and its upvalue stay anchored through the slot.
+collectgarbage("incremental")
+local acc = 0
+for round = 1, 20 do
+  acc = acc + loop(fmul, 500)
+  collectgarbage("step", 1)
+end
+H.eq(acc, 20 * (7 * 500 * 501 // 2), "gc-stressed upvalue inline")
+collectgarbage("generational")
+collectgarbage("collect")
+
+-- jit.flush() invalidates the installed trace; the loop recompiles and
+-- still produces the reference result.
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1")
+jit.on()
+H.eq(loop(fmul, 2000), 7 * 2000 * 2001 // 2, "recompile after flush")
+
+jit.flush()
+jit.opt.start("hotloop=56", "hotexit=10", "ir=0")
+jit.on()
+print("jit/226_inline_upval_ir ok")

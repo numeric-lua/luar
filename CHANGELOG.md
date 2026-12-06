@@ -31,6 +31,23 @@ the runtime, while the Lua language surface follows upstream Lua.
   iterator closure copy (tag OTHER) at the backedge, and
   `ir_integer_only` rejects traces with an OTHER guard.
 
+### Added (inlining)
+
+- J4: one-parameter Lua closures whose leaf body combines the parameter
+  with one captured integer upvalue (`GETUPVAL`; `ADD`/`SUB`/`MUL`;
+  `RETURN1`, either operand order) are now inlined into the caller's
+  trace.  The new `LUAR_IR_ULOADI` op loads the upvalue through the
+  CGUARDed closure on every iteration into the (already dead) function
+  slot, writing nothing and exiting at the CALL pc when the current value
+  is not an integer.  `GETUPVAL` of a Lua closure no longer emits a
+  `TAG_OTHER` guard (which made every such loop fall back): the slot is
+  left for the call's CGUARD and the closure is remembered in `known_fn`.
+  Coverage: `tests/jit/226_inline_upval_ir.lua`; benchmark
+  `j4/call_leaf_upval` (~4.3x over the interpreted default on the
+  development host).  `tests/jit/56_ir_call_exit.lua` and `j4/call_exit`
+  now use a two-upvalue callee so they keep covering the non-inlined
+  CALLEXIT path.
+
 ## [0.300.0] — 2026-12-04
 
 ### Tests

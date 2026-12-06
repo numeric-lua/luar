@@ -12258,6 +12258,12 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       sawtable = 1;
       continue;
     }
+    if (op->kind == LUAR_IR_ULOADI) {
+      /* The helper produces only integers or fails; the op itself is
+      ** outside the float chain. */
+      sawtable = 1;
+      continue;
+    }
     if (op->kind == LUAR_IR_FORLOOP || op->kind == LUAR_IR_RET ||
         op->kind == LUAR_IR_EXIT || op->kind == LUAR_IR_CGUARD)
       continue;
@@ -12345,6 +12351,8 @@ static int ir_integer_only (const LuaR_TraceIR *ir) {
     }
     else if (in->kind == LUAR_IR_TGETK || in->kind == LUAR_IR_TGETI)
       tag[in->a] = LUAR_IR_TAG_INT;
+    else if (in->kind == LUAR_IR_ULOADI)
+      tag[in->a] = LUAR_IR_TAG_INT;   /* the helper only produces integers */
     else if (in->kind == LUAR_IR_TGETKT)
       tag[in->a] = LUAR_IR_TAG_TABLE;
     else if (in->kind == LUAR_IR_TGETKS)

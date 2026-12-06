@@ -1480,14 +1480,35 @@ def {
   end,
 }
 
+local j4_uvf
+
+def {
+  name = "j4/call_leaf_upval", group = "j4",
+  note = "inlined leaf call reading a captured integer upvalue",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    local k = 7
+    j4_uvf = function (x) return x * k end
+    j4_prepare()
+  end,
+  run = function ()
+    local n = N(1500000)
+    local f = j4_uvf
+    local s = 0
+    for i = 1, n do s = s + f(i) end
+    return s
+  end,
+}
+
 def {
   name = "j4/call_exit", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,
   run = function ()
     local n = N(1500000)
-    local y = 10
-    local function f (x) return x + y end
+    local y, z = 10, 100
+    local function f (x) return x + y + z end
     local function g (fn, n)
       local s = 0
       for i = 1, n do s = s + fn(i) end

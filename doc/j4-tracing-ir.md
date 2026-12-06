@@ -49,7 +49,16 @@ mid-loop side-trace milestone.
   linked side depth and `LUAR_IR_MAX_DEPTH` is enforced at link time.
 - Leaf calls: **one integer argument and one integer result inlined** for
   upvalue-free leaf bodies (`MULK`/`ADDK`/`SUBK`/`ADDI`), guarded by closure
-  identity (`CGUARD`).  Unsupported calls fall back.
+  identity (`CGUARD`).  One-parameter closures whose leaf body combines the
+  parameter with **one captured integer upvalue** (`GETUPVAL`; `ADD`/`SUB`/
+  `MUL`; `RETURN1`, either operand order) are also inlined: the upvalue is
+  loaded per iteration through `LUAR_IR_ULOADI` into the function slot
+  (dead after the CGUARD), which writes nothing and exits at the CALL pc
+  when the value is not an integer.  `GETUPVAL` of a Lua closure no longer
+  poisons the integer-only check with a `TAG_OTHER` guard: the slot is left
+  unguarded for the call's CGUARD, and the closure is remembered in
+  `known_fn` (the destination slot holds the previous call's result at the
+  backedge, not the closure).  Unsupported calls fall back.
 - `__index`: table helpers reject tables with a metatable, so the native
   and side paths fall back instead of bypassing metamethods.
 - Differential coverage: deterministic array/hash rounds compare IR/side

@@ -1,3 +1,25 @@
+> **Upvalue leaf-inline check (2026-12-06, development host).**  J4 now
+> inlines one-parameter Lua closures whose leaf body combines the argument
+> with one captured integer upvalue (`GETUPVAL`; `ADD`/`SUB`/`MUL`;
+> `RETURN1`).  The upvalue is loaded per iteration through the new
+> `LUAR_IR_ULOADI` op into the (post-CGUARD dead) function slot, so a
+> same-tag mutation stays native and a tag change exits at the CALL pc
+> with the slot intact.  A `for i=1,1.5M do s = s + f(i) end` loop over
+> `function (x) return x * k end` went from 63.2 ms interpreted (the
+> default tier pays the call-exit fallback) to **14.6 ms** with `ir=1`
+> (~4.3x; stock Lua 47.6 ms, LuaJIT 1.32 ms — their register-allocated
+> trace-through-call remains the gap to close).  Two record-side fixes
+> were needed: `GETUPVAL` of a Lua closure no longer emits a
+> `TAG_OTHER` guard that poisoned the integer-only check (the slot is left
+> for the call's CGUARD, and the closure is remembered in `known_fn`
+> because at the backedge the destination slot holds the previous call's
+> result), and arithmetic ops mark their destination as trace-written so
+> body temporaries no longer get stale-tag guards.  The latter also
+> unblocked TFOR bodies whose temporaries overlap the TFORCALL argument
+> area.  `tests/jit/56_ir_call_exit.lua` and `j4/call_exit` now use a
+> two-upvalue callee to keep covering the non-inlined CALLEXIT path.
+> Coverage: `tests/jit/226_inline_upval_ir.lua`.
+>
 > **TFORCSTEP check (2026-12-06, development host).**
 > Generic-for loops
 > over C-function iterators (`string.gmatch`'s closure, `next`,
