@@ -47,7 +47,9 @@ soname examples, CLI output, changelog link), `doc/architecture.md`,
 `doc/jit-design.md`, `doc/performance.md` (current snapshot reference),
 `etc/luar.pc`, `man/luar.1` (date and version), `.github/workflows/ci.yml`
 (Linux install, pkg-config and macOS dylib pins), `tests/smoke.lua`,
-`tests/compat/extensions.lua`, `tests/embed/embed.c`, `tests/shared.sh`.
+`tests/compat/extensions.lua`, `tests/embed/embed.c`, `tests/shared.sh`,
+and the `tests/compat/milestone_*.lua` version pins (the milestone smoke
+tests track the current release).
 Leave `CHANGELOG.md` history and `doc/release-notes-*` untouched.
 
 ### 3. Refresh the upstream baseline

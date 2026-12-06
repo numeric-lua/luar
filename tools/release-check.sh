@@ -89,6 +89,12 @@ check tests/smoke.lua "luar.version == \"$VERSION\"" "smoke version"
 check tests/compat/extensions.lua "H.eq(luar.version, \"$VERSION\")" \
   "compat luar.version"
 check tests/compat/extensions.lua "\"Luar $VERSION\"" "compat jit.version"
+for f in tests/compat/milestone_*.lua; do
+  check "$f" "luar.version, \"$VERSION\"" "milestone version pin"
+  if grep -q 'jit.version' "$f" 2>/dev/null; then
+    check "$f" "jit.version, \"Luar $VERSION\"" "milestone jit.version pin"
+  fi
+done
 check tests/embed/embed.c "luar_version(), \"$VERSION\"" "embed luar_version"
 check tests/embed/embed.c "lua_tostring(L, -1), \"$VERSION\"" "embed luar.version"
 check tests/shared.sh "\"Luar $VERSION (Lua 5.5.1)\"" "shared banner"
