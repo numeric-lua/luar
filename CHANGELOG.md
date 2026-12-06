@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/499_ffi_float_edges.lua` covers NaN, infinities, signed zero,
+  float precision and float overflow.
+
 - `tests/ffi/498_ffi_64bit_edges.lua` covers int64 min, uint64 max/wrap,
   out-of-range double normalization and signed wrap.
 
