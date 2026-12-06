@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/493_ffi_metatype_ctype.lua` covers the ctype returned by
+  `ffi.metatype`, istype/sizeof and `ffi.new` compatibility.
+
 - `tests/ffi/492_ffi_metatype_index_function.lua` covers function-valued
   `__index`, direct fields, missing keys and computed values after writes.
 
