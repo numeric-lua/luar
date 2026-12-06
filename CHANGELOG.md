@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/501_ffi_tonumber_types.lua` covers tonumber for enum, bool,
+  char, null pointers and tables.
+
 - `tests/ffi/500_ffi_tonumber.lua` covers tonumber for int32/uint32/int64,
   float and double cdata.
 
