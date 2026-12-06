@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/498_ffi_64bit_edges.lua` covers int64 min, uint64 max/wrap,
+  out-of-range double normalization and signed wrap.
+
 - `tests/ffi/497_ffi_numeric_edges.lua` covers int64 max, uint64 wrap,
   NaN/inf to int and int8 narrowing.
 
