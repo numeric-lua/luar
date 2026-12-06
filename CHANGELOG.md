@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/484_ffi_gc_argument.lua` covers the cdata argument passed to
+  finalizers for arrays, structs, pointers and casts.
+
 - `tests/ffi/483_ffi_gc.lua` covers finalizer attach, detach, replacement,
   return value and multiple collected cdata.
 
