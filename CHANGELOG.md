@@ -10,6 +10,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/485_ffi_gc_c_finalizer.lua` covers C `free` as a finalizer for
+  malloc'ed pointers, including replacement, detach and held references.
+
 - `tests/ffi/484_ffi_gc_argument.lua` covers the cdata argument passed to
   finalizers for arrays, structs, pointers and casts.
 
