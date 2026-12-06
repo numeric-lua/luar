@@ -173,6 +173,60 @@ H.check(math.type(got_int) == math.type(wf_int),
         "result type matches the interpreter")
 q = 0.5
 
+-- Two-op chained bodies (GETUPVAL first, ops accumulating in the upvalue
+-- temp) inline as well; two upvalues or a temp before the GETUPVAL stay on
+-- the interpreter and must remain exact.
+local h1 = function (x) return x * k + 3 end
+local h2 = function (x) return x * k - x end
+local h3 = function (x) return k * 2 * x end
+local function loop_h1 (n)
+  local s = 0
+  for i = 1, n do s = s + h1(i) end
+  return s
+end
+local function loop_h2 (n)
+  local s = 0
+  for i = 1, n do s = s + h2(i) end
+  return s
+end
+local function loop_h3 (n)
+  local s = 0
+  for i = 1, n do s = s + h3(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wh1, wh2, wh3 = loop_h1(2000), loop_h2(2000), loop_h3(2000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+H.eq(loop_h1(2000), wh1, "x * k + 3")
+H.eq(loop_h2(2000), wh2, "x * k - x")
+H.eq(loop_h3(2000), wh3, "k * 2 * x")
+do
+  local st2 = jit.stats()
+  H.check(st2.ir_executed >= 3, "two-op leaf traces did not run")
+end
+
+-- Out-of-model shapes stay correct on the fallback path.
+local c = 3
+local function g_two_uv (x) return x * k + c end   -- two upvalues
+local function g_tmp_first (x) return (x + 1) * k end  -- temp before GETUPVAL
+local function loop_g (f, n)
+  local s = 0
+  for i = 1, n do s = s + f(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wg1 = loop_g(g_two_uv, 2000)
+local wg2 = loop_g(g_tmp_first, 2000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1")
+jit.on()
+H.eq(loop_g(g_two_uv, 2000), wg1, "two upvalues fallback")
+H.eq(loop_g(g_tmp_first, 2000), wg2, "temp-first fallback")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

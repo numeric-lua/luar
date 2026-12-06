@@ -16,6 +16,14 @@ the runtime, while the Lua language surface follows upstream Lua.
   `j4/call_leaf_upvalf` (~3.9x over the interpreted default on the
   development host).
 
+- J4: the same inliner now takes bodies of **one or two chained**
+  arithmetic ops (`x * k + 3`, `x * k - x`, `k * 2 * x`): GETUPVAL first,
+  ops accumulating in the upvalue temp, operands from the parameter, the
+  temp and integer constants.  The fallible upvalue load is always emitted
+  before any stack write, so every exit stays interpreter-consistent.
+  Bodies with two upvalues, a temp computed before the GETUPVAL, branches
+  or nested calls stay on the existing fallbacks.
+
 ## [0.301.0] — 2026-12-06
 
 ### JIT

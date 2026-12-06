@@ -1859,27 +1859,33 @@ static int inline_leaf_call2 (LuaR_TraceIR *t, int a, TValue *fn,
 }
 
 
-/* LUAR: one-parameter Lua closure whose body is a single arithmetic op
-** between the parameter and one captured numeric upvalue, e.g.
-** 'function (x) return x * k end' (GETUPVAL; ADD/SUB/MUL; RETURN1).  The
-** closure identity is CGUARDed by the caller.  The upvalue is loaded
-** through LUAR_IR_ULOADI/ULOADF into the function slot itself: that slot
-** is dead after the CGUARD (the interpreter's own poscall overwrites it
-** with the result), and the load writes nothing when the current value
+/* LUAR: one-parameter Lua closure whose body is one or two chained
+** arithmetic ops over the parameter, one captured numeric upvalue and
+** integer constants, e.g. 'function (x) return x * k + 3 end'.
+** Bytecode shape: GETUPVAL first, then up to two ADD/SUB/MUL/ADDI/ADDK/
+** SUBK/MULK ops whose destination is the GETUPVAL temp and whose operands
+** are the param (R0), the running temp and constants, and a RETURN1 of the
+** temp.  The closure identity is CGUARDed by the caller.  The upvalue is
+** loaded through LUAR_IR_ULOADI/ULOADF into the function slot itself: that
+** slot is dead after the CGUARD (the interpreter's own poscall overwrites
+** it with the result), and the load writes nothing when the current value
 ** has the wrong number flavour, so a failing load exits at the CALL pc
-** with the slot intact for the interpreter's generic call.  A same-tag
-** mutation of the upvalue stays native because the load re-reads it every
-** iteration.  A float upvalue uses the FADD/FSUB/FMUL helpers, which apply
-** Lua's mixed numeric conversion to the (guarded) integer argument.
-** Non-numeric upvalues and any other body shape stay on the existing
-** fallbacks. */
+** with the slot intact for the interpreter's generic call.  The fallible
+** load is always emitted before any stack write, keeping every later exit
+** interpreter-consistent.  A same-tag mutation of the upvalue stays native
+** because the load re-reads it every iteration.  A float upvalue uses the
+** FADD/FSUB/FMUL helpers (and FADDI/FMULK for constants), which apply
+** Lua's mixed numeric conversion to the guarded integer argument.  Wider
+** bodies (two upvalues, a temp that is not the GETUPVAL slot, branches,
+** nested calls) stay on the existing fallbacks. */
 static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
                                 int pc) {
   LClosure *cl;
   Proto *fp;
-  Instruction guv, arith, ret;
-  int uvdst, uvidx, i, n, opb, opc;
-  int uvfloat;
+  Instruction guv, ret;
+  Instruction arith[2];
+  int narith = 0, usesuv = 0;
+  int uvdst, uvidx, i, n, uvfloat;
   TValue *uv;
   LuaR_IRIns in;
   if (!ttisLclosure(fn))
@@ -1890,7 +1896,7 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
       fp->numparams != 1 || fp->maxstacksize < 2)
     return 0;
   n = fp->sizecode;
-  if (n < 4 || n > 6)
+  if (n < 4 || n > 8)
     return 0;
   guv = fp->code[0];
   if (GET_OPCODE(guv) != OP_GETUPVAL)
@@ -1905,27 +1911,58 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
   if (!ttisinteger(uv) && !ttisfloat(uv))
     return 0;   /* only integer and float upvalues are inlined */
   uvfloat = ttisfloat(uv);
-  arith = fp->code[1];
-  if (GET_OPCODE(arith) != OP_ADD && GET_OPCODE(arith) != OP_SUB &&
-      GET_OPCODE(arith) != OP_MUL)
-    return 0;
-  opb = GETARG_B(arith);
-  opc = GETARG_C(arith);
-  /* operands must be the param (R0) and the upvalue temp, in either
-  ** order (SUB is not commutative); the destination may alias them */
-  if (!((opb == 0 && opc == uvdst) || (opb == uvdst && opc == 0)))
-    return 0;
-  i = 2;
+  i = 1;
+  while (i < n && narith < 2) {
+    Instruction ai = fp->code[i];
+    int op = GET_OPCODE(ai);
+    int ob, oc = 0;
+    if (op == OP_MMBIN || op == OP_MMBINI || op == OP_MMBINK) {
+      i++;
+      continue;
+    }
+    if (op == OP_RETURN1)
+      break;
+    if (op != OP_ADD && op != OP_SUB && op != OP_MUL &&
+        op != OP_ADDK && op != OP_SUBK && op != OP_MULK &&
+        op != OP_ADDI)
+      return 0;
+    if (GETARG_A(ai) != uvdst)
+      return 0;   /* the running value stays in the GETUPVAL temp */
+    ob = GETARG_B(ai);
+    if (ob != 0 && ob != uvdst)
+      return 0;
+    if (ob == uvdst)
+      usesuv = 1;
+    if (op == OP_ADD || op == OP_SUB || op == OP_MUL) {
+      oc = GETARG_C(ai);
+      if (oc != 0 && oc != uvdst)
+        return 0;
+      if (oc == uvdst)
+        usesuv = 1;
+    }
+    else if (op == OP_ADDI) {
+      /* small integer immediate; always fine */
+    }
+    else {
+      int kk = GETARG_C(ai);
+      if (kk < 0 || kk >= fp->sizek || !ttisinteger(&fp->k[kk]))
+        return 0;   /* integer constants only */
+    }
+    arith[narith++] = ai;
+    i++;
+  }
+  /* skip the MMBIN fallback markers between the last arithmetic op and
+  ** the RETURN1 */
   while (i < n) {
     int mop = GET_OPCODE(fp->code[i]);
     if (mop != OP_MMBIN && mop != OP_MMBINI && mop != OP_MMBINK)
       break;
     i++;
   }
-  if (i >= n)
+  if (narith < 1 || !usesuv || i >= n)
     return 0;
   ret = fp->code[i];
-  if (GET_OPCODE(ret) != OP_RETURN1 || GETARG_A(ret) != GETARG_A(arith))
+  if (GET_OPCODE(ret) != OP_RETURN1 || GETARG_A(ret) != uvdst)
     return 0;
   memset(&in, 0, sizeof(in));
   in.kind = uvfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
@@ -1935,20 +1972,44 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
   in.pc = pc;
   if (!luar_trace_ir_emit(t, &in))
     return 0;
-  memset(&in, 0, sizeof(in));
-  if (uvfloat)
-    in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_FADD :
-              (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_FSUB : LUAR_IR_FMUL;
-  else
-    in.kind = (GET_OPCODE(arith) == OP_ADD) ? LUAR_IR_ADD :
-              (GET_OPCODE(arith) == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
-  in.a = (uint8_t)a;
-  in.b = (uint8_t)(opb == 0 ? a + 1 : a);
-  in.c = (uint8_t)(opc == 0 ? a + 1 : a);
-  in.pc = pc;
-  return luar_trace_ir_emit(t, &in);
+  for (i = 0; i < narith; i++) {
+    Instruction ai = arith[i];
+    int op = GET_OPCODE(ai);
+    int ob = GETARG_B(ai), oc = GETARG_C(ai);
+    memset(&in, 0, sizeof(in));
+    in.a = (uint8_t)a;
+    in.b = (uint8_t)(ob == 0 ? a + 1 : a);
+    in.pc = pc;
+    if (op == OP_ADD || op == OP_SUB || op == OP_MUL) {
+      in.kind = uvfloat ? (op == OP_ADD ? LUAR_IR_FADD :
+                           op == OP_SUB ? LUAR_IR_FSUB : LUAR_IR_FMUL)
+                        : (op == OP_ADD ? LUAR_IR_ADD :
+                           op == OP_SUB ? LUAR_IR_SUB : LUAR_IR_MUL);
+      in.c = (uint8_t)(oc == 0 ? a + 1 : a);
+    }
+    else {
+      int kk = (op == OP_ADDI) ? 0 : GETARG_C(ai);
+      int64_t kv = (op == OP_ADDI) ? (int64_t)GETARG_sC(ai)
+                                   : ivalue(&fp->k[kk]);
+      if (uvfloat) {
+        if (op == OP_SUBK)
+          return 0;   /* no FSUBK op; keep the fallback */
+        in.kind = (op == OP_MULK) ? LUAR_IR_FMULK : LUAR_IR_FADDI;
+        in.nval = (double)kv;
+      }
+      else {
+        in.kind = (op == OP_ADDI) ? LUAR_IR_ADDI :
+                  (op == OP_ADDK) ? LUAR_IR_ADDK :
+                  (op == OP_SUBK) ? LUAR_IR_SUBK : LUAR_IR_MULK;
+        in.ival = kv;
+        in.nval = (double)kv;
+      }
+    }
+    if (!luar_trace_ir_emit(t, &in))
+      return 0;
+  }
+  return 1;
 }
-
 
 
 /* Record-time proof that a CALL argument slot was just loaded with an

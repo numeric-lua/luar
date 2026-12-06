@@ -50,14 +50,16 @@ mid-loop side-trace milestone.
 - Leaf calls: **one integer argument and one integer result inlined** for
   upvalue-free leaf bodies (`MULK`/`ADDK`/`SUBK`/`ADDI`), guarded by closure
   identity (`CGUARD`).  One-parameter closures whose leaf body combines the
-  parameter with **one captured numeric upvalue** (`GETUPVAL`; `ADD`/`SUB`/
-  `MUL`; `RETURN1`, either operand order) are also inlined: the upvalue is
-  loaded per iteration through `LUAR_IR_ULOADI` (integer) or
+  parameter with **one captured numeric upvalue** (`GETUPVAL` first, then
+  one or two chained `ADD`/`SUB`/`MUL`/`ADDI`/`ADDK`/`SUBK`/`MULK` ops
+  accumulating in the upvalue temp, then `RETURN1`) are also inlined: the
+  upvalue is loaded per iteration through `LUAR_IR_ULOADI` (integer) or
   `LUAR_IR_ULOADF` (float) into the function slot (dead after the CGUARD),
   which writes nothing and exits at the CALL pc when the value's number
-  flavour changed.  Float upvalues use the `FADD`/`FSUB`/`FMUL` helpers,
-  which apply Lua's mixed numeric conversion to the guarded integer
-  argument.  `GETUPVAL` of a Lua closure no longer poisons the integer-only
+  flavour changed.  The fallible load is emitted before any stack write,
+  keeping every later exit interpreter-consistent.  Float upvalues use the
+  `FADD`/`FSUB`/`FMUL` helpers (and `FADDI`/`FMULK` for constants), which
+  apply Lua's mixed numeric conversion to the guarded integer argument.  `GETUPVAL` of a Lua closure no longer poisons the integer-only
   check with a `TAG_OTHER` guard: the slot is left unguarded for the call's
   CGUARD, and the closure is remembered in `known_fn` (the destination slot
   holds the previous call's result at the backedge, not the closure).
