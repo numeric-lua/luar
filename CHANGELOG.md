@@ -76,6 +76,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/103_opt_errors.lua` covers unknown/invalid `jit.opt.start`
+  options, recovery and status stability.
+
 - `tests/jit/102_opt_ir_toggle.lua` covers `ir=0`/`ir=1` transitions,
   hotloop changes and flush-by-function.
 
