@@ -32,6 +32,15 @@ the runtime, while the Lua language surface follows upstream Lua.
   interpreted default on the development host — the iterator call itself
   dominates).
 
+### Performance (interpreter)
+
+- The per-call JIT continuation check is now inline with a two-load
+  early-out (`luari_jit_continue_fast`), and the per-backedge run gate
+  collapsed from five scattered `Proto` loads to one `luar_hascode` byte.
+  Call-heavy interpreted code loses much of the JIT-hook overhead:
+  `numeric/fib` 1.12x -> 1.05x and `coroutine/ping_pong` 1.36x -> 1.19x
+  versus stock Lua on the development host.
+
 ## [0.301.0] — 2026-12-06
 
 ### JIT
@@ -66,6 +75,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   `ir_integer_only` rejects traces with an OTHER guard.
 
 ### Tests
+
+- `tests/ffi/505_ffi_metatype_tostring.lua` covers `__tostring` string/number
+  returns and nil/table errors with recovery.
 
 - New `tests/jit/225_tfor_cstep_ir.lua` (C-iterator generic-for roots) and
   `tests/jit/226_inline_upval_ir.lua` (upvalue leaf inlining).
