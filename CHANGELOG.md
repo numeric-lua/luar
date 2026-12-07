@@ -76,6 +76,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/101_toggle_continuation.lua` covers the continuation fast path
+  across `jit.off`, re-enable, flush and repeated call loops.
+
 - `tests/jit/100_toggle_stale_hascode.lua` covers a compiled loop across
   `jit.off`, re-enable, `jit.flush` and repeated sizes, exercising the
   persistent `luar_hascode` gate.
