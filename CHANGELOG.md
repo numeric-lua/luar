@@ -1,4 +1,14 @@
-## Unreleased
+## [0.303.0] — 2026-12-07
+
+### JIT
+
+- J4: the leaf-call inliner also accepts the affine body `x*k + c` with
+  two captured integer upvalues.  The first load reuses the function
+  slot; after the multiply the argument slot is dead and holds the second
+  upvalue, and a failed second load restores the closure into the function
+  slot so the interpreter can still perform the original call.  Value
+  mutation, tag-change fallback and GC are covered by `jit/226`; benchmark
+  row `j4/call_leaf_upval2`.
 
 ### Tests
 

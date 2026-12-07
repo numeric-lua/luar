@@ -486,13 +486,15 @@ int luar_trace_ir_verify (const LuaR_TraceIR *t, char *err, size_t errlen) {
         }
         break;
       case LUAR_IR_ULOADI:
-        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0) {
+        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0 ||
+            (in->b != 0 && !valid_slot(t, in->c))) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad uloadi");
           return 0;
         }
         break;
       case LUAR_IR_ULOADF:
-        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0) {
+        if (!valid_slot(t, in->a) || in->ival == 0 || in->nval < 0 ||
+            (in->b != 0 && !valid_slot(t, in->c))) {
           if (err != NULL && errlen > 0) snprintf(err, errlen, "bad uloadf");
           return 0;
         }
@@ -671,36 +673,49 @@ int64_t luar_trace_uload (lua_State *L, TValue *out, LClosure *expected,
 ** target, pinned by identity at the call site, not the running frame's
 ** closure.  Nothing is written on failure, so the exit leaves the stack
 ** untouched and the interpreter can perform the real call. */
-int luar_trace_uload_int (TValue *out, LClosure *cl, int idx) {
+int luar_trace_uload_int (TValue *out, LClosure *cl, int idx,
+                          lua_State *L, TValue *funcslot) {
   UpVal *uv;
   TValue *v;
   if (out == NULL || cl == NULL || idx < 0 || idx >= (int)cl->nupvalues)
-    return 0;
+    goto fail;
   uv = cl->upvals[idx];
   if (uv == NULL || uv->v.p == NULL)
-    return 0;
+    goto fail;
   v = uv->v.p;
   if (!ttisinteger(v))
-    return 0;
+    goto fail;
   setivalue(out, ivalue(v));
   return 1;
+fail:
+  /* A second upvalue may use the argument slot as scratch.  Restore the
+  ** closure into the function slot so an exit at the CALL pc can still
+  ** perform the original call. */
+  if (funcslot != NULL && funcslot != out)
+    setclLvalue(L, funcslot, cl);
+  return 0;
 }
 
 
 /* LUAR: the float twin of luar_trace_uload_int. */
-int luar_trace_uload_float (TValue *out, LClosure *cl, int idx) {
+int luar_trace_uload_float (TValue *out, LClosure *cl, int idx,
+                            lua_State *L, TValue *funcslot) {
   UpVal *uv;
   TValue *v;
   if (out == NULL || cl == NULL || idx < 0 || idx >= (int)cl->nupvalues)
-    return 0;
+    goto fail;
   uv = cl->upvals[idx];
   if (uv == NULL || uv->v.p == NULL)
-    return 0;
+    goto fail;
   v = uv->v.p;
   if (!ttisfloat(v))
-    return 0;
+    goto fail;
   setfltvalue(out, fltvalue(v));
   return 1;
+fail:
+  if (funcslot != NULL && funcslot != out)
+    setclLvalue(L, funcslot, cl);
+  return 0;
 }
 
 
@@ -2009,6 +2024,103 @@ static int inline_leaf_call_uv (LuaR_TraceIR *t, int a, TValue *fn,
       return 0;
   }
   return 1;
+}
+
+
+/* LUAR: two captured integer upvalues in the exact affine leaf body
+** x*k + c.  The first load uses the function slot a; after the multiply
+** the argument slot a+1 is dead and holds the second upvalue as scratch.
+** If the second load fails, the helper restores the closure into a so the
+** interpreter can still perform the original CALL; the argument stays in
+** a+1.  The multiply/add are native integer ops, and the body is guarded
+** to have an integer argument. */
+static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
+                                 int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1, i2, i3;
+  int ki, ci, n;
+  TValue *uk, *uc;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn))
+    return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 2 ||
+      fp->numparams != 1 || fp->maxstacksize < 3)
+    return 0;
+  n = fp->sizecode;
+  if (n < 6 || n > 9)
+    return 0;
+  i0 = fp->code[0];
+  if (GET_OPCODE(i0) != OP_GETUPVAL || GETARG_A(i0) != 1)
+    return 0;
+  i1 = fp->code[1];
+  if (GET_OPCODE(i1) != OP_MUL || GETARG_A(i1) != 1 ||
+      GETARG_B(i1) != 0 || GETARG_C(i1) != 1)
+    return 0;
+  ki = GETARG_B(i0);
+  if (ki < 0 || ki >= (int)cl->nupvalues || cl->upvals[ki] == NULL ||
+      cl->upvals[ki]->v.p == NULL)
+    return 0;
+  uk = cl->upvals[ki]->v.p;
+  if (!ttisinteger(uk))
+    return 0;
+  {
+    int q = 2;
+    while (q < n && (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+                     GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+                     GET_OPCODE(fp->code[q]) == OP_MMBINK))
+      q++;
+    if (q + 2 >= n)
+      return 0;
+    i2 = fp->code[q];
+    i3 = fp->code[q + 1];
+    if (GET_OPCODE(i2) != OP_GETUPVAL || GETARG_A(i2) != 2)
+      return 0;
+    if (GET_OPCODE(i3) != OP_ADD || GETARG_A(i3) != 1 ||
+        GETARG_B(i3) != 1 || GETARG_C(i3) != 2)
+      return 0;
+    ci = GETARG_B(i2);
+    if (ci < 0 || ci >= (int)cl->nupvalues || cl->upvals[ci] == NULL ||
+        cl->upvals[ci]->v.p == NULL)
+      return 0;
+    uc = cl->upvals[ci]->v.p;
+    if (!ttisinteger(uc))
+      return 0;
+    q += 2;
+    while (q < n && (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+                     GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+                     GET_OPCODE(fp->code[q]) == OP_MMBINK))
+      q++;
+    if (q >= n || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+        GETARG_A(fp->code[q]) != 1)
+      return 0;
+  }
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_ULOADI; in.a = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl;
+  in.nval = (double)ki;
+  in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in))
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.b = (uint8_t)(a + 1); in.c = (uint8_t)a; in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in))
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_ULOADI; in.a = (uint8_t)(a + 1); in.b = 1;
+  in.c = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl;
+  in.nval = (double)ci;
+  in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in))
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_ADD; in.a = (uint8_t)a;
+  in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
 }
 
 
@@ -5129,7 +5241,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
             seen[a + 2] = 1;
           }
           if (b == 2 ? (inline_leaf_call(t, a, fn, pc) ||
-                        inline_leaf_call_uv(t, a, fn, pc))
+                        inline_leaf_call_uv(t, a, fn, pc) ||
+                        inline_leaf_call_uv2(t, a, fn, pc))
                      : inline_leaf_call2(t, a, fn, pc)) {
             seen[a] = 1;
             r = 1;

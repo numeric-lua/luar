@@ -364,8 +364,10 @@ int64_t luar_trace_tgetf_generic (TValue *tv, lua_Integer key, double *out);
 int64_t luar_trace_tget_generic (TValue *tv, lua_Integer key, int64_t *out);
 int64_t luar_trace_uload (lua_State *L, TValue *out, LClosure *expected,
                           int idx);
-int luar_trace_uload_int (TValue *out, LClosure *cl, int idx);
-int luar_trace_uload_float (TValue *out, LClosure *cl, int idx);
+int luar_trace_uload_int (TValue *out, LClosure *cl, int idx,
+                          lua_State *L, TValue *funcslot);
+int luar_trace_uload_float (TValue *out, LClosure *cl, int idx,
+                            lua_State *L, TValue *funcslot);
 int64_t luar_trace_fmul (TValue *a, TValue *b, TValue *c);
 int64_t luar_trace_tset_int (TValue *tv, lua_Integer key, TValue *val);
 int64_t luar_trace_tset_hash (TValue *tv, lua_Integer key, TValue *val);

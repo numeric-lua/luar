@@ -12594,6 +12594,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
       jit_queue_trace_event(J, 2, J->traces);
     }
     if (recorded) {
+
       J->ir_traces++;
       J->ir_ops += (uint32_t)ir.nins;
       int newcode = 0;

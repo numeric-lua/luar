@@ -110,6 +110,15 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.303.0 two-upvalue affine call check (2026-12-07, development host).**
+> J4 inlines `function (x) return x * k + c end` with two captured integer
+> upvalues.  The second load uses the dead argument slot; on failure the
+> closure is restored into the function slot before exiting at the CALL pc.
+> On 1.5M calls the affine inlined loop is **9.9 ms vs 40.2 ms**
+> interpreted (~4.1x); value mutation, tag change and GC are covered by
+> `jit/226`.  The first upvalue load reuses the function slot, so no extra
+> trace scratch slot is needed.
+>
 > **J4 bulk-TFOR root check (2026-11-29, development host).**
 > With `jit.opt.start("ir=1")` a generic-for loop over the bulk FFI
 > iterators is now a J4 root: the trace runs the body natively and calls the

@@ -208,7 +208,8 @@ do
   H.check(st2.ir_executed >= 3, "two-op leaf traces did not run")
 end
 
--- Out-of-model shapes stay correct on the fallback path.
+-- Two captured integer upvalues in the affine shape x*k + c inline using
+-- a+2 as scratch.  A temp built before GETUPVAL remains a fallback.
 local c = 3
 local function g_two_uv (x) return x * k + c end   -- two upvalues
 local function g_tmp_first (x) return (x + 1) * k end  -- temp before GETUPVAL
@@ -217,15 +218,48 @@ local function loop_g (f, n)
   for i = 1, n do s = s + f(i) end
   return s
 end
+local function loop_two (n)
+  local s = 0
+  for i = 1, n do s = s + g_two_uv(i) end
+  return s
+end
 jit.flush()
 jit.off()
 local wg1 = loop_g(g_two_uv, 2000)
 local wg2 = loop_g(g_tmp_first, 2000)
+local wt = loop_two(2000)
 jit.flush()
 jit.opt.start("ir=1", "hotloop=1")
 jit.on()
-H.eq(loop_g(g_two_uv, 2000), wg1, "two upvalues fallback")
+local before_uv2 = jit.stats().ir_executed
+H.eq(loop_two(2000), wt, "two upvalues affine direct")
+H.check(jit.stats().ir_executed > before_uv2,
+        "two-upvalue affine trace did not execute")
+H.eq(loop_g(g_two_uv, 2000), wg1, "two upvalues affine indirect")
 H.eq(loop_g(g_tmp_first, 2000), wg2, "temp-first fallback")
+
+-- The upvalues are re-read every iteration: a same-type mutation is
+-- observed, and a tag change makes ULOAD2 restore the function slot and
+-- fall back to the interpreter at the CALL pc.
+c = 5
+H.eq(loop_two(2000), 7 * 2000 * 2001 // 2 + 5 * 2000,
+     "two upvalues value mutation")
+c = 0.5
+H.eq(loop_two(2000), 7 * 2000 * 2001 // 2 + 0.5 * 2000,
+     "two upvalues tag change")
+c = 3
+
+-- GC pressure with the second upvalue live in the scratch slot.
+collectgarbage("incremental")
+local gc_acc = 0
+for _ = 1, 20 do
+  gc_acc = gc_acc + loop_two(300)
+  collectgarbage("step", 1)
+end
+H.eq(gc_acc, 20 * (7 * 300 * 301 // 2 + 3 * 300),
+     "gc-stressed two-upvalue inline")
+collectgarbage("generational")
+collectgarbage("collect")
 
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
