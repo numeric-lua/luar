@@ -2155,7 +2155,7 @@ static int inline_leaf_call_uv2arg2uv (LuaR_TraceIR *t, int a, TValue *fn,
     return 0;
   cl = (LClosure *)fn->value_.gc;
   fp = cl->p;
-  if (fp == NULL || isvararg(fp) || cl->nupvalues < 2 ||
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 1 ||
       fp->numparams != 2 || fp->maxstacksize < 4 || fp->sizecode < 9)
     return 0;
   i0 = fp->code[0];

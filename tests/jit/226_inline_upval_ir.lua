@@ -513,6 +513,48 @@ H.eq(acc22, 20 * (7 * 300 * 301 // 2 + 3 * 2 * 300),
 collectgarbage("generational")
 collectgarbage("collect")
 
+-- Shared single upvalue: x*k OP y*k reuses the same index twice.
+local sk = 7
+local function g_shared_add (x, y) return x * sk + y * sk end
+local function g_shared_sub (x, y) return x * sk - y * sk end
+local function g_shared_mul (x, y) return x * sk * (y * sk) end
+local function loop_shared (f, n)
+  local s = 0
+  for i = 1, n do s = s + f(i, 2) end
+  return s
+end
+jit.flush()
+jit.off()
+local wsa = loop_shared(g_shared_add, 1000)
+local wss = loop_shared(g_shared_sub, 1000)
+local wsm = loop_shared(g_shared_mul, 1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_shared = jit.stats().ir_executed
+H.eq(loop_shared(g_shared_add, 1000), wsa, "shared add")
+H.eq(loop_shared(g_shared_sub, 1000), wss, "shared sub")
+H.eq(loop_shared(g_shared_mul, 1000), wsm, "shared mul")
+H.check(jit.stats().ir_executed >= before_shared + 3,
+        "shared-upvalue traces did not execute")
+sk = 5
+H.eq(loop_shared(g_shared_add, 1000), 5 * 1000 * 1001 // 2 + 5 * 2 * 1000,
+     "shared upvalue mutation")
+sk = 0.5
+H.eq(loop_shared(g_shared_add, 1000), 0.5 * 1000 * 1001 / 2 + 0.5 * 2 * 1000,
+     "shared upvalue tag change")
+sk = 7
+collectgarbage("incremental")
+local shared_acc = 0
+for _ = 1, 20 do
+  shared_acc = shared_acc + loop_shared(g_shared_add, 300)
+  collectgarbage("step", 1)
+end
+H.eq(shared_acc, 20 * (7 * 300 * 301 // 2 + 7 * 2 * 300),
+     "shared-upvalue GC")
+collectgarbage("generational")
+collectgarbage("collect")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

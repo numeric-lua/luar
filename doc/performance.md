@@ -110,6 +110,12 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.310.0 shared-upvalue check (2026-12-07, dev host).**
+> The two-argument/two-upvalue inliner also accepts a single shared
+> upvalue (`x*k + y*k`, `x*k - y*k`, `x*k * (y*k)`) by allowing the same
+> GETUPVAL index twice.  `jit/226` covers all three operators, mutation,
+> tag change and GC.
+>
 > **0.309.0 two-arg/two-upvalue check (2026-12-07, dev host).**
 > J4 also inlines `x*k + y*c`, `x*k - y*c` and `x*k * (y*c)` with two
 > captured numeric upvalues.  `x*k` uses the result slot, `y*c` the dead

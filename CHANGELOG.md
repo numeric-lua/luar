@@ -27,8 +27,10 @@
 - J4: two-parameter, two-upvalue leaves `x*k + y*c`, `x*k - y*c` and
   `x*k * (y*c)` are inlined too, including mixed integer/float upvalues.
   `x*k` runs in the result slot, `y*c` in the dead x slot, and the final
-  op combines them; a failed second load restores the closure.  `jit/226`
-  covers the three operators, mutation, tag change and GC.
+  op combines them; a failed second load restores the closure.  The same
+  path also accepts a **shared single upvalue** (`x*k + y*k`, `-`, `*`)
+  when both GETUPVALs use the same index.  `jit/226` covers the three
+  operators, mutation, tag change and GC.
 
 ### Tests
 
