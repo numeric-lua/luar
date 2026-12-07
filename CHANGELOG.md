@@ -2,15 +2,15 @@
 
 ### JIT
 
-- J4: the leaf-call inliner also accepts the affine body `x*k + c` with
-  two captured numeric upvalues, both integer or both float.  The first
-  load reuses the function slot; after the multiply the argument slot is
-  dead and holds the second upvalue, and a failed second load restores the
-  closure into the function slot so the interpreter can still perform the
-  original call.  Integer uses `MUL`/`ADD`; float uses
-  `FMUL`/`FADD` and `ULOADF`.  Value mutation, tag-change fallback and GC
-  are covered by `jit/226`; benchmark rows `j4/call_leaf_upval2` and
-  `j4/call_leaf_upval2f`.
+- J4: the leaf-call inliner also accepts affine bodies `x*k + c`,
+  `x*k - c` and `x*k * c` with two captured numeric upvalues, both
+  integer or both float.  The first load reuses the function slot; after
+  the multiply the argument slot is dead and holds the second upvalue, and
+  a failed second load restores the closure into the function slot so the
+  interpreter can still perform the original call.  Integer uses
+  `MUL`/`ADD`/`SUB`; float uses `FMUL`/`FADD`/`FSUB` and `ULOADF`.
+  Value mutation, tag-change fallback and GC are covered by `jit/226`;
+  benchmark rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
 
 ### Tests
 
@@ -1618,7 +1618,7 @@ Full details: [doc/release-notes-0.263.md](doc/release-notes-0.263.md)
   iterator and `ffi/cdata_index_sum` for the interpreted cdata index fast
   path; both are skipped outside a Luar FFI build.
 
-## Unreleased
+## [0.305.0] — 2026-12-07
 
 ### Changed
 

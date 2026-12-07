@@ -301,6 +301,52 @@ H.check(math.abs(gc_f - 20 * (1.5 * 300 * 301 / 2 + 0.25 * 300)) < 1e-9,
 collectgarbage("generational")
 collectgarbage("collect")
 
+-- The second affine op can be SUB or MUL, for both numeric flavours.
+local function g_sub (x) return x * k - c end
+local function g_mul (x) return x * k * c end
+local function loop_sub (n)
+  local s = 0
+  for i = 1, n do s = s + g_sub(i) end
+  return s
+end
+local function loop_mul (n)
+  local s = 0
+  for i = 1, n do s = s + g_mul(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local ws, wm = loop_sub(2000), loop_mul(2000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_ops = jit.stats().ir_executed
+H.eq(loop_sub(2000), ws, "two-upvalue subtract")
+H.eq(loop_mul(2000), wm, "two-upvalue multiply")
+H.check(jit.stats().ir_executed >= before_ops + 2,
+        "two-upvalue subtract/multiply traces did not execute")
+
+local function g_subf (x) return x * fk - fc end
+local function g_mulf (x) return x * fk * fc end
+local function loop_subf (n)
+  local s = 0.0
+  for i = 1, n do s = s + g_subf(i) end
+  return s
+end
+local function loop_mulf (n)
+  local s = 0.0
+  for i = 1, n do s = s + g_mulf(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wsf, wmf = loop_subf(1000), loop_mulf(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+H.eq(loop_subf(1000), wsf, "float two-upvalue subtract")
+H.eq(loop_mulf(1000), wmf, "float two-upvalue multiply")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

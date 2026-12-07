@@ -2079,8 +2079,9 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
     i3 = fp->code[q + 1];
     if (GET_OPCODE(i2) != OP_GETUPVAL || GETARG_A(i2) != 2)
       return 0;
-    if (GET_OPCODE(i3) != OP_ADD || GETARG_A(i3) != 1 ||
-        GETARG_B(i3) != 1 || GETARG_C(i3) != 2)
+    if ((GET_OPCODE(i3) != OP_ADD && GET_OPCODE(i3) != OP_SUB &&
+         GET_OPCODE(i3) != OP_MUL) ||
+        GETARG_A(i3) != 1 || GETARG_B(i3) != 1 || GETARG_C(i3) != 2)
       return 0;
     ci = GETARG_B(i2);
     if (ci < 0 || ci >= (int)cl->nupvalues || cl->upvals[ci] == NULL ||
@@ -2119,7 +2120,16 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
   if (!luar_trace_ir_emit(t, &in))
     return 0;
   memset(&in, 0, sizeof(in));
-  in.kind = uvfloat ? LUAR_IR_FADD : LUAR_IR_ADD; in.a = (uint8_t)a;
+  {
+    int op = GET_OPCODE(i3);
+    if (uvfloat)
+      in.kind = (op == OP_ADD) ? LUAR_IR_FADD :
+                (op == OP_SUB) ? LUAR_IR_FSUB : LUAR_IR_FMUL;
+    else
+      in.kind = (op == OP_ADD) ? LUAR_IR_ADD :
+                (op == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
+  }
+  in.a = (uint8_t)a;
   in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
   return luar_trace_ir_emit(t, &in);
 }
