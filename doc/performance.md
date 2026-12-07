@@ -134,6 +134,9 @@
 > The remaining three-operation product forms `x+y*z*k`, `x-y*z*k` and
 > `x*y*z*k` execute as J4 traces, completing all 18 three-argument/
 > one-upvalue combinations.  `jit/234` covers mutation, tag change and GC.
+> A 300k-call pass over all 18 generated forms measured **4.1x–4.4x**
+> versus the interpreter (best-of-three, warm trace, k=3); no form was
+> slower.
 >
 > **0.315.0 product-first three-argument check (2026-12-07, dev host).**
 > The one-upvalue three-argument inliner also accepts `x*k + y*z` and
