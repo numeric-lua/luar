@@ -116,6 +116,24 @@ if [ "$PATCH" = 0 ]; then
 fi
 check_file "doc/release-notes-$NOTE_VERSION.md"
 
+# The Release workflow reads the changelog section for the tag; a missing or
+# misplaced section silently falls back to generated notes.  Pin the header
+# and require this version to be the first changelog section.
+checked=$((checked + 1))
+if [ ! -f CHANGELOG.md ] ||    [ "$(sed -n '1p' CHANGELOG.md)" != "# Changelog" ]; then
+  fail "CHANGELOG.md is missing its '# Changelog' header"
+fi
+checked=$((checked + 1))
+first_section=$(grep -m1 '^## \[' CHANGELOG.md || true)
+case "$first_section" in
+  "## [$VERSION]"*) ;;
+  *) fail "CHANGELOG.md first section is '$first_section', expected '## [$VERSION]' (top of file)" ;;
+esac
+checked=$((checked + 1))
+section_count=$(grep -Fc "## [$VERSION]" CHANGELOG.md || true)
+[ "$section_count" = 1 ] || \
+  fail "CHANGELOG.md has $section_count sections for $VERSION (expected 1)"
+
 if [ -x src/luar ]; then
   checked=$((checked + 1))
   if ! ./src/luar -v 2>&1 | grep -Fq "Luar $VERSION"; then

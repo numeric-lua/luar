@@ -155,6 +155,20 @@ If a tag was published with a bad release/test pin, do not rewrite the tag:
 ship the next patch release (for example 0.302.0 -> 0.302.1) and leave the
 old release in place for history.
 
+## Changelog section ownership
+
+The Release workflow reads the `## [VERSION]` section from `CHANGELOG.md`
+to build the GitHub release body.  If that section is missing or not at the
+top of the file, the workflow silently falls back to generated notes.  A
+release therefore requires:
+
+- `CHANGELOG.md` starts with the `# Changelog` header;
+- the **first** `## [` section is exactly the version being tagged;
+- exactly one section exists for that version.
+
+`tools/release-check.sh` enforces these three conditions before a tag is
+created.  Do not rely on a later section or on a previous release's text.
+
 ## Gotchas
 
 - `make distclean` deletes the tarball; do not run it after `make dist`.
