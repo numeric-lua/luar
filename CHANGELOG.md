@@ -76,6 +76,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/102_opt_ir_toggle.lua` covers `ir=0`/`ir=1` transitions,
+  hotloop changes and flush-by-function.
+
 - `tests/jit/101_toggle_continuation.lua` covers the continuation fast path
   across `jit.off`, re-enable, flush and repeated call loops.
 
