@@ -22,6 +22,11 @@
   (`x+y+z`, `x*y+z`, `x+y-z`) are inlined; no upvalues or extra scratch
   slots are needed.  `jit/230` covers the three forms and trace execution;
   benchmark row `j4/call_threearg`.
+- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
+  captured integer/float upvalue are inlined.  The first two load k into
+  the result slot; the third computes x+y first, loads k into the dead x
+  slot and restores the closure on failure.  `jit/232` covers the forms,
+  mutation, tag change and GC; benchmark row `j4/call_threearg_upval`.
 - J4: two-parameter leaf calls of the form `x*k + y` or `x + y*k` with
   one captured integer/float upvalue are inlined.  The multiply runs in
   the function slot and the other parameter is the final operand, so no

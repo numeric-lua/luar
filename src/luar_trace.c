@@ -2487,6 +2487,150 @@ static int inline_leaf_call3 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
 }
 
 
+/* LUAR: three-parameter leaf with one captured numeric upvalue and two
+** additions: x*k+y+z, x+y*k+z, or x+y+z*k.  The first two shapes load k
+** into the result slot; the third computes x+y first, then loads k into
+** the dead x slot and restores the closure into the result slot if the
+** upvalue changed flavour. */
+static int inline_leaf_call3uv (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1, i2, i3;
+  int ki, kfloat, q, shape;
+  TValue *uk;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn))
+    return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 1 ||
+      fp->numparams != 3 || fp->sizecode < 8)
+    return 0;
+  i0 = fp->code[0];
+  if (GET_OPCODE(i0) == OP_GETUPVAL && GETARG_A(i0) == 3) {
+    shape = 0;
+    i1 = fp->code[1];
+    if (GET_OPCODE(i1) != OP_MUL || GETARG_A(i1) != 3 ||
+        GETARG_C(i1) != 3 || (GETARG_B(i1) != 0 && GETARG_B(i1) != 1))
+      return 0;
+    ki = GETARG_B(i0);
+    {
+      int p = GETARG_B(i1), other = 1 - p;
+      q = 2;
+      while (q < fp->sizecode &&
+             (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+      if (q >= fp->sizecode) return 0;
+      i2 = fp->code[q];
+      if (GET_OPCODE(i2) != OP_ADD || GETARG_A(i2) != 3 ||
+          !((GETARG_B(i2) == 3 && GETARG_C(i2) == other) ||
+            (GETARG_B(i2) == other && GETARG_C(i2) == 3)))
+        return 0;
+      q++;
+      while (q < fp->sizecode &&
+             (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+      if (q >= fp->sizecode) return 0;
+      i3 = fp->code[q];
+      if (GET_OPCODE(i3) != OP_ADD || GETARG_A(i3) != 3 ||
+          GETARG_B(i3) != 3 || GETARG_C(i3) != 2)
+        return 0;
+      q++;
+      while (q < fp->sizecode &&
+             (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+              GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+      if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+          GETARG_A(fp->code[q]) != 3)
+        return 0;
+      if (ki < 0 || ki >= (int)cl->nupvalues || cl->upvals[ki] == NULL ||
+          cl->upvals[ki]->v.p == NULL)
+        return 0;
+      uk = cl->upvals[ki]->v.p;
+      if (!ttisinteger(uk) && !ttisfloat(uk)) return 0;
+      kfloat = ttisfloat(uk);
+      memset(&in, 0, sizeof(in));
+      in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
+      in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+      if (!luar_trace_ir_emit(t, &in)) return 0;
+      memset(&in, 0, sizeof(in));
+      in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
+      in.b = (uint8_t)(a + 1 + p); in.c = (uint8_t)a; in.pc = pc;
+      if (!luar_trace_ir_emit(t, &in)) return 0;
+      memset(&in, 0, sizeof(in));
+      in.kind = kfloat ? LUAR_IR_FADD : LUAR_IR_ADD; in.a = (uint8_t)a;
+      in.b = (uint8_t)a; in.c = (uint8_t)(a + 1 + other); in.pc = pc;
+      if (!luar_trace_ir_emit(t, &in)) return 0;
+      memset(&in, 0, sizeof(in));
+      in.kind = kfloat ? LUAR_IR_FADD : LUAR_IR_ADD; in.a = (uint8_t)a;
+      in.b = (uint8_t)a; in.c = (uint8_t)(a + 3); in.pc = pc;
+      return luar_trace_ir_emit(t, &in);
+    }
+  }
+  if (GET_OPCODE(i0) != OP_ADD || GETARG_A(i0) != 3 ||
+      GETARG_B(i0) != 0 || GETARG_C(i0) != 1)
+    return 0;
+  shape = 1;
+  q = 1;
+  while (q < fp->sizecode &&
+         (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+  if (q + 2 >= fp->sizecode) return 0;
+  i1 = fp->code[q];
+  i2 = fp->code[q + 1];
+  if (GET_OPCODE(i1) != OP_GETUPVAL || GETARG_A(i1) != 4 ||
+      GET_OPCODE(i2) != OP_MUL || GETARG_A(i2) != 4 ||
+      GETARG_B(i2) != 2 || GETARG_C(i2) != 4)
+    return 0;
+  ki = GETARG_B(i1);
+  q += 2;
+  while (q < fp->sizecode &&
+         (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+  if (q >= fp->sizecode) return 0;
+  i3 = fp->code[q];
+  if (GET_OPCODE(i3) != OP_ADD || GETARG_A(i3) != 3 ||
+      GETARG_B(i3) != 3 || GETARG_C(i3) != 4)
+    return 0;
+  q++;
+  while (q < fp->sizecode &&
+         (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+  if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+      GETARG_A(fp->code[q]) != 3)
+    return 0;
+  (void)shape;
+  if (ki < 0 || ki >= (int)cl->nupvalues || cl->upvals[ki] == NULL ||
+      cl->upvals[ki]->v.p == NULL)
+    return 0;
+  uk = cl->upvals[ki]->v.p;
+  if (!ttisinteger(uk) && !ttisfloat(uk)) return 0;
+  kfloat = ttisfloat(uk);
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_ADD; in.a = (uint8_t)a;
+  in.b = (uint8_t)(a + 1); in.c = (uint8_t)(a + 2); in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
+  in.a = (uint8_t)(a + 1); in.b = 1; in.c = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)(a + 1);
+  in.b = (uint8_t)(a + 3); in.c = (uint8_t)(a + 1); in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_FADD : LUAR_IR_ADD; in.a = (uint8_t)a;
+  in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
+}
+
+
 /* Record-time proof that a CALL argument slot was just loaded with an
 ** integer value.  The live slot cannot be inspected: a cdata call goes
 ** through the __call metamethod, whose trampoline shifts the arguments up
@@ -5611,7 +5755,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                      : b == 3 ? (inline_leaf_call2(t, a, fn, pc) ||
                                  inline_leaf_call_uv2arg(t, a, fn, pc) ||
                                  inline_leaf_call_uv2arg2uv(t, a, fn, pc))
-                              : inline_leaf_call3(t, a, fn, pc)) {
+                              : (inline_leaf_call3(t, a, fn, pc) ||
+                                 inline_leaf_call3uv(t, a, fn, pc))) {
             seen[a] = 1;
             r = 1;
             break;
