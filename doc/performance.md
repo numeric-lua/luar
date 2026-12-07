@@ -151,7 +151,9 @@
 > **0.325.0 float K constants (2026-12-07, dev host).**
 > `ADDK`/`SUBK`/`MULK` with float constants emit `FADDI`/`FMULK` rather
 > than aborting; `FMULK` is accepted by float consistency.  The natural
-> `f(i+0.5, 2.5)` traces natively; `jit/250` covers add/sub/mul.
+> `f(i+0.5, 2.5)` traces natively; 1.5M calls run in **11.7 ms vs 31.7
+> ms** interpreted (~2.7x), now gated by `j4/call_leaf_float_arg`.
+> `jit/250` covers add/sub/mul.
 >
 > **0.324.0 float two-argument leaf (2026-12-07, dev host).**
 > `x+y`, `x-y` and `x*y` with both arguments float are inlined with
