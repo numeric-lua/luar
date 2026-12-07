@@ -1,3 +1,11 @@
+## Unreleased
+
+### Tests
+
+- Skip the J4 bulk FFI tests on hosts without a native JIT target, load
+  `libSystem.B.dylib` on macOS, and skip the macOS ARM64 packed-by-value
+  case.  Linux coverage is unchanged.
+
 # Changelog
 
 All notable changes to Luar are recorded here. The format follows
