@@ -647,6 +647,13 @@ int64_t luar_trace_tget_generic (TValue *tv, lua_Integer key,
   if (tv == NULL || !ttistable(tv))
     return 0;
   t = (Table *)tv->value_.gc;
+  if (key >= 1 && (lua_Unsigned)key <= t->asize) {
+    unsigned idx = (unsigned)(key - 1);
+    if (*getArrTag(t, idx) != LUA_VNUMINT)
+      return 0;
+    *out = getArrVal(t, idx)->i;
+    return 1;
+  }
   setivalue(&k, key);
   if (luaH_get(t, &k, &res) != LUA_VNUMINT)
     return 0;

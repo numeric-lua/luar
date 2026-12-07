@@ -137,6 +137,11 @@
 > natural call `f(i+0.5, 2.5)` now executes natively; `jit/250` covers
 > add/sub/mul with int and float sources.
 >
+> **0.329.0 TGET array fast path (2026-12-07, dev host).**
+> The generic integer table helper checks the array tag and reads the
+> integer directly for keys in the array part.  `j4/table_int` measures
+> **2.05x** (0.69 ms vs 1.40 ms for 200k reads).
+>
 > **0.328.0 TGETF array fast path (2026-12-07, dev host).**
 > The generic float table helper checks the array tag and reads the
 > double directly for keys in the array part, avoiding the hash lookup.

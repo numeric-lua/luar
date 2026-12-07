@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.329.0] — 2026-12-07
+
+### Performance
+
+- J4: `luar_trace_tget_generic` now uses the array fast path for
+  `1 <= key <= asize` when the stored tag is an integer, avoiding the
+  hash lookup for dense integer arrays.  `j4/table_int` measures
+  **2.05x** over the interpreter; the TGETF float path is unchanged.
+
 ## [0.328.1] — 2026-12-07
 
 ### Fixed
