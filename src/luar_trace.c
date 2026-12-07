@@ -2812,7 +2812,7 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
   LClosure *cl;
   Proto *fp;
   Instruction i0, i1, i2, i3, i4, i5;
-  int ki, ci, kfloat, cfloat, anyfloat, q;
+  int ki, ci, kfloat, cfloat, anyfloat, q, op4, op5;
   TValue *uk, *uc;
   LuaR_IRIns in;
   if (!ttisLclosure(fn)) return 0;
@@ -2846,8 +2846,11 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
           GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
   if (q >= fp->sizecode) return 0;
   i4 = fp->code[q];
-  if (GET_OPCODE(i4) != OP_ADD || GETARG_A(i4) != 3 ||
-      GETARG_B(i4) != 3 || GETARG_C(i4) != 4)
+  op4 = GET_OPCODE(i4);
+  if ((op4 != OP_ADD && op4 != OP_SUB) || GETARG_A(i4) != 3)
+    return 0;
+  if (!((GETARG_B(i4) == 3 && GETARG_C(i4) == 4) ||
+        (op4 != OP_SUB && GETARG_B(i4) == 4 && GETARG_C(i4) == 3)))
     return 0;
   q++;
   while (q < fp->sizecode &&
@@ -2856,8 +2859,11 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
           GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
   if (q >= fp->sizecode) return 0;
   i5 = fp->code[q];
-  if (GET_OPCODE(i5) != OP_ADD || GETARG_A(i5) != 3 ||
-      GETARG_B(i5) != 3 || GETARG_C(i5) != 2)
+  op5 = GET_OPCODE(i5);
+  if ((op5 != OP_ADD && op5 != OP_SUB) || GETARG_A(i5) != 3)
+    return 0;
+  if (!((GETARG_B(i5) == 3 && GETARG_C(i5) == 2) ||
+        (op5 != OP_SUB && GETARG_B(i5) == 2 && GETARG_C(i5) == 3)))
     return 0;
   q++;
   while (q < fp->sizecode &&
@@ -2877,10 +2883,12 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
       (!ttisinteger(uc) && !ttisfloat(uc))) return 0;
   kfloat = ttisfloat(uk); cfloat = ttisfloat(uc);
   anyfloat = kfloat || cfloat;
-  /* Shared integer upvalue: x*k + y*k + z == (x+y)*k + z. */
+  /* Shared integer upvalue: x*k +/- y*k +/- z folds to
+  ** (x +/- y)*k +/- z with one ULOAD. */
   if (ki == ci && !kfloat) {
     memset(&in, 0, sizeof(in));
-    in.kind = LUAR_IR_ADD; in.a = (uint8_t)a;
+    in.kind = (op4 == OP_ADD) ? LUAR_IR_ADD : LUAR_IR_SUB;
+    in.a = (uint8_t)a;
     in.b = (uint8_t)(a + 1); in.c = (uint8_t)(a + 2); in.pc = pc;
     if (!luar_trace_ir_emit(t, &in)) return 0;
     memset(&in, 0, sizeof(in));
@@ -2893,10 +2901,15 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
     in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
     if (!luar_trace_ir_emit(t, &in)) return 0;
     memset(&in, 0, sizeof(in));
-    in.kind = LUAR_IR_ADD; in.a = (uint8_t)a;
+    in.kind = (op5 == OP_ADD) ? LUAR_IR_ADD : LUAR_IR_SUB;
+    in.a = (uint8_t)a;
     in.b = (uint8_t)a; in.c = (uint8_t)(a + 3); in.pc = pc;
     return luar_trace_ir_emit(t, &in);
   }
+  if (ki == ci && (op4 != OP_ADD || op5 != OP_ADD))
+    return 0;   /* shared float sub stays on the interpreter */
+  if (ki != ci && (op4 != OP_ADD || op5 != OP_ADD))
+    return 0;
   memset(&in, 0, sizeof(in));
   in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
   in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;

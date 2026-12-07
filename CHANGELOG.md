@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.319.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer three-argument fold now covers all four
+  `x*k +/- y*k +/- z` forms, each as `(x +/- y)*k +/- z` with one ULOAD.
+  Shared float with subtraction stays on the fallback and keeps exact
+  rounding; integer overflow is covered by `jit/239`.
+
 ## [0.318.0] — 2026-12-07
 
 ### JIT
