@@ -4084,8 +4084,11 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
           break;
         }
         if (ttisfloat(&p->k[c])) {
-          int bint = ttisinteger(&base[b]);
-          int bfloat = ttisfloat(&base[b]);
+          int bfloat = ir_slot_is_float(t, b, t->nins, 0) ||
+                       (!seen[b] && ttisfloat(&base[b]));
+          int bint = !bfloat &&
+                     (ir_slot_is_int(t, b, t->nins, 0) ||
+                      (!seen[b] && ttisinteger(&base[b])));
           int op = GET_OPCODE(ins);
           /* Direct stack int/float sources can be converted explicitly.
           ** A cdata/float producer has no direct tag here; leave it to the
@@ -5212,6 +5215,14 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         seen[c] = 1;
         in.kind = LUAR_IR_TGET; in.a = (uint8_t)a; in.b = (uint8_t)b;
         in.c = (uint8_t)c; in.pc = pc;
+        {
+          TValue *tt = ttistable(&known_cval[b]) ?
+                       &known_cval[b] : &base[b];
+          double fv;
+          if (ttistable(tt) && ttisinteger(&base[c]) &&
+              luar_trace_tgetf_generic(tt, ivalue(&base[c]), &fv))
+            in.kind = LUAR_IR_TGETF;
+        }
         r = luar_trace_ir_emit(t, &in);
         break;
       }

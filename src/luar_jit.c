@@ -12145,7 +12145,7 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       sawtable = 1;
       continue;
     }
-    if (op->kind == LUAR_IR_TGETKF) {
+    if (op->kind == LUAR_IR_TGETKF || op->kind == LUAR_IR_TGETF) {
       fslot = op->a;
       sawfloat = 1;
       sawtable = 1;

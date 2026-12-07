@@ -137,6 +137,11 @@
 > natural call `f(i+0.5, 2.5)` now executes natively; `jit/250` covers
 > add/sub/mul with int and float sources.
 >
+> **0.327.0 float table/K (2026-12-07, dev host).**
+> Record-time `TGETF` plus IR-producer typing lets `t[i]+2.5`,
+> `t[i]-2.5` and `t[i]*2.5` execute natively; `ir_floatify` now accepts
+> `TGETF` as an already-float producer.  `jit/252` covers all three.
+>
 > **0.326.0 float-K/in-place audit (2026-12-07, dev host).**
 > Float `ADDK`/`SUBK`/`MULK` on direct int sources use `ITOF` +
 > `FADDI`/`FMULK`; in-place `x = x + 0.5` on an integer local is refused

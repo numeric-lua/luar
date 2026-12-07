@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.327.0] — 2026-12-07
+
+### JIT
+
+- J4: float table reads combined with float K constants now execute
+  natively.  The recorder emits `TGETF` when the known table element is
+  float, `ir_floatify` treats `TGETF` as a float producer, and the
+  float-K path uses the IR producer type instead of a stale stack tag.
+  `t[i] + 2.5`, `- 2.5` and `* 2.5` are covered by `jit/252`.
+
 ## [0.326.0] — 2026-12-07
 
 ### Fixed
