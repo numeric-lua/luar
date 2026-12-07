@@ -91,8 +91,11 @@ mid-loop side-trace milestone.
   interior segments**.
 - Table-read IR codegen and helper: **implemented and covered by
   `jit.trace_ir().tget_selftest()`**, and table-read traces execute live
-  under `ir=1`.  Table writes (`TSET`) are also emitted and execute live
-  when the destination array already has capacity; growth falls back.
+  under `ir=1`.  Table writes (`TSET`) are also emitted and execute live,
+  including growth/rehash of an empty or too-small array.  The helpers
+  call `luaH_setint`/`luaH_set` behind the same `__newindex` guard and
+  return the current stack base; tests 42 and 231 cover preallocated and
+  growing tables for integer/float/string/bool values.
 - Live root-trace execution: **implemented behind `jit.opt.start("ir=1")`**;
   legacy JIT compilation is disabled for that loop while IR execution is
   enabled.  `ir_executed` counts successful entries, and unsupported
