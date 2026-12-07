@@ -4092,6 +4092,11 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
           ** existing MULK + ir_floatify path instead of aborting. */
           if ((bint || bfloat) && (op == OP_ADDK || op == OP_SUBK ||
                                    op == OP_MULK)) {
+          /* Never convert a visible slot in place: for an in-place update
+          ** of an integer local/loop control the ITOF would change that
+          ** slot's visible type.  Fall back to the interpreter instead. */
+          if (bint && a == b)
+            return 0;
           if (!seen[b]) {
             in.kind = LUAR_IR_GUARD; in.a = (uint8_t)b;
             in.b = (uint8_t)ir_tag(&base[b]); in.pc = pc;

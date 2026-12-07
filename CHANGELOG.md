@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.326.0] — 2026-12-07
+
+### Fixed
+
+- J4: the float-K path refuses an in-place integer-to-float conversion
+  (`x = x + 0.5` when x is a visible integer local).  The `ITOF` would
+  have changed the slot's visible type or loop-control state; the trace
+  now falls back and the interpreter performs the update.  `jit/251`.
+
 ## [0.325.0] — 2026-12-07
 
 ### Fixed
