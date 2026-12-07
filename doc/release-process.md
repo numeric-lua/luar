@@ -136,13 +136,24 @@ Attach the tarball and its SHA-256 to the GitHub release.
 ```sh
 git push origin main
 git push origin vX.Y.Z
-gh release create vX.Y.Z luar-X.Y.Z.tar.gz \
-  --title "Luar X.Y.Z" --notes-file doc/release-notes-X.Y.Z.md --verify-tag
+# The Release workflow owns the GitHub release: wait for it to succeed.
+gh run list --event push --limit 5
+gh run watch <release-run-id> --exit-status
+gh release upload vX.Y.Z luar-X.Y.Z.tar.gz --clobber
 gh release view vX.Y.Z --json tagName,assets,url
 ```
 
-Confirm the remote tag points at the release commit and the asset digest
-matches `sha256sum`.
+Do **not** run `gh release create` for a tagged release.  The shared
+workflow creates the GitHub release from the `CHANGELOG.md` section (or
+generated notes), and it deliberately fails if a release already exists;
+creating one manually first makes the workflow red even though the tag and
+the tarball are fine.  The workflow does not attach the custom tarball, so
+upload it after the workflow succeeds.  Confirm the remote tag points at
+the release commit and the asset digest matches `sha256sum`.
+
+If a tag was published with a bad release/test pin, do not rewrite the tag:
+ship the next patch release (for example 0.302.0 -> 0.302.1) and leave the
+old release in place for history.
 
 ## Gotchas
 
