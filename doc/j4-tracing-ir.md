@@ -75,6 +75,16 @@ mid-loop side-trace milestone.
   CGUARD, and the closure is remembered in `known_fn` (the destination slot
   holds the previous call's result at the backedge, not the closure).
   Unsupported calls fall back.
+- Multi-argument leaves: two-argument bodies (`x*k+y`, `x+y*k`,
+  `x*k+y*c` and the shared `x*k OP y*k`) and the full three-argument
+  integer matrix (`x OP y OP z`, all nine `+`/`-`/`*` combinations,
+  including precedence-first `x+y*z`) are inlined.  Three-argument
+  one-upvalue forms cover all 18 shapes (`x*k OP y OP z`,
+  `x OP y OP z*k`, product-first `x*k OP y*z`, and the three-operation
+  `x OP y*z*k` / `x*y*z*k`), and the two-upvalue `x*k+y*c+z` is
+  supported.  The upvalue load uses the dead argument slot and restores
+  the closure into the result slot on a flavour change; `jit/226`,
+  `jit/230`-`jit/237` and the matrix fuzz cover them.
 - `__index`: table helpers reject tables with a metatable, so the native
   and side paths fall back instead of bypassing metamethods.
 - Differential coverage: deterministic array/hash rounds compare IR/side
