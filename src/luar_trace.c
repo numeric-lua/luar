@@ -2215,6 +2215,25 @@ static int inline_leaf_call_uv2arg2uv (LuaR_TraceIR *t, int a, TValue *fn,
   kfloat = ttisfloat(uk);
   cfloat = ttisfloat(uc);
   anyfloat = kfloat || cfloat;
+  /* Integer shared upvalue: x*k + y*k == (x+y)*k and x*k - y*k ==
+  ** (x-y)*k modulo 2^64.  Compute the sum/difference first, then load k
+  ** into the dead x slot and multiply once, saving the duplicate ULOAD. */
+  if (ki == ci && !kfloat && GET_OPCODE(i4) != OP_MUL) {
+    memset(&in, 0, sizeof(in));
+    in.kind = (GET_OPCODE(i4) == OP_ADD) ? LUAR_IR_ADD : LUAR_IR_SUB;
+    in.a = (uint8_t)a; in.b = (uint8_t)(a + 1);
+    in.c = (uint8_t)(a + 2); in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    in.kind = LUAR_IR_ULOADI; in.a = (uint8_t)(a + 1);
+    in.b = 1; in.c = (uint8_t)a;
+    in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+    in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
+    return luar_trace_ir_emit(t, &in);
+  }
   memset(&in, 0, sizeof(in));
   in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
   in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;

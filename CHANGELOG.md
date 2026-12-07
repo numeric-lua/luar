@@ -4,6 +4,17 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.317.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer upvalue forms `x*k + y*k` and `x*k - y*k` are
+  folded to `(x +/- y)*k`, saving the duplicate ULOAD.  Integer wrap
+  semantics are preserved (including maxinteger/mininteger overflow) and
+  a float or otherwise changed k falls back through the closure-restoring
+  ULOAD.  `jit/238`, `j4/call_leaf_shared`; measured 5.9x over the
+  interpreter.
+
 ## [0.316.0] — 2026-12-07
 
 ### JIT
