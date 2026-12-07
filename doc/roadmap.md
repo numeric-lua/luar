@@ -47,8 +47,9 @@ J4 landed ahead of the original 0.4/0.5 plan: typed tracing IR, live
 integer/table roots, interior array→hash and tag-change side traces,
 guarded leaf-call inlining (including the full two-/three-argument
 integer matrix, the 18 three-argument/one-upvalue forms and the
-`x*k+y*c+z` two-upvalue affine leaf), table-write growth and interpreter
-safepoints are available behind `jit.opt.start("ir=1")`.
+`x*k+y*c+z` two-upvalue affine leaf), array fast paths for integer and
+float table reads, table-write growth and interpreter safepoints are
+available behind `jit.opt.start("ir=1")`.
 
 Exit criteria:
 
