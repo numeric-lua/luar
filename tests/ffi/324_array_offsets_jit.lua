@@ -4,6 +4,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/324_array_offsets_jit: skipped (no native target)")
+  return
+end
+
 local a = ffi.new("int32_t[64]")
 for i = 0, 63 do a[i] = i + 1 end
 

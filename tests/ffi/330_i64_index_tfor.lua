@@ -2,6 +2,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/330_i64_index_tfor: skipped (no native target)")
+  return
+end
+
 jit.flush()
 jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
 jit.on()

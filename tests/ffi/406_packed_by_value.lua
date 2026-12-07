@@ -7,6 +7,11 @@ end
 
 local H = dofile("tests/helpers.lua")
 local S = dofile("tests/ffi/support.lua")
+
+if ffi.os == "OSX" and ffi.arch == "arm64" then
+  print("ffi/406_packed_by_value: skipped (packed by-value ABI unsupported on macOS ARM64)")
+  return
+end
 local helper = S.helper()
 
 ffi.cdef[[

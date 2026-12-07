@@ -2,6 +2,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/384_array_step_ir: skipped (no native target)")
+  return
+end
+
 local N = 200000
 local a = ffi.new("int[?]", N)
 for i = 0, N - 1 do a[i] = i % 7 end

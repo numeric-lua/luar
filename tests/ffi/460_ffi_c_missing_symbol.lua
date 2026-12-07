@@ -25,7 +25,7 @@ do
 end
 
 do
-  local lib = ffi.load("libc.so.6")
+  local lib = ffi.load(ffi.os == "OSX" and "libSystem.B.dylib" or "libc.so.6")
   H.eq(lib.abs(-5), 5, "namespace symbol")
   H.eq(ffi.C.abs(-6), 6, "global namespace unaffected")
 end

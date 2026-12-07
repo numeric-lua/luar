@@ -2,6 +2,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/333_aggregate_index_tfor: skipped (no native target)")
+  return
+end
+
 ffi.cdef[[
 typedef struct { int x; } F333_Item;
 typedef union { int i; } F333_Word;

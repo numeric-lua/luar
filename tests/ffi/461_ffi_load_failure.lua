@@ -12,7 +12,7 @@ do
 end
 
 do
-  local lib = ffi.load("libc.so.6")
+  local lib = ffi.load(ffi.os == "OSX" and "libSystem.B.dylib" or "libc.so.6")
   H.eq(lib.abs(-3), 3, "library after failure")
 end
 

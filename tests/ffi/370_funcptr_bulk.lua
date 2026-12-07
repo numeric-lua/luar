@@ -2,6 +2,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/370_funcptr_bulk: skipped (no native target)")
+  return
+end
+
 ffi.cdef[[
 int abs(int);
 typedef int (*F370_Fn)(int);

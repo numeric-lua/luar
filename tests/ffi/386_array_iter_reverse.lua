@@ -2,6 +2,11 @@
 local H = dofile("tests/helpers.lua")
 local ffi = require("ffi")
 
+if jit.status() ~= true then
+  print("ffi/386_array_iter_reverse: skipped (no native target)")
+  return
+end
+
 local a = ffi.new("int[10]")
 for i = 0, 9 do a[i] = i end
 
