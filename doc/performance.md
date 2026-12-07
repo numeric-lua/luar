@@ -1,4 +1,20 @@
-> **Lua-iterator TFORCSTEP check (2026-12-06, development host).**  TFORCSTEP
+> **Hook-cost check (2026-12-06, development host).**  Two interpreter-hook
+> fast paths cut the JIT-on overhead on call-heavy code.  The per-call
+> continuation check (`luari_jit_continue`, a real C call on every Lua call
+> entry and C-callee return) gained an inline early-out: no JIT state or no
+> continuation installed for the Proto costs two loads and one branch.  The
+> per-backedge run gate (five scattered Proto loads) collapsed to a single
+> `luar_hascode` byte, set at every intrinsic/code/IR-root install and
+> never cleared (a stale flag costs one fast-failing try_run call).  On the
+> corpus: `numeric/fib` 1.12-1.19x -> **1.05x** versus stock Lua,
+> `coroutine/ping_pong` 1.29-1.36x -> **1.19x**, `string/format` ~1.11x.
+> The residual on ping_pong is mostly build layout (a WITH_JIT=0 build
+> measures 1.14x), and on gmatch-style loops the per-TFORCALL FFI hook
+> probes, not the JIT gate.  No semantics changed; the full suite, the
+> differential guards and ASan stay green.
+>
+> **Lua-iterator TFORCSTEP check (2026-12-06, development host).**
+> TFORCSTEP
 > roots now also accept Lua-closure iterators: the helper runs the callee
 > through the same `luaD_call` the interpreter uses, so yield, error and
 > stack-growth semantics are unchanged by construction (covered: an error

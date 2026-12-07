@@ -125,6 +125,17 @@ LUAI_FUNC int luari_jit_continue (lua_State *L, Proto *p, int pc, void *base);
 int luari_jit_try_run (lua_State *L, Proto *p, int pc,
                                 void *base, int expected_base);
 
+/* LUAR: the per-call-return continuation check, called when a frame starts
+** and when a C callee returns.  The common case costs two loads and one
+** branch inline: no JIT state at all, or this Proto has no continuation
+** installed.  Everything else falls into the external worker. */
+static inline int luari_jit_continue_fast (lua_State *L, Proto *p, int pc,
+                                           void *base) {
+  if (G(L)->luar_jit == NULL || p->luar_cont_code == NULL)
+    return 0;
+  return luari_jit_continue(L, p, pc, base);
+}
+
 
 /*
 ** Per-backedge fast path.  Once a Proto is hot the branch below is the only
@@ -186,9 +197,7 @@ static inline int luari_jit_hot (lua_State *L, Proto *p,
 #else
 #define LUAR_JIT_HOT(L, p, pc, base)	luari_jit_hot((L), (p), (pc), (base))
 #define LUAR_JIT_RUN(L, p, pc, base, exp) \
-  ((((p)->luar_code[0] != NULL) || ((p)->luar_code[1] != NULL) || \
-     ((p)->luar_tint[0] != 0) || ((p)->luar_tint[1] != 0) || \
-     ((p)->luar_ir_code != NULL)) ? \
+  (((p)->luar_hascode != 0) ? \
    luari_jit_try_run((L), (p), (pc), (base), (exp)) : 0)
 #endif
 

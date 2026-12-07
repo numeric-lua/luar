@@ -1650,7 +1650,7 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
   base = ci->func.p + 1;
 #if !defined(LUAR_JIT_DISABLE)
   {
-    int cr = luari_jit_continue(L, cl->p, (int)(pc - cl->p->code), base);
+    int cr = luari_jit_continue_fast(L, cl->p, (int)(pc - cl->p->code), base);
     if (cr > 0) pc = cl->p->code + cr - 1;
     else if (cr < -1) LUAR_JIT_SET_EXIT_PC(cl->p, pc, cr);
   }
@@ -2203,7 +2203,7 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
 #if !defined(LUAR_JIT_DISABLE)
           base = ci->func.p + 1;
           {
-            int cr = luari_jit_continue(L, cl->p,
+            int cr = luari_jit_continue_fast(L, cl->p,
                                         (int)(pc - cl->p->code), base);
             updatebase(ci);
             if (cr > 0) pc = cl->p->code + cr - 1;

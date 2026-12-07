@@ -271,6 +271,7 @@ Proto *luaF_newproto (lua_State *L) {
     f->luar_hot_limit = (J != NULL) ? J->hotloop : LUAR_JIT_HOTCOUNT;
   }
   f->luar_epoch = 0;
+  f->luar_hascode = 0;  /* LUAR: no code or intrinsic installed yet */
   f->luar_code[0] = NULL;     /* LUAR: J2 native loops */
   f->luar_code[1] = NULL;
   f->luar_tint_suspend[0] = 0; /* LUAR: per-call intrinsic fallback */

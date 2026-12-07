@@ -195,6 +195,7 @@ static int install_keyed_sum (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 4;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = table;
@@ -227,6 +228,7 @@ static int install_upval_sum (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 10;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = 0;
@@ -257,6 +259,7 @@ static int install_leaf4_intrinsic (Proto *p, LuaR_JIT *J,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 9;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = func_slot;
@@ -286,6 +289,7 @@ static int install_leaf3_intrinsic (Proto *p, LuaR_JIT *J,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 8;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = func_slot;
@@ -314,6 +318,7 @@ static int install_leaf2_intrinsic (Proto *p, LuaR_JIT *J,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 7;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = func_slot;
@@ -341,6 +346,7 @@ static int install_leaf_intrinsic (Proto *p, LuaR_JIT *J,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 6;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = func_slot;
@@ -368,6 +374,7 @@ static int install_method_intrinsic (Proto *p, LuaR_JIT *J,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 5;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = table;
@@ -395,6 +402,7 @@ static int install_keyed_fill (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 3;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = table;
@@ -435,6 +443,7 @@ static int install_affine_fill (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
   /* Kind 29; kind 4 is the keyed sum (see install_keyed_sum).  Sharing
   ** that number made every keyed sum run this fill helper. */
   p->luar_tint[slot] = 29;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = table;
@@ -467,6 +476,7 @@ static int install_cdata_tint (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = kind;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = table;
@@ -3797,6 +3807,7 @@ static int install_three_sum (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = 11;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = encode_pair_source(r1);
@@ -3856,6 +3867,7 @@ static int install_scaled_sum (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
   p->luar_code[slot] = NULL;
   /* 15/28: multiply/divide, add; 32/33: multiply/divide, subtract. */
   p->luar_tint[slot] = sub ? (div ? 33 : 32) : (div ? 28 : 15);
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   p->luar_tint_table[slot] = encode_pair_source(r);
@@ -3996,6 +4008,7 @@ static int install_pair_intrinsic (Proto *p, LuaR_JIT *J, ptrdiff_t backedge,
     slot = 1;
   p->luar_code[slot] = NULL;
   p->luar_tint[slot] = kind;
+  p->luar_hascode = 1;
   p->luar_tint_suspend[slot] = 0;
   p->luar_tint_pc[slot] = (int)backedge;
   /* Pack each source into one int: a register is the value itself, an
@@ -7156,7 +7169,8 @@ decode_done:
       slot = 1;
     p->luar_code[slot] = NULL;
     p->luar_tint[slot] = tint;
-  p->luar_tint_suspend[slot] = 0;
+    p->luar_hascode = 1;
+    p->luar_tint_suspend[slot] = 0;
     p->luar_tint_pc[slot] = (int)backedge;
     p->luar_tint_table[slot] = d.fast_fill ? d.ff_table : d.ft_table;
     p->luar_tint_acc[slot] = d.fast_tsum ? d.ft_acc : 0;
@@ -7585,6 +7599,7 @@ emit_ready:
     if (slot < 0)
       slot = 1;   /* keep the first loop, replace the most recent */
     p->luar_code[slot] = (void *)fn;
+    p->luar_hascode = 1;
     p->luar_code_pc[slot] = (int)backedge;
     p->luar_code_base[slot] = for_a;
     p->luar_code_start[slot] = (int)start;
@@ -12592,6 +12607,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
           if (luari_emit_trace_ir(&ir, &p->luar_ir_code,
                                   &p->luar_ir_size)) {
             p->luar_ir_float = fltok;
+            p->luar_hascode = 1;
             newcode = 1;
           }
         }

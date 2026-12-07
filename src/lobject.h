@@ -626,6 +626,10 @@ typedef struct Proto {
   /* LUAR: J1 hot-loop counters (not part of the bytecode dump). */
   l_uint32 luar_hot;
   l_uint32 luar_epoch;
+  /* LUAR: set when any code/intrinsic slot was ever installed, so the
+  ** per-backedge run check is one load instead of five.  Never cleared:
+  ** a stale flag costs one luari_jit_try_run call that fails fast. */
+  lu_byte luar_hascode;
   /* LUAR: J2 compiled numeric loops (up to two) and seen hot backedges. */
   void *luar_code[2];
   int luar_code_pc[2];

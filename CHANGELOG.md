@@ -1050,6 +1050,9 @@ Full details: [doc/release-notes-0.263.md](doc/release-notes-0.263.md)
 
 ### Changed
 
+- JIT hook checks use a per-`Proto` `luar_hascode` byte and an inline
+  continuation fast path, reducing call-heavy interpreter overhead.
+
 - Large `ffi` calls anchor their argument arrays in one aligned Lua
   userdata instead of three separate allocations.
 
