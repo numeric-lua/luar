@@ -110,6 +110,12 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.307.0 reversed-affine check (2026-12-07, development host).**
+> J4 also accepts `c + x*k`, `c - x*k` and `c * (x*k)` with two captured
+> numeric upvalues, including mixed int/float pairs.  The emitted final
+> op uses c as the left operand, so subtraction is `c - x*k`; mutation and
+> tag-change fallback stay exact in `jit/226`.
+>
 > **0.306.0 mixed-upvalue affine check (2026-12-07, development host).**
 > The affine `x*k+c`/`x*k-c`/`x*k*c` inliner now accepts any integer/float
 > mix.  `ULOADI` is typed as an integer producer in the consistency pass,

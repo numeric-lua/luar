@@ -397,6 +397,37 @@ H.eq(loop_mix2(1000), 1.5 * 1000 * 1001 / 2 + 0.75 * 1000,
      "mixed int-c tag change")
 ci2 = 3
 
+-- Reversed operand order: c OP (x*k), including non-commutative SUB.
+local function g_rev_add (x) return c + x * k end
+local function g_rev_sub (x) return c - x * k end
+local function g_rev_mul (x) return c * (x * k) end
+local function loop_rev (f, n)
+  local s = 0
+  for i = 1, n do s = s + f(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wra = loop_rev(g_rev_add, 1000)
+local wrs = loop_rev(g_rev_sub, 1000)
+local wrm = loop_rev(g_rev_mul, 1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_rev = jit.stats().ir_executed
+H.eq(loop_rev(g_rev_add, 1000), wra, "reversed add")
+H.eq(loop_rev(g_rev_sub, 1000), wrs, "reversed subtract")
+H.eq(loop_rev(g_rev_mul, 1000), wrm, "reversed multiply")
+H.check(jit.stats().ir_executed >= before_rev + 3,
+        "reversed affine traces did not execute")
+c = 5
+H.eq(loop_rev(g_rev_sub, 1000), 5 * 1000 - 7 * 1000 * 1001 // 2,
+     "reversed mutation")
+c = 0.5
+H.eq(loop_rev(g_rev_sub, 1000), 0.5 * 1000 - 7 * 1000 * 1001 // 2,
+     "reversed tag change")
+c = 3
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

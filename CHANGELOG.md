@@ -13,6 +13,11 @@
   typed as an integer producer in the float-consistency pass.  Value
   mutation, tag-change fallback and GC are covered by `jit/226`; benchmark
   rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
+- J4: the affine inliner also accepts the reversed operand order
+  `c OP (x*k)` for `+`, `-` and `*`, including mixed integer/float
+  upvalues.  Subtraction keeps `c - x*k` (not the commuted form).
+  `jit/226` covers the three reversed operators plus mutation and tag
+  changes.
 
 ### Tests
 
