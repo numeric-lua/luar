@@ -130,6 +130,13 @@
 > restoration.  On 1.5M calls the first form is **9.2 ms vs 43.9 ms**
 > interpreted (~4.8x); `jit/232` covers mutation, tag change and GC.
 >
+> **0.325.0 float K constants (2026-12-07, dev host).**
+> `ADDK`/`SUBK`/`MULK` with float constants now emit `ITOF` +
+> `FADDI`/`FMULK` (or the float op directly when the source is float)
+> instead of aborting; `FMULK` is accepted by float consistency.  The
+> natural call `f(i+0.5, 2.5)` now executes natively; `jit/250` covers
+> add/sub/mul with int and float sources.
+>
 > **0.324.0 float two-argument leaf (2026-12-07, dev host).**
 > `x+y`, `x-y` and `x*y` with both arguments float are inlined with
 > FADD/FSUB/FMUL and float guards.  On 1.5M calls `x+y` is **8.4 ms vs

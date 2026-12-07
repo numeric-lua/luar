@@ -4,6 +4,17 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.325.0] — 2026-12-07
+
+### Fixed
+
+- J4: float constants in `ADDK`/`SUBK`/`MULK` now work instead of
+  aborting the trace.  An integer source uses `ITOF` followed by
+  `FADDI`/`FMULK`; a float source uses the float op directly.  `FMULK`
+  is also accepted by the float-consistency pass.  This unlocks natural
+  expressions such as `f(i + 0.5, 2.5)`; `jit/250` covers add/sub/mul
+  with integer and float sources.
+
 ## [0.324.0] — 2026-12-07
 
 ### JIT

@@ -12314,7 +12314,8 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       continue;
     }
     if (op->kind == LUAR_IR_ULOADF || op->kind == LUAR_IR_FMUL ||
-        op->kind == LUAR_IR_FADD || op->kind == LUAR_IR_FSUB) {
+        op->kind == LUAR_IR_FMULK || op->kind == LUAR_IR_FADD ||
+        op->kind == LUAR_IR_FSUB) {
       /* Already float-flavoured producers (the upvalue inline path);
       ** nothing to rewrite, but the trace is a float trace. */
       sawfloat = 1;

@@ -4083,6 +4083,42 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
           r = 1;
           break;
         }
+        if (ttisfloat(&p->k[c])) {
+          int bint = ttisinteger(&base[b]);
+          int bfloat = ttisfloat(&base[b]);
+          int op = GET_OPCODE(ins);
+          /* Direct stack int/float sources can be converted explicitly.
+          ** A cdata/float producer has no direct tag here; leave it to the
+          ** existing MULK + ir_floatify path instead of aborting. */
+          if ((bint || bfloat) && (op == OP_ADDK || op == OP_SUBK ||
+                                   op == OP_MULK)) {
+          if (!seen[b]) {
+            in.kind = LUAR_IR_GUARD; in.a = (uint8_t)b;
+            in.b = (uint8_t)ir_tag(&base[b]); in.pc = pc;
+            if (!luar_trace_ir_emit(t, &in)) return 0;
+            seen[b] = 1;
+          }
+          if (bint) {
+            in.kind = LUAR_IR_ITOF; in.a = (uint8_t)a;
+            in.b = (uint8_t)b; in.pc = pc;
+            if (!luar_trace_ir_emit(t, &in)) return 0;
+          }
+          memset(&in, 0, sizeof(in));
+          if (op == OP_MULK)
+            in.kind = LUAR_IR_FMULK;
+          else
+            in.kind = LUAR_IR_FADDI;   /* SUBK uses the negated constant */
+          in.a = (uint8_t)a;
+          in.b = (uint8_t)(bint ? a : b);
+          in.c = in.b;   /* FMULK verifier requires a valid c operand */
+          in.nval = fltvalue(&p->k[c]);
+          if (op == OP_SUBK) in.nval = -in.nval;
+          in.pc = pc;
+          seen[a] = 1;
+          r = luar_trace_ir_emit(t, &in);
+          break;
+          }
+        }
         if (!seen[b]) {
           in.kind = LUAR_IR_GUARD; in.a = (uint8_t)b;
           in.b = (uint8_t)ir_tag(&base[b]); in.pc = pc;
