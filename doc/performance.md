@@ -110,6 +110,13 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.313.0 three-arg/two-upvalue check (2026-12-07, dev host).**
+> J4 inlines `x*k + y*c + z` with three arguments and two captured
+> numeric upvalues.  `x*k` runs in the result slot, `y*c` in the dead x
+> slot, then z is added; a failed c load restores the closure.  On 1.5M
+> calls the form is **12.4 ms vs 51.9 ms** interpreted (~4.2x); `jit/233`
+> covers mutation, tag change and GC.
+>
 > **0.312.0 three-argument upvalue check (2026-12-07, dev host).**
 > J4 inlines `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one captured
 > integer/float upvalue.  The first two use the result slot for k; the

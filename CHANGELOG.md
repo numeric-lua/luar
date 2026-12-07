@@ -27,6 +27,10 @@
   the result slot; the third computes x+y first, loads k into the dead x
   slot and restores the closure on failure.  `jit/232` covers the forms,
   mutation, tag change and GC; benchmark row `j4/call_threearg_upval`.
+- J4: the three-argument/two-upvalue form `x*k + y*c + z` is inlined too.
+  `x*k` uses the result slot, `y*c` the dead x slot, then z is added; a
+  failed c load restores the closure.  `jit/233` covers mutation, tag
+  change and GC; benchmark row `j4/call_threearg_2uv`.
 - J4: two-parameter leaf calls of the form `x*k + y` or `x + y*k` with
   one captured integer/float upvalue are inlined.  The multiply runs in
   the function slot and the other parameter is the final operand, so no
