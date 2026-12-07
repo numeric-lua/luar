@@ -76,7 +76,8 @@ mid-loop side-trace milestone.
   holds the previous call's result at the backedge, not the closure).
   Unsupported calls fall back.
 - Multi-argument leaves: two-argument bodies (`x*k+y`, `x+y*k`,
-  `x*k+y*c` and the shared `x*k OP y*k`) and the full three-argument
+  `x*k+y*c`, the chain products `x*k*y` and `x*k*y*k`, and the shared
+  `x*k OP y*k`) and the full three-argument
   integer matrix (`x OP y OP z`, all nine `+`/`-`/`*` combinations,
   including precedence-first `x+y*z`) are inlined.  Three-argument
   one-upvalue forms cover all 18 shapes (`x*k OP y OP z`,
