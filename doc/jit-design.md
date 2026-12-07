@@ -658,6 +658,15 @@ Guards and exits for either increment:
   stack and never keep a Lua frame in registers across the call;
 - a `yield`/`__close`/error exit must restore the exact PC and stack top.
 
+Rejected experiment (2026-12-07): a three-argument/two-upvalue leaf
+inliner for `x*k + y*c + z`.  The IR was recorded and installed, but every
+entry failed the guard check (`ir_entry_failures` grew while
+`ir_executed` stayed zero), so the variant produced no native gain.  The
+code was reverted rather than shipped; the accepted three-argument forms
+remain the no-upvalue `x+y+z` family and the one-upvalue
+`x*k+y+z`/`x+y*k+z`/`x+y+z*k` family.  Revisit only with an entry-guard
+diagnosis and a benchmark showing a win.
+
 Rejected experiment (2026-11-28): direct `OP_TFORCALL` hooks for the
 builtin `next` and `ipairsaux` C functions.  They produced the same table
 iteration but no gain (1M array: `ipairs` 22.3 -> 22.5 ms, `pairs` 27.8 ->
