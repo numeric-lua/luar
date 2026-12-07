@@ -110,6 +110,13 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.309.0 two-arg/two-upvalue check (2026-12-07, dev host).**
+> J4 also inlines `x*k + y*c`, `x*k - y*c` and `x*k * (y*c)` with two
+> captured numeric upvalues.  `x*k` uses the result slot, `y*c` the dead
+> x slot; a failed second load restores the closure.  All three operators
+> (and int/float/mixed flavours) execute as traces; `jit/226` covers
+> mutation, tag change and GC.
+>
 > **0.308.0 two-argument upvalue call check (2026-12-07, dev host).**
 > J4 inlines two-parameter leaves `x*k+y` and `x+y*k` with one captured
 > integer or float upvalue.  The multiply uses the function/result slot

@@ -24,6 +24,11 @@
   extra scratch slot is needed; a failed upvalue load leaves the closure
   intact.  `jit/226` covers both forms, mutation, tag change and GC;
   benchmark row `j4/call_leaf_upval2arg`.
+- J4: two-parameter, two-upvalue leaves `x*k + y*c`, `x*k - y*c` and
+  `x*k * (y*c)` are inlined too, including mixed integer/float upvalues.
+  `x*k` runs in the result slot, `y*c` in the dead x slot, and the final
+  op combines them; a failed second load restores the closure.  `jit/226`
+  covers the three operators, mutation, tag change and GC.
 
 ### Tests
 

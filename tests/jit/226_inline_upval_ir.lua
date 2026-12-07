@@ -471,6 +471,48 @@ H.eq(g2acc, 20 * (3 * 300 * 301 // 2 + 2 * 300),
 collectgarbage("generational")
 collectgarbage("collect")
 
+-- Two arguments and two upvalues: x*k OP y*c.
+local tk2, tc2 = 7, 3
+local function g22a (x, y) return x * tk2 + y * tc2 end
+local function g22s (x, y) return x * tk2 - y * tc2 end
+local function g22m (x, y) return x * tk2 * (y * tc2) end
+local function loop22 (f, n)
+  local s = 0
+  for i = 1, n do s = s + f(i, 2) end
+  return s
+end
+jit.flush()
+jit.off()
+local w22a = loop22(g22a, 1000)
+local w22s = loop22(g22s, 1000)
+local w22m = loop22(g22m, 1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_22 = jit.stats().ir_executed
+H.eq(loop22(g22a, 1000), w22a, "two-arg two-upvalue add")
+H.eq(loop22(g22s, 1000), w22s, "two-arg two-upvalue sub")
+H.eq(loop22(g22m, 1000), w22m, "two-arg two-upvalue mul")
+H.check(jit.stats().ir_executed >= before_22 + 3,
+        "two-arg two-upvalue traces did not execute")
+tc2 = 5
+H.eq(loop22(g22a, 1000), 7 * 1000 * 1001 // 2 + 5 * 2 * 1000,
+     "two-arg two-upvalue mutation")
+tc2 = 0.5
+H.eq(loop22(g22a, 1000), 7 * 1000 * 1001 / 2 + 0.5 * 2 * 1000,
+     "two-arg two-upvalue tag change")
+tc2 = 3
+collectgarbage("incremental")
+local acc22 = 0
+for _ = 1, 20 do
+  acc22 = acc22 + loop22(g22a, 300)
+  collectgarbage("step", 1)
+end
+H.eq(acc22, 20 * (7 * 300 * 301 // 2 + 3 * 2 * 300),
+     "two-arg two-upvalue GC")
+collectgarbage("generational")
+collectgarbage("collect")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()
