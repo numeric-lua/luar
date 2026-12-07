@@ -658,14 +658,15 @@ Guards and exits for either increment:
   stack and never keep a Lua frame in registers across the call;
 - a `yield`/`__close`/error exit must restore the exact PC and stack top.
 
-Rejected experiment (2026-12-07): a three-argument/two-upvalue leaf
-inliner for `x*k + y*c + z`.  The IR was recorded and installed, but every
-entry failed the guard check (`ir_entry_failures` grew while
-`ir_executed` stayed zero), so the variant produced no native gain.  The
-code was reverted rather than shipped; the accepted three-argument forms
-remain the no-upvalue `x+y+z` family and the one-upvalue
-`x*k+y+z`/`x+y*k+z`/`x+y+z*k` family.  Revisit only with an entry-guard
-diagnosis and a benchmark showing a win.
+Implemented (0.313): the three-argument/two-upvalue leaf
+`x*k + y*c + z`.  The first prototype appeared to fail at trace entry,
+but the real cause was a parser bug: it did not skip the `MMBIN` marker
+between the two additions, so the recorder fell into a per-call CALLEXIT
+(`ir_call_exits`) instead of inlining.  With the marker skipped, `x*k`
+runs in the result slot, `y*c` in the dead x slot, and z is added; a
+failed c load restores the closure.  `jit/233` and
+`j4/call_threearg_2uv` cover it.  Lesson: check `ir_call_exits`/CALLEXIT
+before assuming an entry-guard failure.
 
 Rejected experiment (2026-11-28): direct `OP_TFORCALL` hooks for the
 builtin `next` and `ipairsaux` C functions.  They produced the same table
