@@ -19,6 +19,7 @@ tools/upstream-check.sh
 tests/upstream/run.sh  # official Lua test suite (downloads once)
 make bench             # performance harness, no pass/fail gates
 make bench-gate        # curated release gate; exits non-zero on regression
+make j4-gate           # J4 CALL families vs interpreter; exits non-zero if slow
 make bench-jit         # JIT-on vs JIT-off report for the j4 group
 ```
 

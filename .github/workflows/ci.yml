@@ -156,6 +156,9 @@ jobs:
           WITH_FFI: "1"
         run: make bench-gate
 
+      - name: Run the J4 CALL gate
+        run: make j4-gate
+
   sanitizers:
     name: linux (ASan+UBSan, WITH_FFI=1)
     runs-on: ubuntu-latest

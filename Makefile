@@ -153,6 +153,9 @@ bench-compare:
 bench-gate:
 	./bench/gate.sh
 
+j4-gate: build
+	./bench/j4-gate.sh
+
 # Pre-tag check: all current-version sites agree, the release notes exist,
 # the upstream baseline is current and (unless --allow-dirty) the tree is
 # clean.  Pass RELEASE_CHECK_ARGS=--allow-dirty while preparing the bump.
