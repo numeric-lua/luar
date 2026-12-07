@@ -214,6 +214,15 @@ effects (metamethod calls, errors). Guard exits and side traces get the same
 treatment. `jit.flush()`/`jit.off()` are part of the test matrix, not an
 afterthought.
 
+## Gate thresholds on shared runners
+
+`bench/j4-gate.sh` runs on both the development host and GitHub's shared
+runners.  Keep thresholds at least 1.5x below the local measurement when
+the local speedup is near the limit: a 2.85x local row measured 1.81x on
+the shared runner, and a 1.31x table row measured 1.05x.  A gate that
+fails on runner noise does not detect a fallback; it only blocks releases.
+The 0.328.1 patch relaxed those two limits for that reason.
+
 ## Benchmarks
 
 `bench/` is not a pass/fail gate by itself, but `make bench-gate` is the
