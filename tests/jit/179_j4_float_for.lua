@@ -1,10 +1,11 @@
--- jit/179_j4_float_for.lua -- J4 must not use its integer FORLOOP emitter
--- for a float-controlled for loop.
+-- jit/179_j4_float_for.lua -- J4 float-controlled for loops.
 --
 -- The recorder used to accept a float-controlled loop whose body contained
--- only integer operations.  J4 then treated the double payloads in R[A..A+2]
--- as an integer count/step/index: the loop never terminated.  The recorder
--- now rejects the shape, and ir=1 falls back to J2/interpreter.
+-- only integer operations and then run it through the integer FORLOOP
+-- emitter, treating the double payloads in R[A..A+2] as an integer
+-- count/step/index: the loop never terminated.  The recorder now rejects
+-- ambiguous triplets and the emitter has an exact float FORLOOP form, so
+-- this shape must compile and run natively with the right trip count.
 local H = dofile("tests/helpers.lua")
 
 if jit.status() ~= true then
@@ -22,8 +23,10 @@ local function int_body (n)
   return s
 end
 H.eq(int_body(2000), 2000)
-H.check(jit.stats().ir_compiled == 0,
-        "float-controlled FORLOOP was installed as an integer IR trace")
+H.check(jit.stats().ir_compiled >= 1,
+        "float-controlled FORLOOP was not compiled by J4")
+H.check(jit.stats().ir_executed >= 1,
+        "float-controlled FORLOOP was not executed by J4")
 
 local function float_body (n)
   local s = 0.0
@@ -39,14 +42,14 @@ local function descending (n)
 end
 H.eq(descending(200), 20100)
 
--- An integer-controlled loop must still be allowed to use J4.
+-- An integer-controlled loop must still use the integer FORLOOP form.
 local function integer_loop (n)
   local s = 0
   for i = 1, n do s = s + i end
   return s
 end
 H.eq(integer_loop(1000), 500500)
-H.check(jit.stats().ir_compiled >= 1,
+H.check(jit.stats().ir_compiled >= 2,
         "integer for loop was not compiled by J4")
 
 jit.flush()

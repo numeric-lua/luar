@@ -2499,6 +2499,10 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
     ** end in a usable SETFIELD; leaving it uninitialized made that decision
     ** depend on stale stack contents. */
     int r = 0;
+    /* Every opcode sets only the fields it uses.  Clear the instruction
+    ** first so no value from a previous opcode (for example FORLOOP's
+    ** kfloat control-flavour flag) leaks into EXIT/RET or another kind. */
+    memset(&in, 0, sizeof(in));
     if (suffix && pc == backedge) {
       in.kind = LUAR_IR_RET; in.pc = pc;
       return luar_trace_ir_emit(t, &in);
@@ -5172,21 +5176,26 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         sawloop = 1;
         r = 1;
         break;
-      case OP_FORLOOP:
-        /* LUAR: J4 has no float FORLOOP form.  The emitter's integer
-        ** decrement/add path reads the raw slot payloads, so recording a
-        ** float-controlled loop (including one whose body itself stays on
-        ** integers) would make it hang or wrap.  Reject it here and let
-        ** the J2 tier handle float loops; an integer loop has all three
-        ** control slots tagged as integers. */
-        if (!ttisinteger(&base[a]) ||
-            !ttisinteger(&base[a + 1]) ||
-            !ttisinteger(&base[a + 2]))
+      case OP_FORLOOP: {
+        /* LUAR: after FORPREP the control triplet is uniformly integer
+        ** (count/step/index) or uniformly float (limit/step/index); a
+        ** mixed triplet cannot occur.  Both forms are traced: the emitter
+        ** picks the exact Lua step semantics from kfloat.  Reject any
+        ** other tag shape instead of reinterpreting payload bytes. */
+        int ctl_int = ttisinteger(&base[a]) &&
+                      ttisinteger(&base[a + 1]) &&
+                      ttisinteger(&base[a + 2]);
+        int ctl_flt = ttisfloat(&base[a]) &&
+                      ttisfloat(&base[a + 1]) &&
+                      ttisfloat(&base[a + 2]);
+        if (!ctl_int && !ctl_flt)
           return 0;
         in.kind = LUAR_IR_FORLOOP; in.a = (uint8_t)a; in.pc = pc;
+        in.kfloat = (uint8_t)ctl_flt;
         r = luar_trace_ir_emit(t, &in);
         sawloop = 1;
         break;
+      }
       default:
         return 0;
     }
@@ -5195,6 +5204,7 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         GET_OPCODE(ins) == OP_TFORLOOP)
       break;
   }
+  memset(&in, 0, sizeof(in));
   if (t->partial) {
     in.kind = LUAR_IR_RET; in.pc = backedge + 1;
     return luar_trace_ir_emit(t, &in);

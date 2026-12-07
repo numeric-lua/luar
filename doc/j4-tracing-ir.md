@@ -40,6 +40,17 @@ mid-loop side-trace milestone.
 - IR-to-x86-64 emission: **implemented for integer and table root traces**
   (constants, moves, guards, arithmetic, K-ops, `TGET`/`TSET`, `FORLOOP`,
   exit/ret), counted by `jit.stats().ir_compiled/ir_code_bytes`.
+- Float-controlled `FORLOOP`: **implemented**.  After `FORPREP` the control
+  triplet is uniformly integer or uniformly float; the recorder accepts both
+  and marks the float form.  The emitter reproduces `floatforloop()`
+  exactly (`step > 0 ? idx <= limit : limit <= idx`) with SSE comparisons,
+  treating unordered/NaN results as loop termination, and shares the
+  256-iteration safepoint budget with the integer form.  The entry check
+  requires the live triplet to still match the recorded flavour, so an
+  integer and a float recording of the same pc/base never share code.
+  Float arithmetic without a table/cdata producer (`s = s + i` over a plain
+  accumulator) is emitted as a mixed trace, and interior side traces keep
+  the float control form.
 - Side-trace linker: **implemented for live guard exits**.  Array→hash
   changes link from both native exits and IR-root exits; the IR side path
   executes an interior segment with generic hash lookup, snapshot/restore

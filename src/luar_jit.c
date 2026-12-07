@@ -9992,18 +9992,30 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
       p->luar_ir_partial = 0;
       p->luar_ir_call_pc = -1;
       p->luar_ir_tfor = 0;
+      p->luar_ir_forfloat = 0;
     }
     else if (p->luar_ir_pc == pc && p->luar_ir_base == expected_base) {
       int cb = p->luar_ir_base;
-      /* J4 roots only integer-controlled FORLOOPs.  A float-controlled
-      ** loop can reach the same pc with the same base, so re-check the
-      ** control triplet at entry instead of trusting the record-time
-      ** values.  A TFOR root has the iterator function in that slot; its
-      ** CGUARD (and the bulk fast path) validate the closure instead. */
+      /* LUAR: J4 keeps separate integer and float FORLOOP forms, and the
+      ** same pc/base pair can see either flavour across recordings (for
+      ** example a helper called with integer and then float bounds).  The
+      ** entry state must match the recorded form; trusting the
+      ** record-time triplet would let the wrong emitter reinterpret the
+      ** slot payloads.  A TFOR root has the iterator function in that
+      ** slot; its CGUARD (and the bulk fast path) validate the closure
+      ** instead. */
       if (cb >= 0) {
         TValue *bv = (TValue *)base;
         if (p->luar_ir_tfor) {
           if (cb + 3 >= p->maxstacksize) {
+            J->ir_entry_failures++;
+            return 0;
+          }
+        }
+        else if (p->luar_ir_forfloat) {
+          if (cb + 2 >= p->maxstacksize ||
+              !ttisfloat(&bv[cb]) || !ttisfloat(&bv[cb + 1]) ||
+              !ttisfloat(&bv[cb + 2])) {
             J->ir_entry_failures++;
             return 0;
           }
@@ -10048,6 +10060,7 @@ int luari_jit_try_run (lua_State *L, Proto *p, int pc, void *base,
           p->luar_ir_partial = 0;
           p->luar_ir_call_pc = -1;
           p->luar_ir_tfor = 0;
+          p->luar_ir_forfloat = 0;
           return 0;
         }
         {
@@ -12164,6 +12177,7 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
         op->kind = LUAR_IR_FMULK;
         fslot = op->a;
         sawfloat = 1;
+        sawtable = 1;   /* a supported float producer, not just a constant */
         continue;
       }
       sawtable = 1;
@@ -12255,6 +12269,7 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
                                              : LUAR_IR_FSUB;
         fslot = op->a;
         sawfloat = 1;
+        sawtable = 1;   /* a supported float producer, not just a constant */
         continue;
       }
       if (bt != 1 || ct != 1)
@@ -12265,6 +12280,7 @@ static int ir_floatify (Proto *p, TValue *base, LuaR_TraceIR *ir) {
       op->kind = LUAR_IR_FDIVK;
       fslot = op->a;
       sawfloat = 1;
+      sawtable = 1;   /* a supported float producer, not just a constant */
       continue;
     }
     /* Integer arithmetic that is not part of the float chain stays as an
@@ -12356,7 +12372,10 @@ static int ir_integer_only (const LuaR_TraceIR *ir) {
         ir->ins[i].kind == LUAR_IR_TGETF ||
         ir->ins[i].kind == LUAR_IR_TGETKF ||
         ir->ins[i].kind == LUAR_IR_DIVK ||
-        ir->ins[i].kfloat ||
+        /* kfloat on FORLOOP marks a float *control triplet*, not a float
+        ** producer: the body may still be entirely integer (for example a
+        ** counter loop that never reads the control variable). */
+        (ir->ins[i].kfloat && ir->ins[i].kind != LUAR_IR_FORLOOP) ||
         ir->ins[i].kind == LUAR_IR_CPGETI64 ||
         ir->ins[i].kind == LUAR_IR_CPSETI64)
       return 0;
@@ -12600,6 +12619,8 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
           p->luar_ir_base = -1;
           p->luar_ir_partial = 0;
           p->luar_ir_call_pc = -1;
+          p->luar_ir_tfor = 0;
+          p->luar_ir_forfloat = 0;
         }
         if (J->enable_ir && p->luar_ir_code == NULL &&
             (GET_OPCODE(ins) == OP_FORLOOP ||
@@ -12625,6 +12646,7 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
         p->luar_ir_partial = partial;
         p->luar_ir_call_pc = callpc;
         p->luar_ir_tfor = (GET_OPCODE(ins) == OP_TFORLOOP);
+        p->luar_ir_forfloat = 0;
         p->luar_ir_table_slot = -1;
         p->luar_ir_key_slot = -1;
         p->luar_ir_elem_tag = 0;
@@ -12637,6 +12659,16 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
               p->luar_ir_key_slot = o->c;
               p->luar_ir_elem_tag = (o->kind == LUAR_IR_TGETF) ?
                                     LUAR_IR_TAG_FLOAT : LUAR_IR_TAG_INT;
+              break;
+            }
+          }
+          /* A root trace may contain at most one FORLOOP (the recorder
+          ** rejects a second).  Remember its control flavour so the entry
+          ** check requires the matching triplet. */
+          for (ii = 0; ii < ir.nins; ii++) {
+            LuaR_IRIns *o = &ir.ins[ii];
+            if (o->kind == LUAR_IR_FORLOOP && o->kfloat) {
+              p->luar_ir_forfloat = 1;
               break;
             }
           }
@@ -12677,12 +12709,12 @@ int luari_jit_hotloop (lua_State *L, Proto *p, const Instruction *backedge,
       jit_queue_trace_event(J, 2, J->traces);
     }
   }
-  /* J4 only owns integer-controlled for-loop backedges.  When ir=1 is
-  ** enabled but this backedge was not installed as an IR root (a while or
-  ** repeat loop, a float for-loop, a rejected trace, or a stale pointer
-  ** after jit.flush()), fall through to the J2 emitter instead of leaving
-  ** the loop interpreted.  luari_jit_try_run still checks the IR root
-  ** first, so a compiled IR trace keeps ownership. */
+  /* J4 only owns for/generic-for backedges.  When ir=1 is enabled but this
+  ** backedge was not installed as an IR root (a while or repeat loop, a
+  ** rejected trace, or a stale pointer after jit.flush()), fall through to
+  ** the J2 emitter instead of leaving the loop interpreted.
+  ** luari_jit_try_run still checks the IR root first, so a compiled IR
+  ** trace keeps ownership. */
   if (J->enabled &&
       (!J->enable_ir ||
        p->luar_ir_code == NULL ||

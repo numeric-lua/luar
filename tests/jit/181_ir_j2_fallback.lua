@@ -32,17 +32,18 @@ H.eq(repeat_sum(1000), 499500)
 H.check(jit.stats().compiled >= 1,
         "J2 did not compile a repeat loop under ir=1")
 
--- A float-controlled for loop is another J4-rejected shape; it must reach
--- J2 rather than staying interpreted.
+-- A while loop is not a J4 root, so a float body must still reach J2
+-- rather than staying interpreted.  (Float-controlled for loops are J4
+-- roots since the native float FORLOOP emitter landed.)
 jit.flush()
-local function float_for (n)
-  local s = 0
-  for i = 1.0, n do s = s + i end
+local function float_while (n)
+  local i, s = 0.0, 0.0
+  while i < n do s = s + i; i = i + 1.0 end
   return s
 end
-H.eq(float_for(1000), 500500.0)
+H.eq(float_while(1000), 499500.0)
 H.check(jit.stats().compiled >= 1,
-        "J2 did not compile a float for loop under ir=1")
+        "J2 did not compile a float while loop under ir=1")
 
 jit.flush()
 jit.opt.start("ir=0", "hotloop=56", "hotexit=10")

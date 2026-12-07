@@ -3225,6 +3225,48 @@ static int emit_trace_ir_func (dasm_State **Dst, const LuaR_TraceIR *t) {
         if (forslot >= 0)
           return 0;
         forslot = in->a;
+        if (in->kfloat) {
+          /* Exact floatforloop() semantics: idx += step, then continue
+          ** when step > 0 ? idx <= limit : limit <= idx.  Unordered
+          ** comparisons (NaN limit/step/idx) must finish the loop, so the
+          ** setcc results are filtered with setnp before the branchless
+          ** select.  No helper call is needed, matching the J2 float
+          ** emitter.  The record-time triplet is re-checked at entry. */
+          | movsd xmm0, qword [rbx + ((int)LUAR_SLOT(forslot + 2))]
+          | addsd xmm0, qword [rbx + ((int)LUAR_SLOT(forslot + 1))]
+          | movsd xmm1, qword [rbx + ((int)LUAR_SLOT(forslot + 1))]
+          | xorpd xmm2, xmm2
+          | ucomisd xmm1, xmm2
+          | seta al
+          | movsd xmm1, qword [rbx + ((int)LUAR_SLOT(forslot))]
+          | ucomisd xmm0, xmm1
+          | setbe cl
+          | setnp dl
+          | and cl, dl
+          | ucomisd xmm1, xmm0
+          | setbe dl
+          | setnp r8b
+          | and dl, r8b
+          | test al, al
+          | cmovz ecx, edx
+          | test cl, cl
+          | jz >3
+          | movsd qword [rbx + ((int)LUAR_SLOT(forslot + 2))], xmm0
+          if (side) {
+            | xor eax, eax
+            | add rsp, 16
+            | pop rbx
+            | pop r15
+            | pop r12
+            | ret
+          }
+          else {
+            | dec r15d
+            | jz >6
+            | jmp <1
+          }
+          break;
+        }
         if (side) {
           | mov rax, qword [rbx + ((int)LUAR_SLOT(forslot))]
           | test rax, rax

@@ -8,6 +8,21 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### JIT
 
+- J4: float-controlled numeric `for` loops are now traced natively instead
+  of falling back to J2/the interpreter.  The recorder accepts a uniform
+  float control triplet (`limit`/`step`/index) and marks the FORLOOP op;
+  the emitter reproduces Lua's exact `floatforloop()` condition
+  (`step > 0 ? idx <= limit : limit <= idx`) with SSE comparisons, including
+  the unordered/NaN and `idx + step` overflow cases, and the same
+  256-iteration safepoint budget as the integer form.  The entry check
+  requires the live triplet to still be float, so an integer and a float
+  recording of the same pc/base never share code.  Interior side traces
+  inherit the float FORLOOP form.  As a consequence, float arithmetic that
+  previously needed a table/cdata producer to enter the IR (`s = s + i`
+  over a plain accumulator) is emitted as a mixed trace too.  Benchmark
+  row `j4/float_for` (~1.4x over the interpreted default, within ~10% of
+  the J2 path on the development host; the J4 milestone targets coverage).
+
 - J4: the leaf-call inliner now also accepts a captured **float** upvalue
   (in addition to integer): the new `LUAR_IR_ULOADF` op loads it when the
   current value is a float, and the body runs through the `FADD`/`FSUB`/

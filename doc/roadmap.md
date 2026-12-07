@@ -184,11 +184,11 @@ Estimated: 6–10 weeks.
 
 Status: J3 table loops remain opt-in behind `jit.opt.start("table=1")`;
 default raw fill/sum intrinsics cover the common array shapes.  J4 now adds
-an opt-in tracing IR (`ir=1`) with integer/table roots, K-ops, multi-table
-bodies, guarded leaf-call inlining, and interior array→hash side traces.
-Generic table shape guards and non-inlineable call exits remain open.  The
-Luar-only `j4` benchmark group measures this path without implying that it
-is faster than J2/J3 yet.
+an opt-in tracing IR (`ir=1`) with integer/float-for/table roots, K-ops,
+multi-table bodies, guarded leaf-call inlining, and interior array→hash
+side traces.  Generic table shape guards and non-inlineable call exits
+remain open.  The Luar-only `j4` benchmark group measures this path without
+implying that it is faster than J2/J3 yet.
 
 * Table loads/stores with shape guards and inline caches, `GETFIELD`/
   `SETFIELD`/`GETI`/`SETI`, array-part fast paths.

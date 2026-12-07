@@ -138,7 +138,7 @@ typedef enum {
   LUAR_IR_TSET,		/* a = table, b = key, c = value */
   LUAR_IR_CGUARD,	/* a = slot, ival = expected closure pointer */
   LUAR_IR_CALLEXIT,	/* terminal: resume interpreter at CALL pc */
-  LUAR_IR_FORLOOP,	/* a = control base slot */
+  LUAR_IR_FORLOOP,	/* a = control base slot; kfloat = float triplet */
   LUAR_IR_TFORNEXT,	/* bulk generic-for step: a = TFOR base slot,
 			** b = result count, ival = ArrayIterState*; runs
 			** TFORCALL and TFORLOOP, exits when exhausted */

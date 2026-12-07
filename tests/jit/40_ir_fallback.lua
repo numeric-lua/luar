@@ -10,10 +10,11 @@ jit.flush()
 jit.opt.start("ir=1")
 jit.on()
 
--- float arithmetic is not emitted by the integer IR compiler
-local s = 0.0
-for i = 1, 1000 do s = s + i * 0.5 end
-H.eq(s, 250250.0)
+-- J4 roots only for/generic-for backedges; a while loop with float
+-- arithmetic stays on the interpreter/J2 path.
+local i, s = 0, 0.0
+while i < 1000 do s = s + i * 0.5; i = i + 1 end
+H.eq(s, 249750.0)
 H.eq(jit.stats().ir_executed, 0)
 
 -- a fresh integer loop in the same mode still compiles and executes

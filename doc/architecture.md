@@ -161,9 +161,11 @@ make correct against an unmodified VM.
   in-place int64 array arithmetic (add/subtract, multiply, signed/unsigned
   divide and modulo, bitwise, logical shifts, unary minus/not, copy and
   integer stores), with full 64-bit constants and two's-complement wrap.
-  J4 roots only integer-controlled `FORLOOP` backedges; a float-controlled
-  loop (or any other shape J4 cannot record) falls through to the J2 emitter
-  instead of staying interpreted.  A `jit.flush()` invalidates a Proto's
+  J4 roots integer- and float-controlled `FORLOOP` backedges plus the
+  generic-for forms it records; the float control form reproduces Lua's
+  `floatforloop()` comparison exactly.  Any other shape J4 cannot record
+  falls through to the J2 emitter instead of staying interpreted.  A
+  `jit.flush()` invalidates a Proto's
   stale J4 root before it is recorded again.  Integer and double
   reductions may coexist in one trace (for example an integer accumulator
   over `int[]` beside a double accumulator over `double[]`), with each

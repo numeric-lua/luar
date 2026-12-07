@@ -776,6 +776,18 @@ def {
 }
 
 def {
+  name = "j4/float_for", group = "j4",
+  skip = j4_skip,
+  prepare = j4_prepare,
+  run = function ()
+    local n = N(4000000)
+    local s = 0.0
+    for i = 1.0, n do s = s + i end
+    return s
+  end,
+}
+
+def {
   name = "j4/long_loop", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,

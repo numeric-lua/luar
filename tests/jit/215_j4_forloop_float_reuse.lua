@@ -1,8 +1,9 @@
--- jit/215_j4_forloop_float_reuse.lua -- J4 integer FORLOOP traces must not
--- be entered for a float-controlled loop that reaches the same pc/base.
+-- jit/215_j4_forloop_float_reuse.lua -- J4 FORLOOP traces must not be
+-- entered with the other control flavour at the same pc/base.
 --
--- The control triplet is re-checked at IR entry.  The old trace used the
--- float payloads as raw integers, producing a wrong trip count or a hang.
+-- The control triplet is re-checked at IR entry.  Without the check an
+-- integer trace reads float payloads as raw integers (wrong trip count or a
+-- hang), and a float trace reads integer payloads as doubles.
 local H = dofile("tests/helpers.lua")
 
 if jit.status() ~= true then
@@ -21,6 +22,14 @@ for _ = 1, 5 do H.eq(f(1, 100, 1), 100, "integer warmup") end
 H.eq(f(0.0, 5e-324, 5e-324), 2, "tiny float step")
 H.eq(f(1.5, 5.5, 1.0), 5, "float limits")
 H.eq(f(1, 100, 1), 100, "integer again")
+
+-- The converse direction: a float FORLOOP recording must not be entered
+-- with an integer triplet (the float emitter would read the integer
+-- payloads as doubles).
+jit.flush()
+for _ = 1, 5 do H.eq(f(0.5, 100.5, 1.0), 101, "float warmup") end
+H.eq(f(1, 100, 1), 100, "integer under float trace")
+H.eq(f(0.5, 100.5, 1.0), 101, "float again")
 
 jit.opt.start("hotloop=56", "hotexit=10", "ir=0")
 print("jit/215_j4_forloop_float_reuse ok")
