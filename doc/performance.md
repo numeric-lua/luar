@@ -110,6 +110,12 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.314.0 full three-argument matrix (2026-12-07, dev host).**
+> All nine `x OP y OP z` integer combinations now execute as J4 traces,
+> including the product-first `x+y*z`/`x-y*z` bytecode shape.  `jit/230`
+> runs all nine and checks `ir_executed`; no new benchmark is needed (the
+> forms have the same call/return cost as `j4/call_threearg`).
+>
 > **0.313.0 three-arg/two-upvalue check (2026-12-07, dev host).**
 > J4 inlines `x*k + y*c + z` with three arguments and two captured
 > numeric upvalues.  `x*k` runs in the result slot, `y*c` in the dead x

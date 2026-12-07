@@ -18,10 +18,11 @@
   upvalues.  Subtraction keeps `c - x*k` (not the commuted form).
   `jit/226` covers the three reversed operators plus mutation and tag
   changes.
-- J4: three-parameter integer leaves with two chained arithmetic ops
-  (`x+y+z`, `x*y+z`, `x+y-z`) are inlined; no upvalues or extra scratch
-  slots are needed.  `jit/230` covers the three forms and trace execution;
-  benchmark row `j4/call_threearg`.
+- J4: all nine three-parameter integer leaf shapes built from two
+  chained `+`/`-`/`*` operations are inlined, including the
+  precedence/product-first forms `x+y*z` and `x-y*z`; no upvalues or
+  extra scratch slots are needed.  `jit/230` covers all nine and native
+  trace execution; benchmark row `j4/call_threearg`.
 - J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
   captured integer/float upvalue are inlined.  The first two load k into
   the result slot; the third computes x+y first, loads k into the dead x

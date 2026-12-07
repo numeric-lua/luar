@@ -2447,6 +2447,45 @@ static int inline_leaf_call3 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
     return 0;
   i0 = fp->code[0];
   op0 = GET_OPCODE(i0);
+  if (op0 == OP_MUL && GETARG_A(i0) == 3 &&
+      GETARG_B(i0) == 1 && GETARG_C(i0) == 2) {
+    /* x + y*z / x - y*z: the product is computed first. */
+    int q = 1;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode) return 0;
+    i1 = fp->code[q];
+    op1 = GET_OPCODE(i1);
+    if (op1 != OP_ADD && op1 != OP_SUB) return 0;
+    if (GETARG_A(i1) != 3 || GETARG_C(i1) != 3 ||
+        !(GETARG_B(i1) == 0 || (op1 == OP_ADD && GETARG_B(i1) == 3)))
+      return 0;
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+        GETARG_A(fp->code[q]) != 3)
+      return 0;
+    memset(&in, 0, sizeof(in));
+    in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+    in.b = (uint8_t)(a + 2); in.c = (uint8_t)(a + 3); in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    if (op1 == OP_SUB) {
+      in.kind = LUAR_IR_SUB; in.a = (uint8_t)a;
+      in.b = (uint8_t)(a + 1); in.c = (uint8_t)a;
+    }
+    else {
+      in.kind = LUAR_IR_ADD; in.a = (uint8_t)a;
+      in.b = (uint8_t)a; in.c = (uint8_t)(a + 1);
+    }
+    in.pc = pc;
+    return luar_trace_ir_emit(t, &in);
+  }
   if ((op0 != OP_ADD && op0 != OP_SUB && op0 != OP_MUL) ||
       GETARG_A(i0) != 3 || GETARG_B(i0) != 0 || GETARG_C(i0) != 1)
     return 0;
