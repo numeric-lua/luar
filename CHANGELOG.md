@@ -18,6 +18,12 @@
   upvalues.  Subtraction keeps `c - x*k` (not the commuted form).
   `jit/226` covers the three reversed operators plus mutation and tag
   changes.
+- J4: two-parameter leaf calls of the form `x*k + y` or `x + y*k` with
+  one captured integer/float upvalue are inlined.  The multiply runs in
+  the function slot and the other parameter is the final operand, so no
+  extra scratch slot is needed; a failed upvalue load leaves the closure
+  intact.  `jit/226` covers both forms, mutation, tag change and GC;
+  benchmark row `j4/call_leaf_upval2arg`.
 
 ### Tests
 

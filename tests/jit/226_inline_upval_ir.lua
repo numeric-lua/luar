@@ -428,6 +428,49 @@ H.eq(loop_rev(g_rev_sub, 1000), 0.5 * 1000 - 7 * 1000 * 1001 // 2,
      "reversed tag change")
 c = 3
 
+-- Two-argument leaves with one captured upvalue: x*k + y and x + y*k.
+local tk = 3
+local function g2a (x, y) return x * tk + y end
+local function g2b (x, y) return x + y * tk end
+local function loop2a (n)
+  local s = 0
+  for i = 1, n do s = s + g2a(i, 2) end
+  return s
+end
+local function loop2b (n)
+  local s = 0
+  for i = 1, n do s = s + g2b(i, 2) end
+  return s
+end
+jit.flush()
+jit.off()
+local w2a, w2b = loop2a(1000), loop2b(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_2arg = jit.stats().ir_executed
+H.eq(loop2a(1000), w2a, "two-arg x*k+y")
+H.eq(loop2b(1000), w2b, "two-arg x+y*k")
+H.check(jit.stats().ir_executed >= before_2arg + 2,
+        "two-arg upvalue traces did not execute")
+tk = 5
+H.eq(loop2a(1000), 5 * 1000 * 1001 // 2 + 2 * 1000,
+     "two-arg upvalue mutation")
+tk = 1.5
+H.eq(loop2a(1000), 1.5 * 1000 * 1001 / 2 + 2 * 1000,
+     "two-arg upvalue tag change")
+tk = 3
+collectgarbage("incremental")
+local g2acc = 0
+for _ = 1, 20 do
+  g2acc = g2acc + loop2a(300)
+  collectgarbage("step", 1)
+end
+H.eq(g2acc, 20 * (3 * 300 * 301 // 2 + 2 * 300),
+     "two-arg upvalue GC")
+collectgarbage("generational")
+collectgarbage("collect")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

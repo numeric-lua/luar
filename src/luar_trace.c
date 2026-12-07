@@ -2137,6 +2137,84 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
 }
 
 
+/* LUAR: two-parameter leaf body combining one parameter with a captured
+** numeric upvalue and adding the other parameter, e.g.
+** function (x, y) return x*k + y end or x + y*k.  The multiply runs in
+** the function/result slot; the other parameter is the final operand, so
+** no extra scratch slot is needed and a failed upvalue load leaves the
+** closure in place for the interpreter. */
+static int inline_leaf_call_uv2arg (LuaR_TraceIR *t, int a, TValue *fn,
+                                    int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1, i2;
+  int ki, p, other;
+  TValue *uk;
+  int kfloat;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn))
+    return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 1 ||
+      fp->numparams != 2 || fp->maxstacksize < 3 || fp->sizecode < 6)
+    return 0;
+  i0 = fp->code[0];
+  if (GET_OPCODE(i0) != OP_GETUPVAL || GETARG_A(i0) != 2)
+    return 0;
+  ki = GETARG_B(i0);
+  if (ki < 0 || ki >= (int)cl->nupvalues || cl->upvals[ki] == NULL ||
+      cl->upvals[ki]->v.p == NULL)
+    return 0;
+  uk = cl->upvals[ki]->v.p;
+  if (!ttisinteger(uk) && !ttisfloat(uk))
+    return 0;
+  kfloat = ttisfloat(uk);
+  i1 = fp->code[1];
+  if (GET_OPCODE(i1) != OP_MUL || GETARG_A(i1) != 2 ||
+      GETARG_C(i1) != 2 || (GETARG_B(i1) != 0 && GETARG_B(i1) != 1))
+    return 0;
+  p = GETARG_B(i1);
+  other = 1 - p;
+  {
+    int q = 2;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK))
+      q++;
+    if (q >= fp->sizecode)
+      return 0;
+    i2 = fp->code[q];
+    if (GET_OPCODE(i2) != OP_ADD || GETARG_A(i2) != 2 ||
+        !((GETARG_B(i2) == 2 && GETARG_C(i2) == other) ||
+          (GETARG_B(i2) == other && GETARG_C(i2) == 2)))
+      return 0;
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK))
+      q++;
+    if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+        GETARG_A(fp->code[q]) != 2)
+      return 0;
+  }
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.b = (uint8_t)(a + 1 + p); in.c = (uint8_t)a; in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_FADD : LUAR_IR_ADD; in.a = (uint8_t)a;
+  in.b = (uint8_t)a; in.c = (uint8_t)(a + 1 + other); in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
+}
+
+
 /* LUAR: the reversed affine shape c OP (x*k), where the closure loads c
 ** first, then k, multiplies the parameter into the second temp and
 ** applies the op to c and that temp.  The emitted sequence still loads k
@@ -5359,7 +5437,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                         inline_leaf_call_uv(t, a, fn, pc) ||
                         inline_leaf_call_uv2(t, a, fn, pc) ||
                         inline_leaf_call_uv2rev(t, a, fn, pc))
-                     : inline_leaf_call2(t, a, fn, pc)) {
+                     : (inline_leaf_call2(t, a, fn, pc) ||
+                        inline_leaf_call_uv2arg(t, a, fn, pc))) {
             seen[a] = 1;
             r = 1;
             break;

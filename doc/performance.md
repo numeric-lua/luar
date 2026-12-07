@@ -110,6 +110,14 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.308.0 two-argument upvalue call check (2026-12-07, dev host).**
+> J4 inlines two-parameter leaves `x*k+y` and `x+y*k` with one captured
+> integer or float upvalue.  The multiply uses the function/result slot
+> and the other parameter is the final operand, so no extra scratch slot
+> is needed; a bad upvalue tag leaves the closure for the interpreter.
+> On 1.5M calls `x*k+y` is **8.7 ms vs 41.8 ms** interpreted (~4.8x);
+> mutation, tag change and GC are covered by `jit/226`.
+>
 > **0.307.0 reversed-affine check (2026-12-07, development host).**
 > J4 also accepts `c + x*k`, `c - x*k` and `c * (x*k)` with two captured
 > numeric upvalues, including mixed int/float pairs.  The emitted final
