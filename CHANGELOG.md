@@ -1,3 +1,103 @@
+# Changelog
+
+All notable changes to Luar are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/); versions follow semver for
+the runtime, while the Lua language surface follows upstream Lua.
+
+## [0.315.0] — 2026-12-07
+
+### JIT
+
+- J4: the three-argument/one-upvalue matrix also accepts the product-first
+  `x*k + y*z` and `x*k - y*z` shapes.  `x*k` uses the result slot, `y*z`
+  the dead x slot, then the final add/sub combines them; `jit/232` covers
+  both, including k mutation.
+
+## [0.314.0] — 2026-12-07
+
+### JIT
+
+- J4: all nine three-parameter integer leaf shapes built from two chained
+  `+`/`-`/`*` operations are inlined, including the precedence/product-
+  first forms `x+y*z` and `x-y*z`; `jit/230` runs all nine and checks
+  native execution; benchmark `j4/call_threearg`.
+
+## [0.313.0] — 2026-12-07
+
+### JIT
+
+- J4: the three-argument/two-upvalue `x*k + y*c + z` is inlined.  A
+  missing `MMBIN` skip in the first prototype caused a per-call CALLEXIT;
+  with the parser fixed, `x*k` uses the result slot, `y*c` the dead x
+  slot and z is added last.  `jit/233`, `j4/call_threearg_2uv`.
+
+## [0.312.0] — 2026-12-07
+
+### JIT
+
+- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
+  captured integer/float upvalue are inlined; the third computes x+y
+  first and uses the dead x slot for k with closure restoration.
+  `jit/232`, `j4/call_threearg_upval`.
+
+## [0.311.0] — 2026-12-07
+
+### JIT
+
+- J4: three-argument integer leaves `x+y+z`, `x*y+z` and `x+y-z` are
+  inlined; `jit/230`, `j4/call_threearg`.
+
+## [0.310.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument/two-upvalue inliner also accepts a shared single
+  upvalue (`x*k OP y*k`); `jit/226`.
+
+## [0.309.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument/two-upvalue `x*k + y*c` family is inlined,
+  including `-` and `*`; `jit/226`.
+
+## [0.308.0] — 2026-12-07
+
+### JIT
+
+- J4: two-argument leaves `x*k+y` and `x+y*k` with one captured upvalue
+  are inlined; `jit/226`, `j4/call_leaf_upval2arg`.
+
+## [0.307.0] — 2026-12-07
+
+### JIT
+
+- J4: the affine inliner accepts the reversed order `c OP (x*k)` for
+  `+`, `-` and `*`, preserving `c - x*k`; `jit/226`.
+
+## [0.306.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner accepts mixed integer/float pairs;
+  `ULOADI` is typed as an integer producer in the float-consistency pass;
+  all six mixed combinations execute as traces; `jit/226`.
+
+## [0.305.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner accepts `x*k + c`, `x*k - c` and
+  `x*k * c` for integer and float upvalue pairs; `jit/226`.
+
+## [0.304.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner also accepts captured float
+  upvalues (`ULOADF`/`FMUL`/`FADD`); `jit/226`,
+  `j4/call_leaf_upval2f`.
+
 ## [0.303.0] — 2026-12-07
 
 ### JIT
@@ -1582,93 +1682,6 @@ Full details: [doc/release-notes-0.263.md](doc/release-notes-0.263.md)
 - Add `table/ipairs` and `table/pairs` benchmarks (1M array) to record the
   baseline for future TFOR work.  A direct `OP_TFORCALL` experiment for
   these builtins showed no gain and was reverted.
-
-## [0.304.0] — 2026-12-07
-
-### Changed
-
-- The VM inlines the bulk-iterator state read in `OP_TFORCALL` for bool,
-  enum, 1/2/4-byte integer and float/double elements, including index-only
-  iteration and int64 index-only.  1M float32 `array_values`/`array_iter`
-  drop from ~10.3/10.6 to ~9.3/9.4 ms; int32 index-only 8.2 -> 7.3 ms and
-  index+value 15.7 -> 11.3 ms.  Int64 values and active call/return debug
-  hooks keep the regular call.
-
-### Tests
-
-- `tests/ffi/320_bulk_fuzz.lua` fuzzes the iterators/materializer across
-  int32/double/float/bool/int64, JIT on/off and GC during iteration.
-
-## [0.255.0] — 2026-11-28
-
-### Changed
-
-- When `type` is the base builtin at FFI install time, Luar keeps the
-  builtin and lets `luaB_type` call a narrow FFI cdata check for userdata
-  instead of installing a wrapper.  1M `type` calls drop from 49.7 to
-  40.8 ms; a luatorch `tensor:iter`/`totable` check from 136.3/136.0 to
-  134.1/133.8 ms.  A non-builtin override present before FFI still gets
-  the wrapper; replacing the global later takes over completely.
-  `tonumber` remains wrapped because its builtin path measured slower.
-
-## [0.254.0] — 2026-11-28
-
-### Changed
-
-- Struct/union field lookup keeps a one-entry cache of the last direct,
-  non-bitfield field name (interned `TString*` pointer), offset and type;
-  adding a field invalidates it.  A two-field interpreted 1M-iteration
-  loop drops from 60.0/63.2 ms to 51.0/53.3 ms for read/write (~15%).
-  Nested/anonymous and alternating names remain correct and rescan.
-
-### Tests
-
-- `tests/ffi/318_cdata_fast_field.lua` covers alternating cached fields
-  and different struct objects.
-
-## [0.253.0] — 2026-11-28
-
-### Changed
-
-- The bulk-iterator `OP_TFORCALL` fast path now also serves the
-  one-variable `for i in ffi.array_iter(a)` form, where only the index is
-  consumed.  1M int32 iterations drop from ~30.4 to ~8.2 ms; the
-  two-variable and `array_values` paths are unchanged.
-
-### Tests
-
-- `tests/ffi/315_array_bulk.lua` covers the index-only generic-for form.
-
-## [0.252.0] — 2026-11-28
-
-### Tests
-
-- `tests/consumer/luatorch.lua` exercises `ffi.array_values` on the real
-  tensor storage in addition to `array_totable`/`array_iter`.
-
-### Tooling
-
-- Add the `ffi/array_values_sum` benchmark for the value-only bulk
-  iterator and `ffi/cdata_index_sum` for the interpreted cdata index fast
-  path; both are skipped outside a Luar FFI build.
-
-## [0.305.0] — 2026-12-07
-
-### Changed
-
-- The interpreter recognizes generic-for calls of `ffi.array_values` and
-  `ffi.array_iter` in `OP_TFORCALL` and produces their result slots
-  directly, bypassing `luaD_call` for scalar elements.  1M float32:
-  `array_values` 17.6 -> 10.2 ms, `array_iter` 19.8 -> 10.5 ms.  8-byte
-  elements, other iterators and active call/return debug hooks use the
-  regular C call; manual iteration and variable-count semantics are
-  unchanged.
-
-### Tests
-
-- `tests/ffi/315_array_bulk.lua` covers one/two/three-variable
-  generic-for loops, break, int64 fallback and the debug-hook fallback in
-  addition to the bulk iterator cases.
 
 ## [0.251.0] — 2026-11-28
 

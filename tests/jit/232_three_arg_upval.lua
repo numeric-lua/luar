@@ -35,6 +35,38 @@ H.eq(loop(f1, 1000), 5 * 1000 * 1001 // 2 + 2 * 1000 + 3 * 1000,
 k = 1.5
 H.eq(loop(f1, 1000), 1.5 * 1000 * 1001 / 2 + 2 * 1000 + 3 * 1000,
      "three-arg upvalue tag change")
+-- Product-first forms: x*k + y*z and x*k - y*z.  Use one loop Proto per
+-- closure so each gets its own trace/CGUARD.
+k = 3
+local function g_addp (x, y, z) return x * k + y * z end
+local function g_subp (x, y, z) return x * k - y * z end
+local function loop_addp (n)
+  local s = 0
+  for i = 1, n do s = s + g_addp(i, 2, 3) end
+  return s
+end
+local function loop_subp (n)
+  local s = 0
+  for i = 1, n do s = s + g_subp(i, 2, 3) end
+  return s
+end
+jit.flush()
+jit.off()
+local wpa, wps = loop_addp(1000), loop_subp(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_p = jit.stats().ir_executed
+H.eq(loop_addp(1000), wpa, "x*k+y*z")
+H.check(jit.stats().ir_executed > before_p, "x*k+y*z trace did not execute")
+before_p = jit.stats().ir_executed
+H.eq(loop_subp(1000), wps, "x*k-y*z")
+H.check(jit.stats().ir_executed > before_p, "x*k-y*z trace did not execute")
+k = 5
+H.eq(loop_addp(1000), 5 * 1000 * 1001 // 2 + 2 * 3 * 1000,
+     "product-first mutation")
+H.eq(loop_subp(1000), 5 * 1000 * 1001 // 2 - 2 * 3 * 1000,
+     "product-first subtraction mutation")
 k = 3
 collectgarbage("incremental")
 local acc = 0
