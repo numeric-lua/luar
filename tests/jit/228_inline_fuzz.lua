@@ -37,7 +37,7 @@ end
 return loop, function (v) k = v end, function (v) c = v end
 ]], lit(k), lit(c), body)
   local chunk = assert(load(src, "=inline_fuzz"))
-  local loop = chunk()
+  local loop, setk, setc = chunk()
   jit.flush()
   jit.off()
   local want = loop(1200)
@@ -46,8 +46,24 @@ return loop, function (v) k = v end, function (v) c = v end
   jit.on()
   local got = loop(1200)
   H.eq(got, want, "case " .. trial .. " " .. body .. " k=" .. lit(k) .. " c=" .. lit(c))
+
+  -- Mutate both upvalues between runs, including integer/float tag changes.
+  local k2 = values[(trial * 5 + 1) % #values + 1]
+  local c2 = values[(trial * 7 + 2) % #values + 1]
+  setk(k2)
+  setc(c2)
+  jit.off()
+  local want2 = loop(900)
+  jit.on()
+  local got2 = loop(900)
+  H.eq(got2, want2,
+       "mutated case " .. trial .. " " .. body ..
+       " k=" .. lit(k2) .. " c=" .. lit(c2))
   if trial % 17 == 0 then
     collectgarbage("step", 1)
+  end
+  if trial % 29 == 0 then
+    collectgarbage("collect")
   end
 end
 
