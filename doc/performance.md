@@ -137,6 +137,12 @@
 > natural call `f(i+0.5, 2.5)` now executes natively; `jit/250` covers
 > add/sub/mul with int and float sources.
 >
+> **0.328.0 TGETF array fast path (2026-12-07, dev host).**
+> The generic float table helper checks the array tag and reads the
+> double directly for keys in the array part, avoiding the hash lookup.
+> `j4/table_float_k` moves from ~1.0x to **1.31x**; the J4 gate now
+> requires 1.2x.
+>
 > **0.327.0 float table/K (2026-12-07, dev host).**
 > Record-time `TGETF` plus IR-producer typing lets `t[i]+2.5`,
 > `t[i]-2.5` and `t[i]*2.5` execute natively; `ir_floatify` now accepts

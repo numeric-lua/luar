@@ -1797,6 +1797,26 @@ def {
 }
 
 def {
+  name = "j4/table_float_k", group = "j4",
+  note = "float array element plus float K",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    local n = N(200000)
+    local t = {}
+    for i = 1, n do t[i] = i + 0.5 end
+    j4_uvf, j4_uvn = t, n
+    j4_prepare()
+  end,
+  run = function ()
+    local t, n = j4_uvf, j4_uvn
+    local s = 0.0
+    for i = 1, n do s = s + (t[i] + 2.5) end
+    return s
+  end,
+}
+
+def {
   name = "j4/call_exit", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,

@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.328.0] — 2026-12-07
+
+### Performance
+
+- J4: `luar_trace_tgetf_generic` now takes an array fast path: for
+  `1 <= key <= asize` it checks the stored tag and reads the double
+  directly, falling back to the hash lookup only for keys outside the
+  array part.  `t[i]+2.5` improves to ~1.31x; the new
+  `j4/table_float_k` row is gated at 1.2x.
+
 ## [0.327.0] — 2026-12-07
 
 ### JIT

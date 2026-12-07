@@ -625,6 +625,13 @@ int64_t luar_trace_tgetf_generic (TValue *tv, lua_Integer key,
   t = (Table *)tv->value_.gc;
   if (t->metatable != NULL)
     return 0;
+  if (key >= 1 && (lua_Unsigned)key <= t->asize) {
+    unsigned idx = (unsigned)(key - 1);
+    if (*getArrTag(t, idx) != LUA_VNUMFLT)
+      return 0;
+    *out = getArrVal(t, idx)->n;
+    return 1;
+  }
   setivalue(&k, key);
   if (luaH_get(t, &k, &res) != LUA_VNUMFLT)
     return 0;
