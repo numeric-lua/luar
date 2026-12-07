@@ -130,6 +130,11 @@
 > restoration.  On 1.5M calls the first form is **9.2 ms vs 43.9 ms**
 > interpreted (~4.8x); `jit/232` covers mutation, tag change and GC.
 >
+> **0.318.0 shared three-argument fold (2026-12-07, dev host).**
+> `x*k + y*k + z` folds to `(x+y)*k + z` with one ULOAD.  On 1.5M calls
+> it is **9.3 ms vs 52.1 ms** interpreted (~5.6x).  `jit/239` covers
+> mutation, tag change, overflow and GC.
+>
 > **0.317.0 shared-affine fold (2026-12-07, dev host).**
 > Shared integer upvalues fold `x*k + y*k` / `x*k - y*k` to
 > `(x ± y)*k`, removing the second ULOAD.  On 1.5M calls the fold is

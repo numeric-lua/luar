@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.318.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer three-argument form `x*k + y*k + z` is folded to
+  `(x+y)*k + z` with one ULOAD.  The two-upvalue inliner now accepts one
+  shared upvalue; overflow and closure-restoring fallback are covered by
+  `jit/239` and benchmark `j4/call_threearg_shared` (5.6x).
+
 ## [0.317.0] — 2026-12-07
 
 ### JIT

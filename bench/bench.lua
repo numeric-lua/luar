@@ -1684,6 +1684,25 @@ def {
 }
 
 def {
+  name = "j4/call_threearg_shared", group = "j4",
+  note = "shared integer k folded to (x+y)*k+z",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    local k = 3
+    j4_uvf = function (x, y, z) return x * k + y * k + z end
+    j4_prepare()
+  end,
+  run = function ()
+    local n = N(1500000)
+    local f = j4_uvf
+    local s = 0
+    for i = 1, n do s = s + f(i, 2, 3) end
+    return s
+  end,
+}
+
+def {
   name = "j4/call_exit", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,
