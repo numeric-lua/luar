@@ -2428,6 +2428,65 @@ static int inline_leaf_call_uv2rev (LuaR_TraceIR *t, int a, TValue *fn,
 }
 
 
+/* LUAR: three-parameter integer leaf body: two chained arithmetic ops
+** over the parameters, no upvalues.  The first op writes the result slot
+** from x,y; the second combines that temp with z.  Arguments were already
+** guarded as integers by the caller. */
+static int inline_leaf_call3 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1;
+  int op0, op1, q;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn))
+    return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues != 0 ||
+      fp->numparams != 3 || fp->maxstacksize < 4 || fp->sizecode < 5)
+    return 0;
+  i0 = fp->code[0];
+  op0 = GET_OPCODE(i0);
+  if ((op0 != OP_ADD && op0 != OP_SUB && op0 != OP_MUL) ||
+      GETARG_A(i0) != 3 || GETARG_B(i0) != 0 || GETARG_C(i0) != 1)
+    return 0;
+  q = 1;
+  while (q < fp->sizecode &&
+         (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINK))
+    q++;
+  if (q >= fp->sizecode)
+    return 0;
+  i1 = fp->code[q];
+  op1 = GET_OPCODE(i1);
+  if ((op1 != OP_ADD && op1 != OP_SUB && op1 != OP_MUL) ||
+      GETARG_A(i1) != 3 || GETARG_B(i1) != 3 || GETARG_C(i1) != 2)
+    return 0;
+  q++;
+  while (q < fp->sizecode &&
+         (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+          GET_OPCODE(fp->code[q]) == OP_MMBINK))
+    q++;
+  if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+      GETARG_A(fp->code[q]) != 3)
+    return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = (op0 == OP_ADD) ? LUAR_IR_ADD :
+            (op0 == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
+  in.a = (uint8_t)a; in.b = (uint8_t)(a + 1); in.c = (uint8_t)(a + 2);
+  in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = (op1 == OP_ADD) ? LUAR_IR_ADD :
+            (op1 == OP_SUB) ? LUAR_IR_SUB : LUAR_IR_MUL;
+  in.a = (uint8_t)a; in.b = (uint8_t)a; in.c = (uint8_t)(a + 3);
+  in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
+}
+
+
 /* Record-time proof that a CALL argument slot was just loaded with an
 ** integer value.  The live slot cannot be inspected: a cdata call goes
 ** through the __call metamethod, whose trampoline shifts the arguments up
@@ -4890,10 +4949,11 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
         ** the whole loop interpreted instead. */
         if (luar_ffi_trace_call_unsupported(fv))
           return 0;
-        int inline_ok = (c == 2 && (b == 2 || b == 3) &&
+        int inline_ok = (c == 2 && (b == 2 || b == 3 || b == 4) &&
                          a + b - 1 < ns && ttisLclosure(fv) &&
                          ttisinteger(&base[a + 1]) &&
-                         (b == 2 || ttisinteger(&base[a + 2])));
+                         (b == 2 || ttisinteger(&base[a + 2])) &&
+                         (b < 4 || ttisinteger(&base[a + 3])));
         if (b == 1 && c == 2 && luar_ffi_trace_ccall0_kind(fv) == 2) {
           if (!seen[fs]) {
             in.kind = LUAR_IR_CGUARD; in.a = (uint8_t)fs;
@@ -5548,9 +5608,10 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                         inline_leaf_call_uv(t, a, fn, pc) ||
                         inline_leaf_call_uv2(t, a, fn, pc) ||
                         inline_leaf_call_uv2rev(t, a, fn, pc))
-                     : (inline_leaf_call2(t, a, fn, pc) ||
-                        inline_leaf_call_uv2arg(t, a, fn, pc) ||
-                        inline_leaf_call_uv2arg2uv(t, a, fn, pc))) {
+                     : b == 3 ? (inline_leaf_call2(t, a, fn, pc) ||
+                                 inline_leaf_call_uv2arg(t, a, fn, pc) ||
+                                 inline_leaf_call_uv2arg2uv(t, a, fn, pc))
+                              : inline_leaf_call3(t, a, fn, pc)) {
             seen[a] = 1;
             r = 1;
             break;

@@ -110,6 +110,13 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.311.0 three-argument leaf check (2026-12-07, dev host).**
+> J4 inlines three-parameter integer leaves with two chained arithmetic
+> operations (`x+y+z`, `x*y+z`, `x+y-z`).  The first op writes the result
+> slot from x,y; the second combines it with z.  On 1.5M calls
+> `x+y+z` is **6.2 ms vs 34.5 ms** interpreted (~5.5x); `jit/230` covers
+> the three forms.
+>
 > **0.310.0 shared-upvalue check (2026-12-07, dev host).**
 > The two-argument/two-upvalue inliner also accepts a single shared
 > upvalue (`x*k + y*k`, `x*k - y*k`, `x*k * (y*k)`) by allowing the same
