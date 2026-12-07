@@ -2886,6 +2886,155 @@ static int inline_leaf_call3uv2 (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
 }
 
 
+/* LUAR: three parameters, one upvalue, three-operation product forms:
+** x+y*z*k, x-y*z*k and x*y*z*k. */
+static int inline_leaf_call3uv3op (LuaR_TraceIR *t, int a, TValue *fn,
+                                   int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1, i2, i3;
+  int ki, kfloat, q, finalop, shape;
+  TValue *uk;
+  LuaR_IRIns in;
+  if (!ttisLclosure(fn)) return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || isvararg(fp) || cl->nupvalues < 1 ||
+      fp->numparams != 3 || fp->maxstacksize < 5 || fp->sizecode < 8)
+    return 0;
+  i0 = fp->code[0];
+  if (GET_OPCODE(i0) == OP_MUL && GETARG_A(i0) == 3 &&
+      GETARG_B(i0) == 1 && GETARG_C(i0) == 2) {
+    /* x + y*z*k / x - y*z*k */
+    shape = 0;
+    q = 1;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q + 1 >= fp->sizecode) return 0;
+    i1 = fp->code[q]; i2 = fp->code[q + 1];
+    if (GET_OPCODE(i1) != OP_GETUPVAL || GETARG_A(i1) != 4 ||
+        GET_OPCODE(i2) != OP_MUL || GETARG_A(i2) != 3 ||
+        GETARG_B(i2) != 3 || GETARG_C(i2) != 4)
+      return 0;
+    ki = GETARG_B(i1);
+    q += 2;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode) return 0;
+    i3 = fp->code[q];
+    finalop = GET_OPCODE(i3);
+    if ((finalop != OP_ADD && finalop != OP_SUB) ||
+        GETARG_A(i3) != 3 || GETARG_B(i3) != 0 || GETARG_C(i3) != 3)
+      return 0;
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+        GETARG_A(fp->code[q]) != 3)
+      return 0;
+  }
+  else if (GET_OPCODE(i0) == OP_MUL && GETARG_A(i0) == 3 &&
+           GETARG_B(i0) == 0 && GETARG_C(i0) == 1) {
+    /* x*y*z*k */
+    shape = 1;
+    q = 1;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode) return 0;
+    i1 = fp->code[q];
+    if (GET_OPCODE(i1) != OP_MUL || GETARG_A(i1) != 3 ||
+        GETARG_B(i1) != 3 || GETARG_C(i1) != 2)
+      return 0;
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode) return 0;
+    i2 = fp->code[q];
+    if (GET_OPCODE(i2) != OP_GETUPVAL || GETARG_A(i2) != 4)
+      return 0;
+    ki = GETARG_B(i2);
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode) return 0;
+    i3 = fp->code[q];
+    if (GET_OPCODE(i3) != OP_MUL || GETARG_A(i3) != 3 ||
+        GETARG_B(i3) != 3 || GETARG_C(i3) != 4)
+      return 0;
+    q++;
+    while (q < fp->sizecode &&
+           (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINI ||
+            GET_OPCODE(fp->code[q]) == OP_MMBINK)) q++;
+    if (q >= fp->sizecode || GET_OPCODE(fp->code[q]) != OP_RETURN1 ||
+        GETARG_A(fp->code[q]) != 3)
+      return 0;
+  }
+  else
+    return 0;
+  if (ki < 0 || ki >= (int)cl->nupvalues || cl->upvals[ki] == NULL ||
+      cl->upvals[ki]->v.p == NULL)
+    return 0;
+  uk = cl->upvals[ki]->v.p;
+  if (!ttisinteger(uk) && !ttisfloat(uk)) return 0;
+  kfloat = ttisfloat(uk);
+  if (shape == 0) {
+    memset(&in, 0, sizeof(in));
+    in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+    in.b = (uint8_t)(a + 2); in.c = (uint8_t)(a + 3); in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    in.kind = LUAR_IR_ULOADI;   /* placeholder replaced below */
+    in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
+    in.a = (uint8_t)(a + 2); in.b = 2; in.c = (uint8_t)a;
+    in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
+    in.b = (uint8_t)a; in.c = (uint8_t)(a + 2); in.pc = pc;
+    if (!luar_trace_ir_emit(t, &in)) return 0;
+    memset(&in, 0, sizeof(in));
+    if (finalop == OP_SUB)
+      in.kind = kfloat ? LUAR_IR_FSUB : LUAR_IR_SUB;
+    else
+      in.kind = kfloat ? LUAR_IR_FADD : LUAR_IR_ADD;
+    in.a = (uint8_t)a; in.b = (uint8_t)(a + 1); in.c = (uint8_t)a;
+    in.pc = pc;
+    return luar_trace_ir_emit(t, &in);
+  }
+  /* x*y*z*k: x*y and *z in the result slot, then k in the dead x slot. */
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.b = (uint8_t)(a + 1); in.c = (uint8_t)(a + 2); in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.b = (uint8_t)a; in.c = (uint8_t)(a + 3); in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
+  in.a = (uint8_t)(a + 1); in.b = 1; in.c = (uint8_t)a;
+  in.ival = (int64_t)(intptr_t)cl; in.nval = (double)ki; in.pc = pc;
+  if (!luar_trace_ir_emit(t, &in)) return 0;
+  memset(&in, 0, sizeof(in));
+  in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.b = (uint8_t)a; in.c = (uint8_t)(a + 1); in.pc = pc;
+  return luar_trace_ir_emit(t, &in);
+}
+
+
 /* Record-time proof that a CALL argument slot was just loaded with an
 ** integer value.  The live slot cannot be inspected: a cdata call goes
 ** through the __call metamethod, whose trampoline shifts the arguments up
@@ -6013,7 +6162,8 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                               : (inline_leaf_call3(t, a, fn, pc) ||
                                  inline_leaf_call3uv(t, a, fn, pc) ||
                                  inline_leaf_call3uv2(t, a, fn, pc) ||
-                                 inline_leaf_call3uvprod(t, a, fn, pc))) {
+                                 inline_leaf_call3uvprod(t, a, fn, pc) ||
+                                 inline_leaf_call3uv3op(t, a, fn, pc))) {
             seen[a] = 1;
             r = 1;
             break;

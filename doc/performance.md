@@ -130,6 +130,27 @@
 > restoration.  On 1.5M calls the first form is **9.2 ms vs 43.9 ms**
 > interpreted (~4.8x); `jit/232` covers mutation, tag change and GC.
 >
+> **0.316.0 three-operation forms (2026-12-07, dev host).**
+> The remaining three-operation product forms `x+y*z*k`, `x-y*z*k` and
+> `x*y*z*k` execute as J4 traces, completing all 18 three-argument/
+> one-upvalue combinations.  `jit/234` covers mutation, tag change and GC.
+>
+> **0.315.0 product-first three-argument check (2026-12-07, dev host).**
+> The one-upvalue three-argument inliner also accepts `x*k + y*z` and
+> `x*k - y*z`; `jit/232` covers both, including k mutation.
+>
+> **0.314.0 full three-argument matrix (2026-12-07, dev host).**
+> All nine `x OP y OP z` integer combinations execute as J4 traces,
+> including `x+y*z`/`x-y*z`; `jit/230` runs all nine.
+>
+> **0.313.0 three-arg/two-upvalue check (2026-12-07, dev host).**
+> `x*k + y*c + z` is inlined (12.4 ms vs 51.9 ms, ~4.2x); a missing MMBIN
+> skip initially caused CALLEXIT.  `jit/233` covers it.
+>
+> **0.312.0 three-argument upvalue check (2026-12-07, dev host).**
+> `x*k+y+z`, `x+y*k+z` and `x+y+z*k` are inlined (9.2 ms vs 43.9 ms,
+> ~4.8x for the first); `jit/232` covers mutation, tag change and GC.
+>
 > **0.311.0 three-argument leaf check (2026-12-07, dev host).**
 > J4 inlines three-parameter integer leaves with two chained arithmetic
 > operations (`x+y+z`, `x*y+z`, `x+y-z`).  The first op writes the result

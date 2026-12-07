@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.316.0] — 2026-12-07
+
+### JIT
+
+- J4: the remaining three-operation product forms `x+y*z*k`, `x-y*z*k`
+  and `x*y*z*k` are inlined, completing all 18 three-argument/one-upvalue
+  shapes.  The y*z product runs in the result slot and k in a dead
+  parameter slot; `jit/234` covers all three, mutation, tag change and GC.
+
 ## [0.315.0] — 2026-12-07
 
 ### JIT
