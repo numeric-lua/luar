@@ -6362,17 +6362,15 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
             if (!luar_trace_ir_emit(t, &in)) return 0;
             seen[fs] = 1;
           }
-          if (!seen[a + 1]) {
-            in.kind = LUAR_IR_GUARD; in.a = (uint8_t)(a + 1);
-            in.b = LUAR_IR_TAG_INT; in.pc = pc;
-            if (!luar_trace_ir_emit(t, &in)) return 0;
-            seen[a + 1] = 1;
-          }
-          if (b == 3 && !seen[a + 2]) {
-            in.kind = LUAR_IR_GUARD; in.a = (uint8_t)(a + 2);
-            in.b = LUAR_IR_TAG_INT; in.pc = pc;
-            if (!luar_trace_ir_emit(t, &in)) return 0;
-            seen[a + 2] = 1;
+          {
+            int gi;
+            for (gi = 1; gi < b; gi++) {
+              if (seen[a + gi]) continue;
+              in.kind = LUAR_IR_GUARD; in.a = (uint8_t)(a + gi);
+              in.b = LUAR_IR_TAG_INT; in.pc = pc;
+              if (!luar_trace_ir_emit(t, &in)) return 0;
+              seen[a + gi] = 1;
+            }
           }
           if (b == 2 ? (inline_leaf_call(t, a, fn, pc) ||
                         inline_leaf_call_uv(t, a, fn, pc) ||

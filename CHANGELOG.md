@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.323.0] — 2026-12-07
+
+### Fixed
+
+- J4: three-argument leaf calls now guard **every** argument slot as an
+  integer.  Previously only `a+1` and (for two-argument calls) `a+2` were
+  guarded; a third argument changing to float could leave the trace
+  reading float payloads as integers.  The trace now exits and the
+  interpreter produces the exact result.  `jit/246`.
+
 ## [0.322.0] — 2026-12-07
 
 ### JIT
