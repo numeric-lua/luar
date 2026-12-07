@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.321.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument product chain `x*k*y` with one captured numeric
+  upvalue is inlined: k loads into the result slot, multiplies x, then
+  multiplies y.  Integer and float k both work; `jit/244` and
+  `j4/call_leaf_chain` cover overflow, mutation, tag change and GC.
+
 ## [0.320.0] — 2026-12-07
 
 ### JIT

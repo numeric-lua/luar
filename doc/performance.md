@@ -130,6 +130,11 @@
 > restoration.  On 1.5M calls the first form is **9.2 ms vs 43.9 ms**
 > interpreted (~4.8x); `jit/232` covers mutation, tag change and GC.
 >
+> **0.321.0 chain product (2026-12-07, dev host).**
+> `x*k*y` with one captured upvalue is inlined with one ULOAD and two
+> multiplies.  On 1.5M calls it is **9.5 ms vs 44.7 ms** interpreted
+> (~4.7x); `jit/244` covers overflow, mutation, tag change and GC.
+>
 > **0.320.0 shared-product fold (2026-12-07, dev host).**
 > `x*k*(y*k)` with integer shared k folds to `(k*k)*(x*y)`, one ULOAD.
 > On 1.5M calls it is **8.8 ms vs 46.5 ms** interpreted (~5.3x); overflow,
