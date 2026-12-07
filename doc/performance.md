@@ -137,6 +137,17 @@
 > natural call `f(i+0.5, 2.5)` now executes natively; `jit/250` covers
 > add/sub/mul with int and float sources.
 >
+> **0.326.0 float-K/in-place audit (2026-12-07, dev host).**
+> Float `ADDK`/`SUBK`/`MULK` on direct int sources use `ITOF` +
+> `FADDI`/`FMULK`; in-place `x = x + 0.5` on an integer local is refused
+> so the interpreter preserves the visible type.  `jit/250`/`jit/251`
+> cover the supported and refused cases; `t[i]+2.5` stays on the fallback.
+>
+> **0.325.0 float K constants (2026-12-07, dev host).**
+> `ADDK`/`SUBK`/`MULK` with float constants emit `FADDI`/`FMULK` rather
+> than aborting; `FMULK` is accepted by float consistency.  The natural
+> `f(i+0.5, 2.5)` traces natively; `jit/250` covers add/sub/mul.
+>
 > **0.324.0 float two-argument leaf (2026-12-07, dev host).**
 > `x+y`, `x-y` and `x*y` with both arguments float are inlined with
 > FADD/FSUB/FMUL and float guards.  On 1.5M calls `x+y` is **8.4 ms vs
