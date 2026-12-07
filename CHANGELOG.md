@@ -76,6 +76,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/100_toggle_stale_hascode.lua` covers a compiled loop across
+  `jit.off`, re-enable, `jit.flush` and repeated sizes, exercising the
+  persistent `luar_hascode` gate.
+
 - `tests/ffi/505_ffi_metatype_tostring.lua` covers `__tostring` string/number
   returns and nil/table errors with recovery.
 
