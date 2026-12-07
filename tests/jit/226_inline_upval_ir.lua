@@ -261,6 +261,46 @@ H.eq(gc_acc, 20 * (7 * 300 * 301 // 2 + 3 * 300),
 collectgarbage("generational")
 collectgarbage("collect")
 
+-- The same affine shape with two float upvalues uses ULOADF/FMUL/FADD.
+local fk, fc = 1.5, 0.25
+local function g_two_uvf (x) return x * fk + fc end
+local function loop_twof (n)
+  local s = 0.0
+  for i = 1, n do s = s + g_two_uvf(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wf = loop_twof(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_uv2f = jit.stats().ir_executed
+H.eq(loop_twof(1000), wf, "float two-upvalue affine")
+H.check(jit.stats().ir_executed > before_uv2f,
+        "float two-upvalue trace did not execute")
+fc = 0.5
+H.eq(loop_twof(1000), 1.5 * 1000 * 1001 / 2 + 0.5 * 1000,
+     "float two-upvalue value mutation")
+fc = 2
+H.eq(loop_twof(1000), 1.5 * 1000 * 1001 / 2 + 2 * 1000,
+     "float two-upvalue tag change")
+fc = 0.25
+fk = 2
+H.eq(loop_twof(1000), 2 * 1000 * 1001 / 2 + 0.25 * 1000,
+     "float two-upvalue first tag change")
+fk = 1.5
+collectgarbage("incremental")
+local gc_f = 0.0
+for _ = 1, 20 do
+  gc_f = gc_f + loop_twof(300)
+  collectgarbage("step", 1)
+end
+H.check(math.abs(gc_f - 20 * (1.5 * 300 * 301 / 2 + 0.25 * 300)) < 1e-9,
+        "float two-upvalue GC")
+collectgarbage("generational")
+collectgarbage("collect")
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

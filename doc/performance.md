@@ -110,6 +110,13 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.304.0 two-upvalue float check (2026-12-07, development host).**
+> The affine `x*k+c` inliner now handles two float upvalues through
+> `ULOADF`/`FMUL`/`FADD` as well.  On 1.5M calls the float variant is
+> **15.7 ms vs 43.2 ms** interpreted (~2.8x); the integer variant remains
+> 9.9 vs 40.2 ms (~4.1x).  Mutation of either upvalue, integer/float tag
+> changes and GC are covered by `jit/226`.
+>
 > **0.303.0 two-upvalue affine call check (2026-12-07, development host).**
 > J4 inlines `function (x) return x * k + c end` with two captured integer
 > upvalues.  The second load uses the dead argument slot; on failure the
