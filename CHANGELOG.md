@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.322.0] — 2026-12-07
+
+### JIT
+
+- J4: the integer shared product chain `x*k*y*k` folds to
+  `(k*k)*(x*y)` with one ULOAD.  Float shared k keeps the fallback for
+  exact rounding; overflow, mutation, tag change and GC are covered by
+  `jit/245` and `j4/call_leaf_chain2` (5.3x).
+
 ## [0.321.0] — 2026-12-07
 
 ### JIT
