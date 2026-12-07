@@ -4,6 +4,15 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.302.1] — 2026-12-07
+
+### Fixed
+
+- Update the compatibility smoke's `luar.version_num`/`jit.version` pins for
+  0.302.  The 0.302.0 tag shipped with the old numeric pin, which made the
+  compatibility suite fail even though the runtime behaviour was correct.
+  No runtime or API change.
+
 ## [0.302.0] — 2026-12-07
 
 ### JIT

@@ -5,8 +5,8 @@
 -- The version pins track the current release (see doc/release-process.md).
 local H = dofile("tests/helpers.lua")
 
-H.eq(luar.version, "0.302.0", "luar.version")
-H.eq(luar.version_num, 30100, "luar.version_num")
+H.eq(luar.version, "0.302.1", "luar.version")
+H.eq(luar.version_num, 30201, "luar.version_num")
 H.eq(luar.lua_version, "Lua 5.5.1", "Lua base version")
 H.eq(type(luar.features), "table", "feature matrix")
 H.eq(luar.features.table, true, "table extensions are always built")
@@ -17,7 +17,7 @@ H.eq(type(luar.features.ffi), "boolean", "ffi feature flag is a boolean")
 local jit = require("jit")
 H.eq(type(jit), "table", "require(jit)")
 H.eq(require("jit"), jit, "require(jit) is cached")
-H.eq(jit.version, "Luar 0.302.0", "jit.version")
+H.eq(jit.version, "Luar 0.302.1", "jit.version")
 local jit_api = {"status", "on", "off", "flush", "dump", "attach",
                  "trace", "traces", "ir", "stats"}
 for i = 1, #jit_api do
