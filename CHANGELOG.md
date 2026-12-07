@@ -76,6 +76,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/104_status_info.lua` covers `jit.os`/`arch`/`version` and
+  status transitions with `jit.off`/`jit.on`.
+
 - `tests/jit/103_opt_errors.lua` covers unknown/invalid `jit.opt.start`
   options, recovery and status stability.
 
