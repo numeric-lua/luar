@@ -116,6 +116,16 @@ the release.  Limits live in `bench/bench.lua`; tightening one is a
 deliberate decision documented in `doc/performance.md`.  Do not commit
 generated benchmark output.
 
+The J4 call families are gated separately:
+
+```sh
+make j4-gate
+```
+
+It must print `j4-gate: PASS` (currently 11 families).  This catches an
+inliner silently falling back even when the whole-program gate has enough
+headroom to hide it.
+
 ### 7. Commit, tag, tarball
 
 ```sh
