@@ -130,6 +130,12 @@
 > restoration.  On 1.5M calls the first form is **9.2 ms vs 43.9 ms**
 > interpreted (~4.8x); `jit/232` covers mutation, tag change and GC.
 >
+> **0.324.0 float two-argument leaf (2026-12-07, dev host).**
+> `x+y`, `x-y` and `x*y` with both arguments float are inlined with
+> FADD/FSUB/FMUL and float guards.  On 1.5M calls `x+y` is **8.4 ms vs
+> 31.6 ms** interpreted (~3.8x); mixed int/float arguments fall back.
+> `jit/249` covers the three forms and mutation.
+>
 > **0.322.0 chain product squared (2026-12-07, dev host).**
 > `x*k*y*k` with integer shared k folds to `(k*k)*(x*y)`, one ULOAD.
 > 1.5M calls run in **9.0 ms vs 47.7 ms** interpreted (~5.3x);

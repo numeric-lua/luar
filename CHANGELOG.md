@@ -4,6 +4,16 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## [0.324.0] — 2026-12-07
+
+### JIT
+
+- J4: two-argument **float** leaves `x+y`, `x-y` and `x*y` (no
+  upvalues) are inlined.  Both argument slots are guarded as floats and
+  the result uses `FADD`/`FSUB`/`FMUL`.  `jit/249`,
+  `j4/call_leaf_float` (3.8x); mixed int/float arguments stay on the
+  fallback.
+
 ## [0.323.0] — 2026-12-07
 
 ### Fixed

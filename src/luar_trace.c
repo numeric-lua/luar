@@ -1874,6 +1874,50 @@ static int inline_leaf_call2 (LuaR_TraceIR *t, int a, TValue *fn,
 }
 
 
+/* LUAR: two float-argument leaf body x OP y (no upvalues).  The caller
+** guards both argument slots as floats; the result is float. */
+static int inline_leaf_call2f (LuaR_TraceIR *t, int a, TValue *fn, int pc) {
+  LClosure *cl;
+  Proto *fp;
+  Instruction i0, i1;
+  int k;
+  if (!ttisLclosure(fn)) return 0;
+  cl = (LClosure *)fn->value_.gc;
+  fp = cl->p;
+  if (fp == NULL || fp->sizecode < 2 || isvararg(fp) ||
+      cl->nupvalues != 0 || fp->maxstacksize < 3 || fp->numparams != 2)
+    return 0;
+  i0 = fp->code[0];
+  k = 1;
+  while (k < fp->sizecode) {
+    int op = GET_OPCODE(fp->code[k]);
+    if (op != OP_MMBIN && op != OP_MMBINI && op != OP_MMBINK) break;
+    k++;
+  }
+  if (k >= fp->sizecode) return 0;
+  i1 = fp->code[k];
+  if (GET_OPCODE(i1) != OP_RETURN1 ||
+      GETARG_A(i1) != GETARG_A(i0) ||
+      GETARG_B(i0) != 0 || GETARG_C(i0) != 1)
+    return 0;
+  {
+    LuaR_IRIns in;
+    memset(&in, 0, sizeof(in));
+    if (GET_OPCODE(i0) == OP_ADD)
+      in.kind = LUAR_IR_FADD;
+    else if (GET_OPCODE(i0) == OP_SUB)
+      in.kind = LUAR_IR_FSUB;
+    else if (GET_OPCODE(i0) == OP_MUL)
+      in.kind = LUAR_IR_FMUL;
+    else
+      return 0;
+    in.a = (uint8_t)a;
+    in.b = (uint8_t)(a + 1); in.c = (uint8_t)(a + 2); in.pc = pc;
+    return luar_trace_ir_emit(t, &in);
+  }
+}
+
+
 /* LUAR: one-parameter Lua closure whose body is one or two chained
 ** arithmetic ops over the parameter, one captured numeric upvalue and
 ** integer constants, e.g. 'function (x) return x * k + 3 end'.
@@ -6386,6 +6430,34 @@ static int record_loop (Proto *p, int start, int backedge, TValue *base,
                                  inline_leaf_call3uv2(t, a, fn, pc) ||
                                  inline_leaf_call3uvprod(t, a, fn, pc) ||
                                  inline_leaf_call3uv3op(t, a, fn, pc))) {
+            seen[a] = 1;
+            r = 1;
+            break;
+          }
+        }
+        if (c == 2 && b == 3 && a + 2 < ns &&
+            ttisLclosure(fv) && ttisfloat(&base[a + 1]) &&
+            ttisfloat(&base[a + 2])) {
+
+          if (!seen[fs]) {
+            in.kind = LUAR_IR_CGUARD; in.a = (uint8_t)fs;
+            in.ival = (int64_t)(intptr_t)fv->value_.gc; in.pc = pc;
+            if (!luar_trace_ir_emit(t, &in)) return 0;
+            seen[fs] = 1;
+          }
+          if (!seen[a + 1]) {
+            in.kind = LUAR_IR_GUARD; in.a = (uint8_t)(a + 1);
+            in.b = LUAR_IR_TAG_FLOAT; in.pc = pc;
+            if (!luar_trace_ir_emit(t, &in)) return 0;
+            seen[a + 1] = 1;
+          }
+          if (!seen[a + 2]) {
+            in.kind = LUAR_IR_GUARD; in.a = (uint8_t)(a + 2);
+            in.b = LUAR_IR_TAG_FLOAT; in.pc = pc;
+            if (!luar_trace_ir_emit(t, &in)) return 0;
+            seen[a + 2] = 1;
+          }
+          if (inline_leaf_call2f(t, a, fn, pc)) {
             seen[a] = 1;
             r = 1;
             break;

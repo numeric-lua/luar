@@ -1760,6 +1760,25 @@ def {
 }
 
 def {
+  name = "j4/call_leaf_float", group = "j4",
+  note = "two float arguments, x+y",
+  skip = j4_skip,
+  prepare = function ()
+    jit.off()
+    j4_uvf = function (x, y) return x + y end
+    j4_prepare()
+  end,
+  run = function ()
+    local n = N(1500000)
+    local f = j4_uvf
+    local a, b = 1.5, 2.5
+    local s = 0.0
+    for _ = 1, n do s = s + f(a, b) end
+    return s
+  end,
+}
+
+def {
   name = "j4/call_exit", group = "j4",
   skip = j4_skip,
   prepare = j4_prepare,
