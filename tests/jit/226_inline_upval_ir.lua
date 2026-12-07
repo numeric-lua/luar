@@ -347,6 +347,56 @@ jit.on()
 H.eq(loop_subf(1000), wsf, "float two-upvalue subtract")
 H.eq(loop_mulf(1000), wmf, "float two-upvalue multiply")
 
+-- Mixed numeric flavours: integer k with float c and float k with
+-- integer c.  ULOADI/ULOADF are typed independently; FADD/FSUB/FMUL
+-- apply Lua's mixed numeric promotion.
+local mk, mc = 7, 0.25
+local function g_mix1 (x) return x * mk + mc end
+local function loop_mix1 (n)
+  local s = 0.0
+  for i = 1, n do s = s + g_mix1(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wm1 = loop_mix1(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+local before_mix = jit.stats().ir_executed
+H.eq(loop_mix1(1000), wm1, "mixed int-k float-c")
+H.check(jit.stats().ir_executed > before_mix,
+        "mixed int-k float-c trace did not execute")
+mc = 0.5
+H.eq(loop_mix1(1000), 7 * 1000 * 1001 / 2 + 0.5 * 1000,
+     "mixed int-k float-c mutation")
+mc = 2
+H.eq(loop_mix1(1000), 7 * 1000 * 1001 / 2 + 2 * 1000,
+     "mixed float-c tag change")
+mc = 0.25
+
+local fk2, ci2 = 1.5, 3
+local function g_mix2 (x) return x * fk2 + ci2 end
+local function loop_mix2 (n)
+  local s = 0.0
+  for i = 1, n do s = s + g_mix2(i) end
+  return s
+end
+jit.flush()
+jit.off()
+local wm2 = loop_mix2(1000)
+jit.flush()
+jit.opt.start("ir=1", "hotloop=1", "hotexit=1")
+jit.on()
+H.eq(loop_mix2(1000), wm2, "mixed float-k int-c")
+ci2 = 5
+H.eq(loop_mix2(1000), 1.5 * 1000 * 1001 / 2 + 5 * 1000,
+     "mixed int-c mutation")
+ci2 = 0.75
+H.eq(loop_mix2(1000), 1.5 * 1000 * 1001 / 2 + 0.75 * 1000,
+     "mixed int-c tag change")
+ci2 = 3
+
 -- jit.flush() invalidates the installed trace; the loop recompiles and
 -- still produces the reference result.
 jit.flush()

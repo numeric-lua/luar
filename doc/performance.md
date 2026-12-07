@@ -110,6 +110,14 @@
 > (nil) result, index-only `array_iter`, exhaustion, repeat calls and
 > non-bulk iterators are covered by `tests/jit/223_tfor_bulk_ir.lua`.
 >
+> **0.306.0 mixed-upvalue affine check (2026-12-07, development host).**
+> The affine `x*k+c`/`x*k-c`/`x*k*c` inliner now accepts any integer/float
+> mix.  `ULOADI` is typed as an integer producer in the consistency pass,
+> so the integer-first/float-second path no longer gets rejected at
+> install.  All six mixed combinations (three ops x int-k/float-c and
+> float-k/int-c) execute as traces; mutation and tag changes stay exact in
+> `jit/226`.
+>
 > **0.304.0 two-upvalue float check (2026-12-07, development host).**
 > The affine `x*k+c` inliner now handles two float upvalues through
 > `ULOADF`/`FMUL`/`FADD` as well.  On 1.5M calls the float variant is

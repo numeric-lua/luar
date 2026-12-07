@@ -3,14 +3,16 @@
 ### JIT
 
 - J4: the leaf-call inliner also accepts affine bodies `x*k + c`,
-  `x*k - c` and `x*k * c` with two captured numeric upvalues, both
-  integer or both float.  The first load reuses the function slot; after
-  the multiply the argument slot is dead and holds the second upvalue, and
-  a failed second load restores the closure into the function slot so the
-  interpreter can still perform the original call.  Integer uses
-  `MUL`/`ADD`/`SUB`; float uses `FMUL`/`FADD`/`FSUB` and `ULOADF`.
-  Value mutation, tag-change fallback and GC are covered by `jit/226`;
-  benchmark rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
+  `x*k - c` and `x*k * c` with two captured numeric upvalues, including
+  mixed integer/float pairs.  The first load reuses the function slot;
+  after the multiply the argument slot is dead and holds the second
+  upvalue, and a failed second load restores the closure into the function
+  slot so the interpreter can still perform the original call.  Integer
+  uses `MUL`; float uses `FMUL`, and the final `+`/`-`/`*` uses
+  `FADD`/`FSUB`/`FMUL` whenever either upvalue is float.  `ULOADI` is
+  typed as an integer producer in the float-consistency pass.  Value
+  mutation, tag-change fallback and GC are covered by `jit/226`; benchmark
+  rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
 
 ### Tests
 

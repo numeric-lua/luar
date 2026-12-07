@@ -11854,6 +11854,9 @@ static int ir_float_consistent (const LuaR_TraceIR *ir, TValue *base) {
           return 0;
         type[in->a] = 2;
         break;
+      case LUAR_IR_ULOADI:
+        type[in->a] = 1;
+        break;
       case LUAR_IR_ULOADF:
         type[in->a] = 2;
         break;

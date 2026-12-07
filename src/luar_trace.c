@@ -2039,7 +2039,7 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
   LClosure *cl;
   Proto *fp;
   Instruction i0, i1, i2, i3;
-  int ki, ci, n, uvfloat;
+  int ki, ci, n, kfloat, cfloat, anyfloat;
   TValue *uk, *uc;
   LuaR_IRIns in;
   if (!ttisLclosure(fn))
@@ -2066,7 +2066,7 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
   uk = cl->upvals[ki]->v.p;
   if (!ttisinteger(uk) && !ttisfloat(uk))
     return 0;
-  uvfloat = ttisfloat(uk);
+  kfloat = ttisfloat(uk);
   {
     int q = 2;
     while (q < n && (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
@@ -2088,8 +2088,10 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
         cl->upvals[ci]->v.p == NULL)
       return 0;
     uc = cl->upvals[ci]->v.p;
-    if (uvfloat ? !ttisfloat(uc) : !ttisinteger(uc))
+    if (!ttisinteger(uc) && !ttisfloat(uc))
       return 0;
+    cfloat = ttisfloat(uc);
+    anyfloat = kfloat || cfloat;
     q += 2;
     while (q < n && (GET_OPCODE(fp->code[q]) == OP_MMBIN ||
                      GET_OPCODE(fp->code[q]) == OP_MMBINI ||
@@ -2100,19 +2102,19 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
       return 0;
   }
   memset(&in, 0, sizeof(in));
-  in.kind = uvfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
+  in.kind = kfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI; in.a = (uint8_t)a;
   in.ival = (int64_t)(intptr_t)cl;
   in.nval = (double)ki;
   in.pc = pc;
   if (!luar_trace_ir_emit(t, &in))
     return 0;
   memset(&in, 0, sizeof(in));
-  in.kind = uvfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
+  in.kind = kfloat ? LUAR_IR_FMUL : LUAR_IR_MUL; in.a = (uint8_t)a;
   in.b = (uint8_t)(a + 1); in.c = (uint8_t)a; in.pc = pc;
   if (!luar_trace_ir_emit(t, &in))
     return 0;
   memset(&in, 0, sizeof(in));
-  in.kind = uvfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
+  in.kind = cfloat ? LUAR_IR_ULOADF : LUAR_IR_ULOADI;
   in.a = (uint8_t)(a + 1); in.b = 1; in.c = (uint8_t)a;
   in.ival = (int64_t)(intptr_t)cl;
   in.nval = (double)ci;
@@ -2122,7 +2124,7 @@ static int inline_leaf_call_uv2 (LuaR_TraceIR *t, int a, TValue *fn,
   memset(&in, 0, sizeof(in));
   {
     int op = GET_OPCODE(i3);
-    if (uvfloat)
+    if (anyfloat)
       in.kind = (op == OP_ADD) ? LUAR_IR_FADD :
                 (op == OP_SUB) ? LUAR_IR_FSUB : LUAR_IR_FMUL;
     else
