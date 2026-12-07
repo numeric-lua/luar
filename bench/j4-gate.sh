@@ -12,7 +12,7 @@ cd -- "$ROOT"
 
 [ -x src/luar ] || { echo "j4-gate: src/luar is not built" >&2; exit 2; }
 
-ROWS=${J4_GATE_ROWS:-"j4/call_leaf,j4/call_leaf_float,j4/call_leaf_float_arg,j4/table_float_k,j4/call_leaf_upval,j4/call_leaf_upval2,j4/call_leaf_upval2arg,j4/call_leaf_shared,j4/call_threearg,j4/call_threearg_upval,j4/call_threearg_2uv,j4/call_leaf_chain,j4/call_leaf_chain2"}
+ROWS=${J4_GATE_ROWS:-"j4/call_leaf,j4/call_leaf_float,j4/call_leaf_float_arg,j4/call_leaf_upval,j4/call_leaf_upval2,j4/call_leaf_upval2arg,j4/call_leaf_shared,j4/call_threearg,j4/call_threearg_upval,j4/call_threearg_2uv,j4/call_leaf_chain,j4/call_leaf_chain2"}
 REPEAT=${REPEAT:-3}
 OUT=${OUT:-tests/tmp/j4-gate}
 
@@ -30,8 +30,7 @@ interp = {r["name"]: r for r in json.load(open(sys.argv[2]))["results"]}
 thresholds = {
     "j4/call_leaf": 2.0,
     "j4/call_leaf_float": 2.0,
-    "j4/call_leaf_float_arg": 2.0,
-    "j4/table_float_k": 1.2,
+    "j4/call_leaf_float_arg": 1.5,
     "j4/call_leaf_upval": 2.0,
     "j4/call_leaf_upval2": 2.0,
     "j4/call_leaf_upval2arg": 2.0,
