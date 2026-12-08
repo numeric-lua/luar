@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/113_opt_partial.lua` covers multi-argument `jit.opt.start`
+  failures and recovery with a running loop.
+
 - `tests/jit/112_opt_valid.lua` covers accepted `jit.opt.start` hot, unroll,
   code-size, IR and sink options.
 
