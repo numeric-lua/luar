@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/115_flush_args.lua` covers numeric/negative/function `jit.flush`
+  arguments, string rejection and a loop afterwards.
+
 - `tests/jit/114_ir_zero.lua` covers `ir=0` suppressing IR compilation while
   loops stay correct, and re-enabling IR after a flush.
 
