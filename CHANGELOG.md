@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/117_identity.lua` checks `_VERSION`, `luar.version`,
+  `jit.version`, `version_num`, os and arch consistency.
+
 - `tests/jit/116_dump_modes.lua` covers `jit.dump` mode strings and unknown
   flags.
 
