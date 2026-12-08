@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/509_ffi_bitwise.lua` covers and/or/xor, shifts and complement on
+  int64 cdata.
+
 - `tests/ffi/508_ffi_arith_overflow.lua` covers int64/uint64 wraparound,
   int32 promotion and negative division truncation.
 
