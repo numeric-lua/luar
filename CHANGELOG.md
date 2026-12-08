@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/110_disabled_runtime.lua` covers `jit.status/on/off/flush/opt`
+  in a `JIT=0` build.
+
 - `tests/jit/109_attach_types.lua` covers `jit.attach` argument validation,
   nil detach and recovery.
 
