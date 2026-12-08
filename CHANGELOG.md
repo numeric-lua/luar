@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/109_attach_types.lua` covers `jit.attach` argument validation,
+  nil detach and recovery.
+
 - `tests/jit/108_attach_args.lua` checks the `"flush"` event name, nil
   trace argument, arity and detached/reattached callbacks.
 
