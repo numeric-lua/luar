@@ -292,6 +292,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/106_attach_flush.lua` covers `jit.attach` flush callbacks,
+  detach, reattach and unknown-event errors.
+- `tests/jit/105_stats_reset.lua` also asserts recompilation after a flush.
+
 - `tests/jit/105_stats_reset.lua` covers `jit.stats` counters, accumulation
   and reset by `jit.flush`.
 

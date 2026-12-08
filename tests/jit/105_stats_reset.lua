@@ -45,8 +45,8 @@ do
 end
 
 do
-  H.eq(sum(50), 1275, "sum after flush")
-  H.eq(type(jit.stats()), "table", "stats after flush")
+  H.eq(sum(500), 125250, "sum after flush")
+  H.check(jit.stats().ir_compiled >= 1, "recompiled after flush")
 end
 
 print("jit/105_stats_reset ok")
