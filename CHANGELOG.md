@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/105_stats_reset.lua` covers `jit.stats` counters, accumulation
+  and reset by `jit.flush`.
+
 - Skip the J4 bulk FFI tests on hosts without a native JIT target, load
   `libSystem.B.dylib` on macOS, and skip the macOS ARM64 packed-by-value
   case.  Linux coverage is unchanged.
