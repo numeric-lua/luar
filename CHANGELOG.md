@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/122_hotloop_zero_persist.lua` verifies a `hotloop=0` Proto stays
+  blocked across flush and option changes while new Protos compile.
+
 - `tests/jit/121_hotloop_existing.lua` verifies existing Protos keep their
   old `hotloop` limit while newly loaded ones use the new value.
 
