@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/119_version_num.lua` derives the numeric version encoding from
+  the semver string and checks copyright consistency.
+
 - `tests/jit/118_features.lua` checks `luar.features` against the actual
   JIT/FFI build and boolean flag types.
 
