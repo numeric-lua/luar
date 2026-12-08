@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/120_hotloop_newproto.lua` checks that `hotloop` applies to
+  Protos loaded after the option, including `hotloop=0` suppression.
+
 - `tests/jit/119_version_num.lua` derives the numeric version encoding from
   the semver string and checks copyright consistency.
 
