@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/121_hotloop_existing.lua` verifies existing Protos keep their
+  old `hotloop` limit while newly loaded ones use the new value.
+
 - `tests/jit/120_hotloop_newproto.lua` checks that `hotloop` applies to
   Protos loaded after the option, including `hotloop=0` suppression.
 
