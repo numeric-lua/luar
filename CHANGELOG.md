@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/108_attach_args.lua` checks the `"flush"` event name, nil
+  trace argument, arity and detached/reattached callbacks.
+
 - `tests/jit/107_attach_errors.lua` covers flush callback arity, swallowed
   errors, replacement and detach.
 
