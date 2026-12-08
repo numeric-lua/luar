@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/508_ffi_arith_overflow.lua` covers int64/uint64 wraparound,
+  int32 promotion and negative division truncation.
+
 - `tests/ffi/507_ffi_cdata_arith.lua` covers int64/uint64/double arithmetic and
   pointer difference/offset.
 
