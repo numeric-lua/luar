@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/112_opt_valid.lua` covers accepted `jit.opt.start` hot, unroll,
+  code-size, IR and sink options.
+
 - `tests/jit/111_disabled_attach.lua` covers flush callbacks and detach in a
   `JIT=0` build.
 
