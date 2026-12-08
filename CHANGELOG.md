@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/507_ffi_cdata_arith.lua` covers int64/uint64/double arithmetic and
+  pointer difference/offset.
+
 - `tests/ffi/506_ffi_cdata_compare.lua` covers int64/uint64 comparisons with
   numbers and pointer equality/null handling.
 
