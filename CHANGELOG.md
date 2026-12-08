@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/116_dump_modes.lua` covers `jit.dump` mode strings and unknown
+  flags.
+
 - `tests/jit/115_flush_args.lua` covers numeric/negative/function `jit.flush`
   arguments, string rejection and a loop afterwards.
 
