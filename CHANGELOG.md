@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/527_ffi_bsearch.lua` covers bsearch hits at first/middle/last,
+  missing values and an empty range.
+
 - `tests/ffi/526_ffi_qsort.lua` covers qsort with a Lua comparator across
   unsorted, sorted, reversed and single-element arrays.
 
