@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/525_ffi_string_funcs.lua` covers strcmp/strncmp/strchr/strrchr
+  and strlen through libc.
+
 - `tests/ffi/524_ffi_memory_funcs.lua` covers memcpy, memmove overlap, memset
   and memcmp through libc.
 
