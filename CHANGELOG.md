@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/524_ffi_memory_funcs.lua` covers memcpy, memmove overlap, memset
+  and memcmp through libc.
+
 - `tests/ffi/523_ffi_calloc_realloc.lua` covers calloc zeroing, writes,
   realloc growth/preservation and frees.
 
