@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/516_ffi_offsetof_types.lua` checks offsetof rejection for arrays,
+  scalars, pointers and functions plus a valid struct field.
+
 - `tests/ffi/515_ffi_format_float.lua` covers `%f/%.2f/%e/%g` after
   `tonumber` and rejects raw double cdata.
 
