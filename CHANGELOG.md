@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/520_ffi_nested_fields.lua` covers nested struct/array/pointer
+  fields, writes and aliasing.
+
 - `tests/ffi/519_ffi_struct_copy.lua` covers pointer copies, array/element
   assignment, partial copies and independence.
 
