@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/518_ffi_new_struct_init.lua` covers positional/short/too-long
+  struct initialization, unions and arrays of structs.
+
 - `tests/ffi/517_ffi_new_errors.lua` covers invalid scalar/array initializers,
   ignored unknown struct fields and valid setup.
 
