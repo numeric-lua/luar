@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/521_ffi_self_pointer.lua` covers self-referential struct pointers,
+  linking, traversal, offset and null tails.
+
 - `tests/ffi/520_ffi_nested_fields.lua` covers nested struct/array/pointer
   fields, writes and aliasing.
 
