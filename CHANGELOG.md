@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/529_ffi_callback_errors.lua` documents that callback errors and
+  invalid returns become zero, and checks recovery/negative args.
+
 - `tests/ffi/528_ffi_callback.lua` covers direct ffi.cast callbacks, double/
   two-argument signatures, nested Lua calls and GC survival.
 
