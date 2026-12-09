@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/513_ffi_format.lua` covers concatenation errors and
+  `string.format`/`tostring` for int64/uint64 cdata.
+
 - `tests/ffi/512_ffi_unary.lua` covers negation/wrap on int64/uint64, truthiness
   and double negation promotion.
 
