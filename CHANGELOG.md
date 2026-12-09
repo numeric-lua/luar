@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/531_ffi_callback_aggregates.lua` covers struct pointer/by-value,
+  union pointer, three-argument and pointer-return callbacks.
+
 - `tests/ffi/530_ffi_callback_cdata.lua` covers int64/pointer/null/double
   callback arguments and cdata returns.
 
