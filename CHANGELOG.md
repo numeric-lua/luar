@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/515_ffi_format_float.lua` covers `%f/%.2f/%e/%g` after
+  `tonumber` and rejects raw double cdata.
+
 - `tests/ffi/514_ffi_format_int.lua` covers `%d/%i/%x/%o/%u` and `%c`
   rejection for int64 cdata.
 
