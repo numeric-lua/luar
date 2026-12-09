@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/522_ffi_malloc_list.lua` builds and frees a heap linked list via
+  `malloc`, including traversal and null tails.
+
 - `tests/ffi/521_ffi_self_pointer.lua` covers self-referential struct pointers,
   linking, traversal, offset and null tails.
 
