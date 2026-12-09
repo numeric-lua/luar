@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/519_ffi_struct_copy.lua` covers pointer copies, array/element
+  assignment, partial copies and independence.
+
 - `tests/ffi/518_ffi_new_struct_init.lua` covers positional/short/too-long
   struct initialization, unions and arrays of structs.
 
