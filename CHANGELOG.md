@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/510_ffi_bitwise_types.lua` covers uint64/int32 bitwise operations,
+  high-bit shifts and complements.
+
 - `tests/ffi/509_ffi_bitwise.lua` covers and/or/xor, shifts and complement on
   int64 cdata.
 
