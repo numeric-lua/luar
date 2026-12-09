@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/523_ffi_calloc_realloc.lua` covers calloc zeroing, writes,
+  realloc growth/preservation and frees.
+
 - `tests/ffi/522_ffi_malloc_list.lua` builds and frees a heap linked list via
   `malloc`, including traversal and null tails.
 
