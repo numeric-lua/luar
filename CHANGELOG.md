@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/514_ffi_format_int.lua` covers `%d/%i/%x/%o/%u` and `%c`
+  rejection for int64 cdata.
+
 - `tests/ffi/513_ffi_format.lua` covers concatenation errors and
   `string.format`/`tostring` for int64/uint64 cdata.
 
