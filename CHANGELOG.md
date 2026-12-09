@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/512_ffi_unary.lua` covers negation/wrap on int64/uint64, truthiness
+  and double negation promotion.
+
 - `tests/ffi/511_ffi_shift_counts.lua` covers masked shift counts and signed
   arithmetic right shift.
 
