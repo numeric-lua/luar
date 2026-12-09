@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/517_ffi_new_errors.lua` covers invalid scalar/array initializers,
+  ignored unknown struct fields and valid setup.
+
 - `tests/ffi/516_ffi_offsetof_types.lua` checks offsetof rejection for arrays,
   scalars, pointers and functions plus a valid struct field.
 
