@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/530_ffi_callback_cdata.lua` covers int64/pointer/null/double
+  callback arguments and cdata returns.
+
 - `tests/ffi/529_ffi_callback_errors.lua` documents that callback errors and
   invalid returns become zero, and checks recovery/negative args.
 
