@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/528_ffi_callback.lua` covers direct ffi.cast callbacks, double/
+  two-argument signatures, nested Lua calls and GC survival.
+
 - `tests/ffi/527_ffi_bsearch.lua` covers bsearch hits at first/middle/last,
   missing values and an empty range.
 
