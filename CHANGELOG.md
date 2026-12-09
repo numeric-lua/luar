@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/511_ffi_shift_counts.lua` covers masked shift counts and signed
+  arithmetic right shift.
+
 - `tests/ffi/510_ffi_bitwise_types.lua` covers uint64/int32 bitwise operations,
   high-bit shifts and complements.
 
