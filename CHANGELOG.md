@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/542_ffi_global_variable.lua` covers exported data symbols through
+  `ffi.C` after a global load, including writes.
+
 - `tests/ffi/541_ffi_load_paths.lua` covers relative, `./`-prefixed and
   absolute `ffi.load` paths plus repeated handles.
 

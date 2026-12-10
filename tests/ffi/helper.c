@@ -772,3 +772,6 @@ int helper_sum4_538 (int a, int b, int c, int d) { return a + b + c + d; }
 int helper_sum4_539 (int a, int b, int c, int d) { return a + b + c + d; }
 
 int helper_sum4_540 (int a, int b, int c, int d) { return a + b + c + d; }
+
+int helper_global_542 = 42;
+void helper_set_global_542 (int v) { helper_global_542 = v; }
