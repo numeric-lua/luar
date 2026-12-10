@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/547_ffi_namespace_identity.lua` checks distinct namespaces with
+  shared function cdata/addresses and independent lifetimes.
+
 - `tests/ffi/546_ffi_function_identity.lua` covers cached function cdata
   identity, address stability, calls and GC survival.
 
