@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/546_ffi_function_identity.lua` covers cached function cdata
+  identity, address stability, calls and GC survival.
+
 - `tests/ffi/539_ffi_load_local_global.lua` and `540_ffi_rtld_isolated.lua`
   remove their temporary helper copies/scripts/outputs after running.
 
