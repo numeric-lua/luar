@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/540_ffi_rtld_isolated.lua` runs a fresh subprocess to verify
+  RTLD_LOCAL isolation and subsequent RTLD_GLOBAL promotion.
+
 - `tests/ffi/539_ffi_load_local_global.lua` covers cdef ordering, local
   namespace access and RTLD_GLOBAL promotion.
 

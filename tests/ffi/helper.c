@@ -770,3 +770,5 @@ void helper_array_set (int i, int v) { helper_array[i] = v; }
 int helper_sum4_538 (int a, int b, int c, int d) { return a + b + c + d; }
 
 int helper_sum4_539 (int a, int b, int c, int d) { return a + b + c + d; }
+
+int helper_sum4_540 (int a, int b, int c, int d) { return a + b + c + d; }
