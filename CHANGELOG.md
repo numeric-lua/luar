@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/541_ffi_load_paths.lua` covers relative, `./`-prefixed and
+  absolute `ffi.load` paths plus repeated handles.
+
 - `tests/ffi/540_ffi_rtld_isolated.lua` runs a fresh subprocess to verify
   RTLD_LOCAL isolation and subsequent RTLD_GLOBAL promotion.
 
