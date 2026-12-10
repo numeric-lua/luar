@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/552_ffi_vararg_promotions.lua` covers float/bool/string default
+  promotions and cdata double varargs.
+
 - `tests/ffi/551_ffi_vararg_ctype.lua` covers vararg ctype identity/istype and
   calls with zero, int and mixed varargs.
 
