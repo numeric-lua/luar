@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/533_ffi_callback_aggregate_return.lua` covers union/nested struct
+  returns and union in/out callbacks.
+
 - `tests/ffi/532_ffi_callback_struct_return.lua` covers callbacks returning
   structs, large structs and structs derived from pointer input.
 
