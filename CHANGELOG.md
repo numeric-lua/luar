@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/539_ffi_load_local_global.lua` covers cdef ordering, local
+  namespace access and RTLD_GLOBAL promotion.
+
 - `tests/ffi/538_ffi_global_late_cdef.lua` covers declaring a symbol after a
   global load and resolving it via `ffi.C`/namespace.
 
