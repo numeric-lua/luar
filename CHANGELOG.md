@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/535_ffi_callback_fnptr_return.lua` covers callbacks returning
+  function pointers, array pointers and null pointers.
+
 - `tests/ffi/534_ffi_callback_params.lua` covers array parameters (decayed),
   function-pointer parameters and null void pointers in callbacks.
 
