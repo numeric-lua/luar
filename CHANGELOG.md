@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/545_ffi_tls_coroutines.lua` verifies coroutines on one OS thread
+  share the helper TLS value across reads/writes.
+
 - `tests/ffi/544_ffi_global_tls.lua` covers global/namespace TLS reads,
   writes, increments and reset.
 
