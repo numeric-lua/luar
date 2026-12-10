@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/550_ffi_function_ctype_identity.lua` distinguishes function and
+  pointer ctypes and checks istype/cast identity.
+
 - `tests/ffi/549_ffi_function_type.lua` covers typeof/istype/sizeof for
   function cdata plus casts to pointer syntax.
 
