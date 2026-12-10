@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/543_ffi_global_aggregate.lua` covers array/struct/pointer data
+  symbols through a global load, including writes.
+
 - `tests/ffi/542_ffi_global_variable.lua` covers exported data symbols through
   `ffi.C` after a global load, including writes.
 
