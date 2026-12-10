@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/548_ffi_function_roundtrip.lua` covers function → `void *` →
+  function-pointer casts, calls and address stability.
+
 - `tests/ffi/547_ffi_namespace_identity.lua` checks distinct namespaces with
   shared function cdata/addresses and independent lifetimes.
 
