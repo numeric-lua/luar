@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/551_ffi_vararg_ctype.lua` covers vararg ctype identity/istype and
+  calls with zero, int and mixed varargs.
+
 - `tests/ffi/550_ffi_function_ctype_identity.lua` distinguishes function and
   pointer ctypes and checks istype/cast identity.
 
