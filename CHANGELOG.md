@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/544_ffi_global_tls.lua` covers global/namespace TLS reads,
+  writes, increments and reset.
+
 - `tests/ffi/543_ffi_global_aggregate.lua` covers array/struct/pointer data
   symbols through a global load, including writes.
 
