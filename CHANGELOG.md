@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/539_ffi_load_local_global.lua` and `540_ffi_rtld_isolated.lua`
+  remove their temporary helper copies/scripts/outputs after running.
+
 - `tests/ffi/545_ffi_tls_coroutines.lua` verifies coroutines on one OS thread
   share the helper TLS value across reads/writes.
 

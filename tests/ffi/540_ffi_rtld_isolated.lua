@@ -42,4 +42,11 @@ do
   rf2:close()
 end
 
+os.remove(script)
+os.remove(out)
+os.remove(copy)
+H.eq(io.open(script, "r"), nil, "script removed")
+H.eq(io.open(out, "r"), nil, "output removed")
+H.eq(io.open(copy, "r"), nil, "copy removed")
+
 print("ffi/540_ffi_rtld_isolated ok")

@@ -28,4 +28,7 @@ do
   H.eq(ok, true, "global symbol remains after namespace drop")
 end
 
+os.remove(path)
+H.eq(io.open(path, "r"), nil, "temporary copy removed")
+
 print("ffi/539_ffi_load_local_global ok")
