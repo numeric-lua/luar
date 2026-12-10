@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/536_ffi_load_global.lua` covers `ffi.load(path, true)` exposing
+  symbols through `ffi.C` and repeated global loads.
+
 - `tests/ffi/535_ffi_callback_fnptr_return.lua` covers callbacks returning
   function pointers, array pointers and null pointers.
 
