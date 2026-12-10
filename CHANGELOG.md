@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/549_ffi_function_type.lua` covers typeof/istype/sizeof for
+  function cdata plus casts to pointer syntax.
+
 - `tests/ffi/548_ffi_function_roundtrip.lua` covers function → `void *` →
   function-pointer casts, calls and address stability.
 
