@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/537_ffi_global_lifetime.lua` verifies function/global symbols
+  survive namespace GC and can be reloaded.
+
 - `tests/ffi/536_ffi_load_global.lua` covers `ffi.load(path, true)` exposing
   symbols through `ffi.C` and repeated global loads.
 
