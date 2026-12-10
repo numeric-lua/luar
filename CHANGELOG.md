@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/538_ffi_global_late_cdef.lua` covers declaring a symbol after a
+  global load and resolving it via `ffi.C`/namespace.
+
 - `tests/ffi/537_ffi_global_lifetime.lua` verifies function/global symbols
   survive namespace GC and can be reloaded.
 
