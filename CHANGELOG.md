@@ -290,7 +290,16 @@ the runtime, while the Lua language surface follows upstream Lua.
   when both GETUPVALs use the same index.  `jit/226` covers the three
   operators, mutation, tag change and GC.
 
+### Changed
+
+- `doc/ffi.md` now describes aggregate callback returns accurately: structs
+  and unions of matching kind/size are supported, incompatible results are
+  zeroed and reported through `ffi.callback_error()`.
+
 ### Tests
+
+- `tests/ffi/568_ffi_callback_return_sizes.lua` covers 8/16/32/64-byte
+  aggregate callback returns and an incompatible size.
 
 - `tests/ffi/567_ffi_callback_upvalues.lua` covers callback closures,
   independent upvalues, updates visible to C and GC with a retained callback.

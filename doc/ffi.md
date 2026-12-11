@@ -813,8 +813,9 @@ Call features:
 * `ffi.callback(ctype, lua_function)` creates a callable cdata function
   pointer backed by a libffi closure.  The function type must be
   non-variadic.  A callback may return a struct or a small scalar union by
-  value when the Lua function returns a cdata of the same layout; array
-  and large aggregate returns are rejected.  Arguments are converted
+  value when the Lua function returns a cdata of the same kind and size;
+  array returns are rejected, and an incompatible aggregate result zeroes
+  the return and sets `ffi.callback_error()`.  Arguments are converted
   with the normal read rules; pointer/aggregate arguments are references
   valid for the duration of the callback (do not retain them after it
   returns).  If the Lua function raises, the C caller receives a zero
