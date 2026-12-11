@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/564_ffi_callback_constructor.lua` covers `ffi.callback`
+  construction, calls, errors and non-function rejection.
+
 - `tests/ffi/563_ffi_callback_error_values.lua` covers table/nil errors
   (generic string) and string/level-zero errors.
 
