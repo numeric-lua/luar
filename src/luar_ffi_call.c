@@ -2547,8 +2547,13 @@ static int packed_callback_mixed_candidate (CType *ft) {
   if (scalars != 1 || packed < 1 || packed > 3)
     return 0;
   if (rt->kind == CT_STRUCT && rt->pack == 1 && rt->align_override == 0 &&
-      rt->size > 0 && rt->size <= 16 && packed_int_type(rt))
-    return 1;
+      rt->size > 0 && rt->size <= 16 && packed_int_type(rt)) {
+    /* LUAR: the mixed trampoline has no register shuffle for a packed
+    ** return with more than one packed argument; accepting those shapes
+    ** silently returned zeroed aggregates.  The all-packed trampoline
+    ** handles two or more packed arguments, so reject only mixed >2arg. */
+    return ft->nargs == 2;
+  }
   switch (rt->kind) {
     case CT_VOID: case CT_INT: case CT_BOOL: case CT_ENUM:
     case CT_FLOAT: case CT_POINTER: case CT_FUNC:

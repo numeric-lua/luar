@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed-return callbacks with one scalar and more than one packed argument
+  are now rejected instead of silently returning a zeroed aggregate; the
+  two-argument mixed and all-packed trampolines remain supported.
+
 - CI: relax the `j4/call_leaf_float_arg` threshold from 2.0x to 1.5x and
   remove `j4/table_float_k` from the CALL gate.  The shared CI runner
   measured 1.81x and 1.05x respectively, below the development-host
