@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/562_ffi_callback_error_gc.lua` verifies pending callback errors
+  survive GC and remain reportable/consumable.
+
 - `tests/ffi/561_ffi_callback_nested_error.lua` covers nested callback errors,
   outer continuation and repeated reporting.
 
