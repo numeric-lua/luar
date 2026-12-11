@@ -298,6 +298,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/570_ffi_callback_packed.lua` covers packed aggregates passed by
+  value/pointer and documents rejection of packed structs returned alone.
+
 - `tests/ffi/569_ffi_callback_large_aggregate.lua` covers 128/256-byte struct
   returns, unions, same-size structs and wrong-kind rejection.
 
