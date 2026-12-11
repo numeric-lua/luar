@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/561_ffi_callback_nested_error.lua` covers nested callback errors,
+  outer continuation and repeated reporting.
+
 - `tests/ffi/560_ffi_callback_error_latest.lua` verifies that the latest
   callback error replaces earlier ones and survives later successful calls.
 
