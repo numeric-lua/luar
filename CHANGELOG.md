@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/565_ffi_callback_aggregates.lua` covers ffi.callback struct
+  by-value/pointer, array parameters and aggregate errors.
+
 - `tests/ffi/564_ffi_callback_constructor.lua` covers `ffi.callback`
   construction, calls, errors and non-function rejection.
 
