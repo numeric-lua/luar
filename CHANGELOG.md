@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/560_ffi_callback_error_latest.lua` verifies that the latest
+  callback error replaces earlier ones and survives later successful calls.
+
 - `tests/ffi/559_ffi_callback_error_c.lua` covers errors raised by callbacks
   invoked from `qsort`, retention of data and later recovery.
 
