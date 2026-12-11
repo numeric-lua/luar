@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/556_ffi_union_punning.lua` covers union reinterpretation for
+  float/double bit patterns, little-endian bytes and negative zero.
+
 - `tests/ffi/555_ffi_snprintf_truncate.lua` covers required-length returns,
   truncation, exact fits and zero-size buffers.
 
