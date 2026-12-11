@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/555_ffi_snprintf_truncate.lua` covers required-length returns,
+  truncation, exact fits and zero-size buffers.
+
 - `tests/ffi/554_ffi_vararg_width.lua` covers dynamic width/precision (`*`)
   and `%n` with explicitly cast integer arguments.
 
