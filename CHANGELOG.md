@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/566_ffi_callback_stored.lua` covers C storing/replacing a Lua
+  callback and invoking it across GC.
+
 - `tests/ffi/565_ffi_callback_aggregates.lua` covers ffi.callback struct
   by-value/pointer, array parameters and aggregate errors.
 
