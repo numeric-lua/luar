@@ -779,3 +779,13 @@ void helper_set_global_542 (int v) { helper_global_542 = v; }
 static int (*helper_saved_cb) (int);
 void helper_set_cb (int (*f) (int)) { helper_saved_cb = f; }
 int helper_call_cb (int x) { return helper_saved_cb(x); }
+
+struct F573P { char c; int i; } __attribute__((packed));
+static int (*helper_cb573) (struct F573P, struct F573P, int);
+void helper_set_cb573 (int (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb573 = cb;
+}
+int helper_call_cb573 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb573(a, b, 5);
+}

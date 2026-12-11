@@ -211,8 +211,10 @@ preprocessor subset is available.
   an embedded sret buffer, so its size is not limited to one chunk.  Up to
   five packed arguments of at most sixteen bytes each can be combined with
   up to five scalar arguments; integer registers are shifted past the
-  hidden sret pointer and packed values stay in stack slots.  Other packed aggregate call shapes are rejected rather than
-  mislaid.  Layout always
+  hidden sret pointer and packed values stay in stack slots.  On x86-64,
+  packed-argument callbacks with scalar returns must be invoked from C;
+  calling such a closure directly from Lua reports a layout error.  Other
+  packed aggregate call shapes are rejected rather than mislaid.  Layout always
   follows the natural C ABI of the target.
 * Fixed zero-length arrays (`T[0]`) are accepted as zero-sized arrays and
   struct members; `ffi.sizeof`/`ffi.new` report 0 and indexing is
