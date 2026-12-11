@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/557_ffi_target_info.lua` covers `ffi.os/arch/abi` flags and
+  consuming/clearing `ffi.callback_error()`.
+
 - `tests/ffi/556_ffi_union_punning.lua` covers union reinterpretation for
   float/double bit patterns, little-endian bytes and negative zero.
 
