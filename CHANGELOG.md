@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/567_ffi_callback_upvalues.lua` covers callback closures,
+  independent upvalues, updates visible to C and GC with a retained callback.
+
 - `tests/ffi/566_ffi_callback_stored.lua` covers C storing/replacing a Lua
   callback and invoking it across GC.
 
