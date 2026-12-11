@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/563_ffi_callback_error_values.lua` covers table/nil errors
+  (generic string) and string/level-zero errors.
+
 - `tests/ffi/562_ffi_callback_error_gc.lua` verifies pending callback errors
   survive GC and remain reportable/consumable.
 
