@@ -298,6 +298,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/571_ffi_callback_packed_shapes.lua` maps packed-return callback
+  shapes: rejected with no/packed-less args, accepted with packed args.
+
 - `tests/ffi/570_ffi_callback_packed.lua` covers packed aggregates passed by
   value/pointer and documents rejection of packed structs returned alone.
 
