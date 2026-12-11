@@ -302,6 +302,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/574_ffi_packed_callback_replace.lua` covers replacing a packed
+  callback stored by C and restoring the previous one.
+
 - `tests/ffi/573_ffi_packed_direct_limit.lua` covers packed scalar-return
   callbacks invoked via C and the direct-call rejection.
 
