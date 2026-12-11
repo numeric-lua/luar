@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/559_ffi_callback_error_c.lua` covers errors raised by callbacks
+  invoked from `qsort`, retention of data and later recovery.
+
 - `tests/ffi/558_ffi_callback_error_report.lua` covers `ffi.callback_error`
   reporting, one-shot consumption and repeated errors.
 
