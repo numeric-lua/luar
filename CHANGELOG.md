@@ -298,6 +298,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/569_ffi_callback_large_aggregate.lua` covers 128/256-byte struct
+  returns, unions, same-size structs and wrong-kind rejection.
+
 - `tests/ffi/568_ffi_callback_return_sizes.lua` covers 8/16/32/64-byte
   aggregate callback returns and an incompatible size.
 
