@@ -292,6 +292,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/558_ffi_callback_error_report.lua` covers `ffi.callback_error`
+  reporting, one-shot consumption and repeated errors.
+
 - `tests/ffi/557_ffi_target_info.lua` covers `ffi.os/arch/abi` flags and
   consuming/clearing `ffi.callback_error()`.
 
