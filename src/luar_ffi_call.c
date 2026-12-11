@@ -2149,6 +2149,20 @@ typedef struct FVarCacheSet {
   FVarCache entries[LUAR_VARARG_CACHE];
 } FVarCacheSet;
 
+static int ffi_callback_has_packed_arg (CType *ft) {
+  int i;
+  for (i = 0; i < (int)ft->nargs; i++) {
+    CType *at = ft->args[i];
+    if (at->kind == CT_STRUCT && at->pack == 1 &&
+        at->align_override == 0 && at->size > 0 && at->size <= 16)
+      return 1;
+  }
+  return 0;
+}
+
+static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
+                                     CType *ft, int argstart);
+
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
@@ -2187,6 +2201,16 @@ int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
                   "(expected %d, got %d)",
                ffi_type_repr(S, ft), nargs, provided);
   ntotal = provided;
+
+  /* LUAR: a packed argument cannot be described to libffi, but a closure
+  ** created by ffi.callback already has a Lua receiver.  For the narrow
+  ** scalar-return case, call that receiver directly instead of rejecting
+  ** a perfectly usable callback. */
+  if ((fn->flags & CDATA_CALLBACK) != 0 &&
+      (ft->ret->kind == CT_INT || ft->ret->kind == CT_BOOL ||
+       ft->ret->kind == CT_ENUM || ft->ret->kind == CT_FLOAT) &&
+      ffi_callback_has_packed_arg(ft))
+    return ffi_callback_call_direct(L, S, fn, ft, argstart);
 
 #if defined(__x86_64__)
   if (!ft->vararg && nargs >= 1 &&
@@ -2525,6 +2549,44 @@ static void callback_handler (ffi_cif *cif, void *ret, void **args,
   lua_settop(L, top);
 }
 
+
+/* Direct Lua invocation for callbacks whose packed arguments libffi cannot
+** describe.  Arguments are passed through unchanged; the scalar result is
+** converted with the normal FFI rules. */
+static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
+                                     CType *ft, int argstart) {
+  FCallback *cb = (FCallback *)fn->aux;
+  CType *rt = ft->ret;
+  int top = lua_gettop(L);
+  int i;
+  lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
+  for (i = 0; i < (int)ft->nargs; i++)
+    lua_pushvalue(L, argstart + i);
+  if (lua_pcall(L, (int)ft->nargs, 1, 0) != LUA_OK) {
+    const char *msg = lua_tostring(L, -1);
+    callback_set_error(L, msg);
+    lua_settop(L, top);
+    if (rt->kind == CT_FLOAT)
+      lua_pushnumber(L, 0);
+    else
+      lua_pushinteger(L, 0);
+    return 1;
+  }
+  if (rt->kind == CT_FLOAT) {
+    int ok = 1;
+    double d = ffi_to_double(L, S, -1, &ok);
+    lua_pop(L, 1);
+    lua_pushnumber(L, ok ? d : 0);
+  }
+  else {
+    int ok = 1;
+    int64_t v = ffi_to_int(L, S, -1, &ok);
+    lua_pop(L, 1);
+    lua_pushinteger(L, (lua_Integer)(ok ? v : 0));
+  }
+  lua_settop(L, top + 1);
+  return 1;
+}
 
 static int packed_callback_mixed_candidate (CType *ft) {
   CType *rt = ft->ret;

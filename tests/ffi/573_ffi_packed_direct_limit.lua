@@ -19,9 +19,9 @@ do
 end
 
 do
-  H.raises(function () return cb(ffi.new("struct F573P", {1, 2}),
-                                  ffi.new("struct F573P", {3, 4}), 5) end,
-           "not supported by value")
+  local r = cb(ffi.new("struct F573P", {1, 2}),
+               ffi.new("struct F573P", {3, 4}), 5)
+  H.eq(r, 10, "direct Lua invocation")
 end
 
 do

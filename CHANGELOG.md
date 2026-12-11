@@ -296,6 +296,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- Packed-argument callbacks with scalar returns can now be called directly
+  from Lua; libffi cannot describe those arguments, so the Lua receiver is
+  invoked directly with the arguments unchanged.
+
 - `doc/ffi.md` now describes aggregate callback returns accurately: structs
   and unions of matching kind/size are supported, incompatible results are
   zeroed and reported through `ffi.callback_error()`.
