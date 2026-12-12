@@ -310,6 +310,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/579_ffi_packed_set_c.lua` verifies `cb:set()` updates both the
+  direct and C-invoked receiver, and post-free errors.
+
 - `tests/ffi/578_ffi_packed_direct_recover.lua` covers error reporting and
   recovery after `set` on the direct packed callback path.
 
