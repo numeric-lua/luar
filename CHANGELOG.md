@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/588_ffi_callback_set_reentrant.lua` covers `cb:set` from inside
+  the receiver and the next invocation using the new function.
+
 - `tests/ffi/587_ffi_packed_set_release.lua` verifies `set` releases the old
   receiver of a direct packed callback and finalizes captured cdata.
 
