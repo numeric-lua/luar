@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/586_ffi_callback_set_release.lua` verifies `cb:set` releases the
+  old receiver so its captured cdata can be finalized.
+
 - `tests/ffi/585_ffi_callback_set_stress.lua` replaces a receiver 1000 times,
   checks GC/last receiver and frees the callback.
 
