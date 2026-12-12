@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/585_ffi_callback_set_stress.lua` replaces a receiver 1000 times,
+  checks GC/last receiver and frees the callback.
+
 - `tests/ffi/584_ffi_packed_callback_jit.lua` runs direct packed callbacks in
   hot loops with JIT on/off and after `set`.
 
