@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/581_ffi_callback_freed_gc.lua` covers collecting a freed
+  callback, post-GC calls and creating a fresh callback.
+
 - `tests/ffi/580_ffi_callback_freed_direct.lua` covers direct calls, `free`
   and `set` after a callback has been freed, plus a new callback.
 
