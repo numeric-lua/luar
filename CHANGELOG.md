@@ -310,6 +310,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/578_ffi_packed_direct_recover.lua` covers error reporting and
+  recovery after `set` on the direct packed callback path.
+
 - `tests/ffi/577_ffi_packed_direct_set_free.lua` covers `set`/`free` and
   post-free errors on the direct packed callback path.
 
