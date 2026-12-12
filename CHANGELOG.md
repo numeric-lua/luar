@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/583_ffi_callback_set_gc.lua` covers receiver replacement, GC of
+  the old receiver and later sets.
+
 - `tests/ffi/582_ffi_callback_set_error.lua` checks that a failed `cb:set`
   preserves the old receiver and later valid sets work.
 
