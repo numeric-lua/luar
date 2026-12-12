@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/587_ffi_packed_set_release.lua` verifies `set` releases the old
+  receiver of a direct packed callback and finalizes captured cdata.
+
 - `tests/ffi/586_ffi_callback_set_release.lua` verifies `cb:set` releases the
   old receiver so its captured cdata can be finalized.
 
