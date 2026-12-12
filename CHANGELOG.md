@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/584_ffi_packed_callback_jit.lua` runs direct packed callbacks in
+  hot loops with JIT on/off and after `set`.
+
 - `tests/ffi/583_ffi_callback_set_gc.lua` covers receiver replacement, GC of
   the old receiver and later sets.
 
