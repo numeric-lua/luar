@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Calling a freed packed-argument callback directly from Lua now reports
+  `ffi: callback is already freed` instead of dereferencing a cleared
+  closure descriptor.
+
 - Packed-return callbacks with one scalar and more than one packed argument
   are now rejected instead of silently returning a zeroed aggregate; the
   two-argument mixed and all-packed trampolines remain supported.
@@ -305,6 +309,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/577_ffi_packed_direct_set_free.lua` covers `set`/`free` and
+  post-free errors on the direct packed callback path.
 
 - `tests/ffi/576_ffi_packed_direct_aggregate.lua` covers struct/pointer returns
   and error zeroing from packed-argument callbacks.

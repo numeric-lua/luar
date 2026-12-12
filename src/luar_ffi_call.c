@@ -2559,6 +2559,8 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   CType *rt = ft->ret;
   int top = lua_gettop(L);
   int i;
+  if (cb == NULL || cb->fnref == LUA_NOREF)
+    return luaL_error(L, "ffi: callback is already freed");
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   for (i = 0; i < (int)ft->nargs; i++)
     lua_pushvalue(L, argstart + i);
