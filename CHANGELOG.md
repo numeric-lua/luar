@@ -306,6 +306,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/576_ffi_packed_direct_aggregate.lua` covers struct/pointer returns
+  and error zeroing from packed-argument callbacks.
+
 - `tests/ffi/575_ffi_packed_direct_returns.lua` covers double/bool/enum/float
   returns and error containment on the direct packed callback path.
 
