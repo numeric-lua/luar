@@ -2166,6 +2166,8 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
+  if ((fn->flags & CDATA_CALLBACK) != 0 && fn->aux == NULL)
+    return luaL_error(L, "ffi: callback is already freed");
   int provided;
   int ntotal;
   int i;

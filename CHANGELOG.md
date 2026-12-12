@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Directly calling any freed `ffi.callback` now reports
+  `ffi: callback is already freed`; previously scalar-argument callbacks
+  dereferenced a freed closure and crashed.
+
 - Calling a freed packed-argument callback directly from Lua now reports
   `ffi: callback is already freed` instead of dereferencing a cleared
   closure descriptor.
@@ -309,6 +313,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/580_ffi_callback_freed_direct.lua` covers direct calls, `free`
+  and `set` after a callback has been freed, plus a new callback.
 
 - `tests/ffi/579_ffi_packed_set_c.lua` verifies `cb:set()` updates both the
   direct and C-invoked receiver, and post-free errors.
