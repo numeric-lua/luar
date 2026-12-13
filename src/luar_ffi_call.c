@@ -2163,10 +2163,12 @@ static int ffi_callback_has_packed_arg (CType *ft) {
 static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
                                      CType *ft, int argstart);
 
+static int ffi_callback_freed (CData *fn);
+
 int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
-  if ((fn->flags & CDATA_CALLBACK) != 0 && fn->aux == NULL)
+  if ((fn->flags & CDATA_CALLBACK) != 0 && ffi_callback_freed(fn))
     return luaL_error(L, "ffi: callback is already freed");
   int provided;
   int ntotal;
@@ -2464,7 +2466,14 @@ typedef struct FCallback {
   void *code;
   int fnref;			/* registry ref to the Lua function */
   int active;			/* LUAR: nested callback invocations */
+  int freed;			/* LUAR: retired, closure kept as tombstone */
 } FCallback;
+
+
+static int ffi_callback_freed (CData *fn) {
+  FCallback *cb = (FCallback *)fn->aux;
+  return cb == NULL || cb->freed;
+}
 
 
 static void callback_set_error (lua_State *L, const char *msg) {
@@ -2535,6 +2544,11 @@ static void callback_handler (ffi_cif *cif, void *ret, void **args,
   lua_State *L = cb->L;
   int top = lua_gettop(L);
   int i, nargs = (int)cif->nargs;
+  if (cb->freed) {
+    if (ret != NULL && cif->rtype->size != 0)
+      memset(ret, 0, cif->rtype->size);
+    return;
+  }
   if (!lua_checkstack(L, nargs + 4)) {
     if (ret != NULL && cif->rtype->size != 0)
       memset(ret, 0, cif->rtype->size);
@@ -2570,7 +2584,7 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   CType *rt = ft->ret;
   int top = lua_gettop(L);
   int i;
-  if (cb == NULL || cb->fnref == LUA_NOREF)
+  if (cb == NULL || cb->freed || cb->fnref == LUA_NOREF)
     return luaL_error(L, "ffi: callback is already freed");
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   for (i = 0; i < (int)ft->nargs; i++)
@@ -2692,6 +2706,8 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
   uint64_t out;
+  if (cb->freed)
+    return 0;
   if (!lua_checkstack(L, 5)) {
     callback_set_error(L, "packed callback stack overflow");
     return 0;
@@ -2743,6 +2759,10 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
   lua_State *L = cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
+  if (cb->freed) {
+    memset(ret, 0, rt->size);
+    return;
+  }
   if (!lua_checkstack(L, 5)) {
     memset(ret, 0, rt->size);
     callback_set_error(L, "packed callback stack overflow");
@@ -3002,6 +3022,8 @@ static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
   int top = lua_gettop(L);
   uint64_t out = 0;
   int ok = 1;
+  if (cb->freed)
+    return 0;
   if (!lua_checkstack(L, (int)cb->ft->nargs + 4)) {
     callback_set_error(L, "packed callback stack overflow");
     return 0;
@@ -3061,6 +3083,10 @@ static void packed_callback_ret (FCallback *cb, const void *arg, void *ret) {
   lua_State *L = cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
+  if (cb->freed) {
+    memset(ret, 0, rt->size);
+    return;
+  }
   if (!lua_checkstack(L, (int)cb->ft->nargs + 4)) {
     memset(ret, 0, rt->size);
     callback_set_error(L, "packed callback stack overflow");
@@ -3285,10 +3311,16 @@ int ffi_callback_new (lua_State *L, FFIState *S, CType *ct, int funcidx) {
 
 int ffi_callback_free_mt (lua_State *L) {
   CData *cd = ffi_checkcdata(L, 1, "free");
-  if ((cd->flags & CDATA_CALLBACK) == 0 || cd->aux == NULL)
+  FCallback *cb = (FCallback *)cd->aux;
+  if ((cd->flags & CDATA_CALLBACK) == 0 || cb == NULL || cb->freed)
     return luaL_error(L, "ffi: callback is already freed");
-  ffi_callback_free(L, cd);
-  cd->v.p = NULL;
+  if (cb->active > 0)
+    return luaL_error(L, "ffi: cannot free callback while it is running");
+  cb->freed = 1;
+  if (cb->fnref != LUA_NOREF) {
+    luaL_unref(L, LUA_REGISTRYINDEX, cb->fnref);
+    cb->fnref = LUA_NOREF;
+  }
   return 0;
 }
 
@@ -3296,7 +3328,7 @@ int ffi_callback_free_mt (lua_State *L) {
 int ffi_callback_set_mt (lua_State *L) {
   CData *cd = ffi_checkcdata(L, 1, "set");
   FCallback *cb;
-  if ((cd->flags & CDATA_CALLBACK) == 0 || cd->aux == NULL)
+  if ((cd->flags & CDATA_CALLBACK) == 0 || ffi_callback_freed(cd))
     return luaL_error(L, "ffi: callback is already freed");
   luaL_checktype(L, 2, LUA_TFUNCTION);
   cb = (FCallback *)cd->aux;
@@ -3312,10 +3344,6 @@ void ffi_callback_free (lua_State *L, CData *cd) {
   (void)L;
   if (cb == NULL)
     return;
-  if (cb->active > 0) {
-    luaL_error(L, "ffi: cannot free callback while it is running");
-    return;
-  }
   cd->aux = NULL;
   if (cb->closure != NULL)
     ffi_closure_free(cb->closure);

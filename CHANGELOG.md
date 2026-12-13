@@ -308,6 +308,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `cb:free()` now retires a callback instead of releasing its closure
+  immediately: Lua use reports `already freed`, while C code that retained
+  the function pointer gets a zero-returning tombstone until GC.
+
 - Packed-argument callbacks with scalar returns can now be called directly
   from Lua; libffi cannot describe those arguments, so the Lua receiver is
   invoked directly with the arguments unchanged.
@@ -317,6 +321,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/595_ffi_callback_tombstone.lua` covers zero-returning scalar,
+  packed, struct and pointer tombstones plus Lua rejection.
 
 - `tests/ffi/594_ffi_callback_free_from_c.lua` covers `free()` inside a
   C-invoked callback, error containment, recovery and external free.

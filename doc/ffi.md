@@ -827,9 +827,9 @@ Call features:
   a C library that keeps a pointer after the cdata is collected has the
   usual use-after-free caveat.  Callbacks must be invoked from the Lua
   state that created them.  `cb:set(new_function)` swaps the Lua receiver
-  without reallocating the closure; `cb:free()` releases it early and
-  invalidates the function pointer (later `set`/use reports "already
-  freed").
+  without reallocating the closure; `cb:free()` retires it early: later Lua
+  `set`/use reports "already freed", while a C caller that kept the function
+  pointer reaches a zero-returning tombstone until the cdata is collected.
 * **Unyieldy unions** (>1M alignment-sized fields / up to 8 MiB); they are
   rejected before allocating an impractical libffi type.
 * **C global variables** are best-effort: ordinary and `__thread`/

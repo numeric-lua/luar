@@ -35,7 +35,7 @@ do
 end
 
 do
-  H.raises(function () f:free() end, "already freed")
+  H.eq(lib.helper_call_cb(5), 0, "C tombstone returns zero")
 end
 
 print("ffi/594_ffi_callback_free_from_c ok")
