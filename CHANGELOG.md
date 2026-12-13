@@ -322,6 +322,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/598_ffi_callback_tombstone_error.lua` checks tombstones leave a
+  pending callback error untouched and Lua rejection is not an error.
+
 - `tests/ffi/597_ffi_callback_tombstone_scalars.lua` covers int/double/float,
   bool and pointer tombstones after `free`.
 
