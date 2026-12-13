@@ -326,6 +326,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/602_ffi_packed_direct_return_convert.lua` covers string, float,
+  cdata int and nil results on the direct packed return path.
+
 - `tests/ffi/601_ffi_packed_direct_error_active.lua` verifies direct packed
   errors clear activity so the callback can be freed.
 
