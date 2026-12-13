@@ -322,6 +322,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/596_ffi_callback_tombstone_isolation.lua` verifies retiring one
+  callback leaves another working and keeps both tombstones isolated.
+
 - `tests/ffi/595_ffi_callback_tombstone.lua` covers zero-returning scalar,
   packed, struct and pointer tombstones plus Lua rejection.
 
