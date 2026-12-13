@@ -318,6 +318,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/594_ffi_callback_free_from_c.lua` covers `free()` inside a
+  C-invoked callback, error containment, recovery and external free.
+
 - `tests/ffi/593_ffi_callback_recursive_error.lua` covers errors unwinding
   nested callback invocations and later reuse/free.
 
