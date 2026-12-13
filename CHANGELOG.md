@@ -318,6 +318,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/590_ffi_callback_nested_free.lua` covers a nested callback trying
+  to free itself, error containment, recovery and later freed-inner calls.
+
 - `tests/ffi/589_ffi_callback_free_reentrant.lua` covers `cb:free` from inside
   the receiver, rejection while active and later use after an external free.
 
