@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- The direct packed-callback path now marks the invocation active, so
+  `cb:free()` inside it is rejected consistently instead of retiring the
+  callback mid-call.
+
 - Freeing a callback from inside its own invocation now reports
   `ffi: cannot free callback while it is running` instead of freeing the
   active closure and later reading freed metadata (ASAN use-after-free).
@@ -321,6 +325,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/600_ffi_packed_direct_free_active.lua` covers reentrant `free`
+  rejection, recovery and cleanup on the direct packed path.
 
 - `tests/ffi/599_ffi_callback_tombstone_repeat.lua` calls a retired callback
   1000 times and checks stable zero returns and no error state.

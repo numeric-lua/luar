@@ -2586,6 +2586,7 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   int i;
   if (cb == NULL || cb->freed || cb->fnref == LUA_NOREF)
     return luaL_error(L, "ffi: callback is already freed");
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   for (i = 0; i < (int)ft->nargs; i++)
     lua_pushvalue(L, argstart + i);
@@ -2593,6 +2594,7 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
     const char *msg = lua_tostring(L, -1);
     callback_set_error(L, msg);
     lua_settop(L, top);
+    callback_leave(cb);
     if (rt->kind == CT_FLOAT)
       lua_pushnumber(L, 0);
     else
@@ -2612,6 +2614,7 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
     lua_pushinteger(L, (lua_Integer)(ok ? v : 0));
   }
   lua_settop(L, top + 1);
+  callback_leave(cb);
   return 1;
 }
 
