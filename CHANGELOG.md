@@ -318,6 +318,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/592_ffi_packed_callback_recursive.lua` covers recursion on the
+  direct packed callback path, base cases and cleanup.
+
 - `tests/ffi/591_ffi_callback_recursive.lua` covers recursive callback
   invocations, base cases, cleanup and a fresh callback.
 
