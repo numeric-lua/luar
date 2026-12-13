@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/604_ffi_packed_direct_return_width2.lua` covers int16/uint16/
+  uint8 truncation, int8 sign and int64 preservation.
+
 - `tests/ffi/603_ffi_packed_direct_return_width.lua` covers int32/uint32/
   int8 truncation, bool normalization and float rounding.
 
