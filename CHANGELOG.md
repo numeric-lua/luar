@@ -326,6 +326,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/601_ffi_packed_direct_error_active.lua` verifies direct packed
+  errors clear activity so the callback can be freed.
+
 - `tests/ffi/600_ffi_packed_direct_free_active.lua` covers reentrant `free`
   rejection, recovery and cleanup on the direct packed path.
 
