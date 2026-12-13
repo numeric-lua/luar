@@ -322,6 +322,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/597_ffi_callback_tombstone_scalars.lua` covers int/double/float,
+  bool and pointer tombstones after `free`.
+
 - `tests/ffi/596_ffi_callback_tombstone_isolation.lua` verifies retiring one
   callback leaves another working and keeps both tombstones isolated.
 
