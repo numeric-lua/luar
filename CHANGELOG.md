@@ -314,6 +314,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/589_ffi_callback_free_reentrant.lua` covers `cb:free` from inside
+  the receiver, completing the current call and rejecting later use.
+
 - `tests/ffi/588_ffi_callback_set_reentrant.lua` covers `cb:set` from inside
   the receiver and the next invocation using the new function.
 
