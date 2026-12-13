@@ -2575,6 +2575,21 @@ static void callback_handler (ffi_cif *cif, void *ret, void **args,
 }
 
 
+/* LUAR: narrow a direct callback result to the declared C return width and
+** signedness, matching what the C closure would store. */
+static int64_t callback_narrow_int (CType *rt, int64_t v) {
+  switch (rt->size) {
+    case 1:
+      return rt->is_unsigned ? (int64_t)(uint8_t)v : (int64_t)(int8_t)v;
+    case 2:
+      return rt->is_unsigned ? (int64_t)(uint16_t)v : (int64_t)(int16_t)v;
+    case 4:
+      return rt->is_unsigned ? (int64_t)(uint32_t)v : (int64_t)(int32_t)v;
+    default:
+      return v;
+  }
+}
+
 /* Direct Lua invocation for callbacks whose packed arguments libffi cannot
 ** describe.  Arguments are passed through unchanged; the scalar result is
 ** converted with the normal FFI rules. */
@@ -2604,14 +2619,24 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   if (rt->kind == CT_FLOAT) {
     int ok = 1;
     double d = ffi_to_double(L, S, -1, &ok);
+    if (!ok) d = 0;
+    if (rt->size == 4) {
+      float f = (float)d;
+      d = (double)f;
+    }
     lua_pop(L, 1);
-    lua_pushnumber(L, ok ? d : 0);
+    lua_pushnumber(L, d);
   }
   else {
     int ok = 1;
     int64_t v = ffi_to_int(L, S, -1, &ok);
+    if (!ok) v = 0;
+    if (rt->kind == CT_BOOL)
+      v = (v != 0);
+    else
+      v = callback_narrow_int(rt, v);
     lua_pop(L, 1);
-    lua_pushinteger(L, (lua_Integer)(ok ? v : 0));
+    lua_pushinteger(L, (lua_Integer)v);
   }
   lua_settop(L, top + 1);
   callback_leave(cb);

@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Direct packed-callback scalar returns are now narrowed to the declared C
+  width/signedness (including `_Bool` normalization and 4-byte float
+  rounding) instead of leaking the full Lua integer/`double` value.
+
 - The direct packed-callback path now marks the invocation active, so
   `cb:free()` inside it is rejected consistently instead of retiring the
   callback mid-call.
@@ -325,6 +329,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/603_ffi_packed_direct_return_width.lua` covers int32/uint32/
+  int8 truncation, bool normalization and float rounding.
 
 - `tests/ffi/602_ffi_packed_direct_return_convert.lua` covers string, float,
   cdata int and nil results on the direct packed return path.
