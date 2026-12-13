@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/607_ffi_callback_tombstone_aggregate.lua` covers union/struct/
+  int64/double tombstones and Lua rejection.
+
 - `tests/ffi/606_ffi_packed_direct_activity_balance.lua` performs 1000 direct
   packed calls and verifies the callback is inactive enough to free.
 
