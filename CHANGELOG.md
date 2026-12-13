@@ -322,6 +322,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/599_ffi_callback_tombstone_repeat.lua` calls a retired callback
+  1000 times and checks stable zero returns and no error state.
+
 - `tests/ffi/598_ffi_callback_tombstone_error.lua` checks tombstones leave a
   pending callback error untouched and Lua rejection is not an error.
 
