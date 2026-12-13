@@ -318,6 +318,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/593_ffi_callback_recursive_error.lua` covers errors unwinding
+  nested callback invocations and later reuse/free.
+
 - `tests/ffi/592_ffi_packed_callback_recursive.lua` covers recursion on the
   direct packed callback path, base cases and cleanup.
 
