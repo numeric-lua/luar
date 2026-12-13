@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/606_ffi_packed_direct_activity_balance.lua` performs 1000 direct
+  packed calls and verifies the callback is inactive enough to free.
+
 - `tests/ffi/605_ffi_packed_direct_return_64.lua` covers uint64/int64
   extremes and uint32 max on the direct packed path.
 
