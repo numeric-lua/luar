@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/608_ffi_packed_callback_coroutine.lua` calls a direct packed
+  callback from plain, yielding and nested coroutines.
+
 - `tests/ffi/607_ffi_callback_tombstone_aggregate.lua` covers union/struct/
   int64/double tombstones and Lua rejection.
 
