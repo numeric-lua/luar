@@ -1,4 +1,5 @@
--- ffi/589_ffi_callback_free_reentrant.lua -- free() from inside a callback.
+-- ffi/589_ffi_callback_free_reentrant.lua -- free() from inside a callback
+-- is rejected while the invocation is active.
 local H = dofile("tests/helpers.lua")
 local ffi = require "ffi"
 
@@ -9,19 +10,22 @@ f = ffi.callback("int (int)", function (x)
 end)
 
 do
-  H.eq(f(1), 1, "current invocation completes")
+  H.eq(f(1), 0, "reentrant free rejected")
 end
 
 do
-  H.raises(function () return f(2) end, "already freed")
+  H.check(ffi.callback_error():find("cannot free callback while it is running",
+                                   1, true) ~= nil, "error message")
 end
 
 do
-  H.raises(function () f:free() end, "already freed")
+  f:set(function (x) return x end)
+  H.eq(f(2), 2, "callback remains usable")
 end
 
 do
-  H.raises(function () f:set(function (x) return x end) end, "already freed")
+  f:free()
+  H.raises(function () return f(3) end, "already freed")
 end
 
 do

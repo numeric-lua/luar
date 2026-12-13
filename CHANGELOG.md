@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Freeing a callback from inside its own invocation now reports
+  `ffi: cannot free callback while it is running` instead of freeing the
+  active closure and later reading freed metadata (ASAN use-after-free).
+
 - Directly calling any freed `ffi.callback` now reports
   `ffi: callback is already freed`; previously scalar-argument callbacks
   dereferenced a freed closure and crashed.
@@ -315,7 +319,7 @@ the runtime, while the Lua language surface follows upstream Lua.
 ### Tests
 
 - `tests/ffi/589_ffi_callback_free_reentrant.lua` covers `cb:free` from inside
-  the receiver, completing the current call and rejecting later use.
+  the receiver, rejection while active and later use after an external free.
 
 - `tests/ffi/588_ffi_callback_set_reentrant.lua` covers `cb:set` from inside
   the receiver and the next invocation using the new function.

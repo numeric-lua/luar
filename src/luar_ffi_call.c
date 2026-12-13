@@ -2463,6 +2463,7 @@ typedef struct FCallback {
   ffi_closure *closure;
   void *code;
   int fnref;			/* registry ref to the Lua function */
+  int active;			/* LUAR: nested callback invocations */
 } FCallback;
 
 
@@ -2470,6 +2471,11 @@ static void callback_set_error (lua_State *L, const char *msg) {
   lua_pushstring(L, msg != NULL ? msg : "callback error");
   lua_setfield(L, LUA_REGISTRYINDEX, "luar.ffi.callback_error");
 }
+
+/* LUAR: a callback may try to free itself from Lua.  Defer the destructive
+** teardown until the active invocation has returned; for now reject it. */
+static void callback_enter (FCallback *cb) { cb->active++; }
+static void callback_leave (FCallback *cb) { cb->active--; }
 
 
 static void callback_ret (lua_State *L, FFIState *S, CType *rt, int idx,
@@ -2534,6 +2540,7 @@ static void callback_handler (ffi_cif *cif, void *ret, void **args,
       memset(ret, 0, cif->rtype->size);
     return;
   }
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   for (i = 0; i < nargs; i++)
     ffi_push_value(L, cb->S, cb->ft->args[i], args[i], 0);
@@ -2544,11 +2551,13 @@ static void callback_handler (ffi_cif *cif, void *ret, void **args,
     if (ret != NULL && cif->rtype->size != 0)
       memset(ret, 0, cif->rtype->size);
     lua_settop(L, top);
+    callback_leave(cb);
     return;
   }
   if (cb->ft->ret->kind != CT_VOID && ret != NULL)
     callback_ret(L, cb->S, cb->ft->ret, -1, ret);
   lua_settop(L, top);
+  callback_leave(cb);
 }
 
 
@@ -2687,6 +2696,7 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
     callback_set_error(L, "packed callback stack overflow");
     return 0;
   }
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   {
     const char *p = (const char *)buf + 8;
@@ -2718,10 +2728,12 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
                 rt->kind == CT_VOID ? 0 : 1, 0) != LUA_OK) {
     callback_set_error(L, lua_tostring(L, -1));
     lua_settop(L, top);
+    callback_leave(cb);
     return 0;
   }
   out = packed_callback_scalar_ret(cb, rt);
   lua_settop(L, top);
+  callback_leave(cb);
   return out;
 }
 
@@ -2736,6 +2748,7 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
     callback_set_error(L, "packed callback stack overflow");
     return;
   }
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   {
     const char *p = (const char *)buf + 8;
@@ -2767,6 +2780,7 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
     memset(ret, 0, rt->size);
     callback_set_error(L, lua_tostring(L, -1));
     lua_settop(L, top);
+    callback_leave(cb);
     return;
   }
   {
@@ -2781,6 +2795,7 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
     }
   }
   lua_settop(L, top);
+  callback_leave(cb);
 }
 
 
@@ -2991,6 +3006,7 @@ static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
     callback_set_error(L, "packed callback stack overflow");
     return 0;
   }
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   {
     const char *p = (const char *)arg;
@@ -3006,6 +3022,7 @@ static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
                 rt->kind == CT_VOID ? 0 : 1, 0) != LUA_OK) {
     callback_set_error(L, lua_tostring(L, -1));
     lua_settop(L, top);
+    callback_leave(cb);
     return 0;
   }
   switch (rt->kind) {
@@ -3035,6 +3052,7 @@ static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
       break;
   }
   lua_settop(L, top);
+  callback_leave(cb);
   return out;
 }
 
@@ -3048,6 +3066,7 @@ static void packed_callback_ret (FCallback *cb, const void *arg, void *ret) {
     callback_set_error(L, "packed callback stack overflow");
     return;
   }
+  callback_enter(cb);
   lua_rawgeti(L, LUA_REGISTRYINDEX, cb->fnref);
   {
     const char *p = (const char *)arg;
@@ -3063,6 +3082,7 @@ static void packed_callback_ret (FCallback *cb, const void *arg, void *ret) {
     memset(ret, 0, rt->size);
     callback_set_error(L, lua_tostring(L, -1));
     lua_settop(L, top);
+    callback_leave(cb);
     return;
   }
   {
@@ -3077,6 +3097,7 @@ static void packed_callback_ret (FCallback *cb, const void *arg, void *ret) {
     }
   }
   lua_settop(L, top);
+  callback_leave(cb);
 }
 
 
@@ -3291,6 +3312,10 @@ void ffi_callback_free (lua_State *L, CData *cd) {
   (void)L;
   if (cb == NULL)
     return;
+  if (cb->active > 0) {
+    luaL_error(L, "ffi: cannot free callback while it is running");
+    return;
+  }
   cd->aux = NULL;
   if (cb->closure != NULL)
     ffi_closure_free(cb->closure);
