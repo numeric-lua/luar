@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/605_ffi_packed_direct_return_64.lua` covers uint64/int64
+  extremes and uint32 max on the direct packed path.
+
 - `tests/ffi/604_ffi_packed_direct_return_width2.lua` covers int16/uint16/
   uint8 truncation, int8 sign and int64 preservation.
 
