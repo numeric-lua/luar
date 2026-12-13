@@ -318,6 +318,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/591_ffi_callback_recursive.lua` covers recursive callback
+  invocations, base cases, cleanup and a fresh callback.
+
 - `tests/ffi/590_ffi_callback_nested_free.lua` covers a nested callback trying
   to free itself, error containment, recovery and later freed-inner calls.
 
