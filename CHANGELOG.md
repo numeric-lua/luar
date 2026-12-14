@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/624_ffi_packed_direct_errno_set.lua` verifies `cb:set` updates
+  errno writes on the direct packed path.
+
 - `tests/ffi/623_ffi_packed_direct_errno.lua` covers errno after direct packed
   callback calls, preservation and errors.
 
