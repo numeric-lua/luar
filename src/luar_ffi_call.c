@@ -2165,7 +2165,12 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
 
 static int ffi_callback_freed (CData *fn);
 
-int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
+/* LUAR: Lua thread currently executing a C call; callbacks prefer it over
+** their creation state so coroutine context is preserved. */
+static lua_State *luar_ffi_call_L = NULL;
+
+static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
+                                int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
   if ((fn->flags & CDATA_CALLBACK) != 0 && ffi_callback_freed(fn))
@@ -2470,6 +2475,16 @@ typedef struct FCallback {
 } FCallback;
 
 
+int ffi_call_cdata (lua_State *L, FFIState *S, CData *fn, int argstart) {
+  lua_State *prev = luar_ffi_call_L;
+  int rc;
+  luar_ffi_call_L = L;
+  rc = ffi_call_cdata_impl(L, S, fn, argstart);
+  luar_ffi_call_L = prev;
+  return rc;
+}
+
+
 static int ffi_callback_freed (CData *fn) {
   FCallback *cb = (FCallback *)fn->aux;
   return cb == NULL || cb->freed;
@@ -2541,7 +2556,7 @@ static void callback_ret (lua_State *L, FFIState *S, CType *rt, int idx,
 static void callback_handler (ffi_cif *cif, void *ret, void **args,
                               void *ud) {
   FCallback *cb = (FCallback *)ud;
-  lua_State *L = cb->L;
+  lua_State *L = luar_ffi_call_L != NULL ? luar_ffi_call_L : cb->L;
   int top = lua_gettop(L);
   int i, nargs = (int)cif->nargs;
   if (cb->freed) {
@@ -2730,7 +2745,7 @@ static uint64_t packed_callback_scalar_ret (FCallback *cb, CType *rt) {
 
 
 static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
-  lua_State *L = cb->L;
+  lua_State *L = luar_ffi_call_L != NULL ? luar_ffi_call_L : cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
   uint64_t out;
@@ -2784,7 +2799,7 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
 
 static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
                                        void *ret) {
-  lua_State *L = cb->L;
+  lua_State *L = luar_ffi_call_L != NULL ? luar_ffi_call_L : cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
   if (cb->freed) {
@@ -3045,7 +3060,7 @@ static int packed_callback_candidate (CType *ft) {
 
 
 static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
-  lua_State *L = cb->L;
+  lua_State *L = luar_ffi_call_L != NULL ? luar_ffi_call_L : cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
   uint64_t out = 0;
@@ -3108,7 +3123,7 @@ static uint64_t packed_callback_scalar (FCallback *cb, const void *arg) {
 
 
 static void packed_callback_ret (FCallback *cb, const void *arg, void *ret) {
-  lua_State *L = cb->L;
+  lua_State *L = luar_ffi_call_L != NULL ? luar_ffi_call_L : cb->L;
   CType *rt = cb->ft->ret;
   int top = lua_gettop(L);
   if (cb->freed) {

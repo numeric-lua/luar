@@ -825,8 +825,9 @@ Call features:
   return and the message is available from `ffi.callback_error()` (a Luar
   extension that clears the stored message).  Callbacks are freed by the GC;
   a C library that keeps a pointer after the cdata is collected has the
-  usual use-after-free caveat.  Callbacks must be invoked from the Lua
-  state that created them.  `cb:set(new_function)` swaps the Lua receiver
+  usual use-after-free caveat.  C-invoked callbacks run on the Lua thread
+  that made the C call, including coroutines; callbacks must still be
+  invoked from the Lua state that created them.  `cb:set(new_function)` swaps the Lua receiver
   without reallocating the closure; `cb:free()` retires it early: later Lua
   `set`/use reports "already freed", while a C caller that kept the function
   pointer reaches a zero-returning tombstone until the cdata is collected.

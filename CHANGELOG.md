@@ -17,6 +17,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- C-invoked Lua callbacks now run on the Lua thread that made the C call
+  (preserving coroutine context) instead of always returning to the state
+  that created the callback.
+
 - Direct packed-callback scalar returns are now narrowed to the declared C
   width/signedness (including `_Bool` normalization and 4-byte float
   rounding) instead of leaking the full Lua integer/`double` value.
@@ -334,8 +338,8 @@ the runtime, while the Lua language surface follows upstream Lua.
   callback from coroutines and the main thread, including after `set`.
 
 - `tests/ffi/610_ffi_callback_yield_from_c.lua` covers a yield inside a
-  C-invoked callback; the receiver runs on the creating state, so the error
-  is "yield from outside a coroutine".
+  C-invoked callback; the receiver now runs on the calling coroutine, so the
+  error is "yield across a C-call boundary".
 
 - `tests/ffi/609_ffi_packed_callback_yield.lua` covers yielding inside a
   direct packed callback: contained C-boundary error, recovery and cleanup.

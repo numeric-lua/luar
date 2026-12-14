@@ -24,7 +24,7 @@ do
 end
 
 do
-  H.check(ffi.callback_error():find("yield from outside a coroutine", 1, true) ~= nil,
+  H.check(ffi.callback_error():find("yield across a C-call boundary", 1, true) ~= nil,
           "yield error reported")
 end
 
