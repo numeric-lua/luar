@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/616_ffi_callback_errno_outer.lua` covers outer/callback errno
+  interaction, helper resets and erroring callbacks.
+
 - `tests/ffi/615_ffi_callback_errno.lua` verifies `ffi.errno` set inside a
   Lua callback is visible to the surrounding C function.
 
