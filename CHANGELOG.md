@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/614_ffi_packed_after_c_error.lua` covers direct packed callbacks
+  after a failed C call in a coroutine.
+
 - `tests/ffi/613_ffi_callback_after_c_error.lua` verifies a failed C call in a
   coroutine does not poison later callback context.
 
