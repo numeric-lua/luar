@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/611_ffi_callback_c_in_coroutine.lua` calls a C-stored Lua
+  callback from coroutines and the main thread, including after `set`.
+
 - `tests/ffi/610_ffi_callback_yield_from_c.lua` covers a yield inside a
   C-invoked callback; the receiver runs on the creating state, so the error
   is "yield from outside a coroutine".
