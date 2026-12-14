@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/627_ffi_callback_errno_trunc.lua` covers 32-bit truncation of
+  callback errno values, including INT_MIN/INT_MAX.
+
 - `tests/ffi/626_ffi_callback_errno_values.lua` covers negative, zero, small
   and large errno values written by callbacks.
 
