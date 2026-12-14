@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/620_ffi_mixed_callback_errno.lua` covers errno from mixed packed/
+  scalar callbacks, error containment and later retirement.
+
 - `tests/ffi/619_ffi_packed_return_errno.lua` covers errno from callbacks
   returning packed structs, including erroring callbacks and tombstones.
 
