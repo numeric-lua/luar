@@ -795,3 +795,11 @@ int helper_cb_errno (int (*cb) (int)) {
   cb(1);
   return errno;
 }
+
+struct F618P { char c; int i; } __attribute__((packed));
+int helper_cb_errno618 (int (*cb) (struct F618P)) {
+  struct F618P p = { 1, 2 };
+  errno = 0;
+  cb(p);
+  return errno;
+}
