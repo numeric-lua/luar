@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/617_ffi_callback_errno_coroutine.lua` verifies callback errno
+  propagation when the C call comes from a coroutine.
+
 - `tests/ffi/616_ffi_callback_errno_outer.lua` covers outer/callback errno
   interaction, helper resets and erroring callbacks.
 
