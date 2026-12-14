@@ -803,3 +803,10 @@ int helper_cb_errno618 (int (*cb) (struct F618P)) {
   cb(p);
   return errno;
 }
+
+struct F619P { char c; int i; } __attribute__((packed));
+struct F619P helper_cb_errno619 (struct F619P (*cb) (struct F619P)) {
+  struct F619P p = { 1, 2 };
+  errno = 0;
+  return cb(p);
+}
