@@ -334,6 +334,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/612_ffi_callback_nested_c_context.lua` verifies nested C calls
+  preserve coroutine context and that the main thread reports the non-
+  coroutine yield error.
+
 - `tests/ffi/611_ffi_callback_c_in_coroutine.lua` calls a C-stored Lua
   callback from coroutines and the main thread, including after `set`.
 
