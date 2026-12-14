@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/613_ffi_callback_after_c_error.lua` verifies a failed C call in a
+  coroutine does not poison later callback context.
+
 - `tests/ffi/612_ffi_callback_nested_c_context.lua` verifies nested C calls
   preserve coroutine context and that the main thread reports the non-
   coroutine yield error.
