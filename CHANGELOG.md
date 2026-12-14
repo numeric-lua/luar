@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/629_ffi_errno_cdata.lua` covers cdata setters, `nil` as getter,
+  table rejection and callback cdata errno.
+
 - `tests/ffi/628_ffi_errno_args.lua` covers `ffi.errno` float conversion,
   invalid argument rejection and callback truncation.
 
