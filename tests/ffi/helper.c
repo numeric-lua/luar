@@ -789,3 +789,9 @@ int helper_call_cb573 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb573(a, b, 5);
 }
+
+int helper_cb_errno (int (*cb) (int)) {
+  errno = 0;
+  cb(1);
+  return errno;
+}

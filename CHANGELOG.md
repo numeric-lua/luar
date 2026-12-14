@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/615_ffi_callback_errno.lua` verifies `ffi.errno` set inside a
+  Lua callback is visible to the surrounding C function.
+
 - `tests/ffi/614_ffi_packed_after_c_error.lua` covers direct packed callbacks
   after a failed C call in a coroutine.
 
