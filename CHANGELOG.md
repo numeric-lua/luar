@@ -330,6 +330,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/609_ffi_packed_callback_yield.lua` covers yielding inside a
+  direct packed callback: contained C-boundary error, recovery and cleanup.
+
 - `tests/ffi/608_ffi_packed_callback_coroutine.lua` calls a direct packed
   callback from plain, yielding and nested coroutines.
 
