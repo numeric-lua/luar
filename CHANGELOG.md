@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/622_ffi_callback_nested_errno.lua` verifies errno written by a
+  nested callback and outer overwrite after an inner error.
+
 - `tests/ffi/621_ffi_mixed_return_errno.lua` covers errno from mixed
   callbacks returning packed structs, errors and retirement.
 
