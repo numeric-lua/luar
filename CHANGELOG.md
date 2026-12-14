@@ -330,6 +330,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/610_ffi_callback_yield_from_c.lua` covers a yield inside a
+  C-invoked callback; the receiver runs on the creating state, so the error
+  is "yield from outside a coroutine".
+
 - `tests/ffi/609_ffi_packed_callback_yield.lua` covers yielding inside a
   direct packed callback: contained C-boundary error, recovery and cleanup.
 
