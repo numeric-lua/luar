@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/628_ffi_errno_args.lua` covers `ffi.errno` float conversion,
+  invalid argument rejection and callback truncation.
+
 - `tests/ffi/627_ffi_callback_errno_trunc.lua` covers 32-bit truncation of
   callback errno values, including INT_MIN/INT_MAX.
 
