@@ -337,6 +337,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/649_ffi_errno_strerror.lua` verifies errno preservation across
+  `strerror` calls.
+
 - `tests/ffi/648_ffi_errno_bsearch_error.lua` verifies errno written before a
   bsearch comparator error remains and the error is reported.
 
