@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/631_ffi_errno_aggregate.lua` verifies array/struct/union/pointer
+  cdata rejection by `ffi.errno` while preserving the previous value.
+
 - `tests/ffi/630_ffi_errno_cdata_types.lua` covers bool/double/unsigned/long
   long cdata setters and pointer rejection.
 
