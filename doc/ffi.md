@@ -823,7 +823,9 @@ Call features:
   valid for the duration of the callback (do not retain them after it
   returns).  If the Lua function raises, the C caller receives a zero
   return and the message is available from `ffi.callback_error()` (a Luar
-  extension that clears the stored message).  Callbacks are freed by the GC;
+  extension that clears the stored message).  If the Lua receiver calls
+  `ffi.errno(n)`, the surrounding C caller observes that value.  Callbacks
+  are freed by the GC;
   a C library that keeps a pointer after the cdata is collected has the
   usual use-after-free caveat.  C-invoked callbacks run on the Lua thread
   that made the C call, including coroutines; callbacks must still be

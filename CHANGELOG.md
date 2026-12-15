@@ -320,6 +320,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Changed
 
+- `doc/ffi.md` documents that `ffi.errno(n)` writes inside a Lua callback
+  are visible to the surrounding C caller.
+
 - `cb:free()` now retires a callback instead of releasing its closure
   immediately: Lua use reports `already freed`, while C code that retained
   the function pointer gets a zero-returning tombstone until GC.
@@ -333,6 +336,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   zeroed and reported through `ffi.callback_error()`.
 
 ### Tests
+
+- `tests/ffi/644_ffi_errno_qsort.lua` verifies errno written by a qsort
+  comparator is visible after the sort.
 
 - `tests/ffi/643_ffi_errno_vararg.lua` verifies errno preservation across a
   variadic `snprintf` call.
