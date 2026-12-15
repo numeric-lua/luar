@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/635_ffi_callback_errno_return.lua` covers old/new errno values
+  inside callbacks and setter return propagation.
+
 - `tests/ffi/634_ffi_errno_return_trunc.lua` combines previous-value returns
   with 32-bit truncation and negative values.
 
