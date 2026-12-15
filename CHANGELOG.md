@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/634_ffi_errno_return_trunc.lua` combines previous-value returns
+  with 32-bit truncation and negative values.
+
 - `tests/ffi/633_ffi_errno_return.lua` verifies `ffi.errno(new)` returns the
   previous value and failed setters preserve state.
 
