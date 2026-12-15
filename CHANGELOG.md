@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/636_ffi_errno_after_c.lua` verifies setter returns the errno
+  observed after C calls and reset behavior.
+
 - `tests/ffi/635_ffi_callback_errno_return.lua` covers old/new errno values
   inside callbacks and setter return propagation.
 
