@@ -337,6 +337,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/652_ffi_errno_fread.lua` verifies errno across `fopen`/`fread`/
+  `fclose` on `/dev/null`.
+
 - `tests/ffi/651_ffi_errno_fclose.lua` verifies errno across successful
   `fopen`/`fclose` calls.
 
