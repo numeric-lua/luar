@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/638_ffi_errno_libc.lua` verifies errno preservation across libc
+  calls and subsequent setter/reset behavior.
+
 - `tests/ffi/637_ffi_errno_after_direct.lua` verifies setter returns the errno
   written by direct packed callbacks.
 

@@ -62,7 +62,7 @@ ffi.array_iter(a [, n [, off [, step]]]) -- iterator over an array/pointer
 ffi.gc(cdata, finalizer)    -- attach a Lua or C finalizer
 ffi.metatype(ct, metatable) -- attach a per-struct metatable
 ffi.load(name [, global])   -- open a shared library namespace
-ffi.errno([new])            -- read/set C errno, returns the old value
+ffi.errno([new])            -- read/set C errno (int), returns the old value
 ffi.abi(name)               -- ABI predicate
 ffi.os, ffi.arch            -- "Linux", "x64" on the tested target
 ffi.NULL                    -- nil (LuaJIT-compatible)
