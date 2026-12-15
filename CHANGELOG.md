@@ -337,6 +337,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/653_ffi_errno_enospc.lua` verifies buffered fwrite and ENOSPC on
+  fclose of `/dev/full`.
+
 - `tests/ffi/652_ffi_errno_fread.lua` verifies errno across `fopen`/`fread`/
   `fclose` on `/dev/null`.
 
