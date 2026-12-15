@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/641_ffi_errno_strtol.lua` verifies `ERANGE` from overflowing
+  `strtol` and clean errno on a valid conversion.
+
 - `tests/ffi/640_ffi_errno_open.lua` verifies `ENOENT` from a failing `open`
   is visible through `ffi.errno`.
 
