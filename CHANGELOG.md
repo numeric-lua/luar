@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/643_ffi_errno_vararg.lua` verifies errno preservation across a
+  variadic `snprintf` call.
+
 - `tests/ffi/642_ffi_errno_range.lua` covers negative strtol saturation and
   strtod overflow setting ERANGE.
 
