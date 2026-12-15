@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/642_ffi_errno_range.lua` covers negative strtol saturation and
+  strtod overflow setting ERANGE.
+
 - `tests/ffi/641_ffi_errno_strtol.lua` verifies `ERANGE` from overflowing
   `strtol` and clean errno on a valid conversion.
 
