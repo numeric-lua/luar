@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/640_ffi_errno_open.lua` verifies `ENOENT` from a failing `open`
+  is visible through `ffi.errno`.
+
 - `tests/ffi/639_ffi_errno_libc_more.lua` verifies errno across `strlen`,
   `malloc` and `free`.
 
