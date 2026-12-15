@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/632_ffi_errno_nonnumber.lua` covers string/boolean rejection by
+  `ffi.errno` while preserving the current value.
+
 - `tests/ffi/631_ffi_errno_aggregate.lua` verifies array/struct/union/pointer
   cdata rejection by `ffi.errno` while preserving the previous value.
 
