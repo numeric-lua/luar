@@ -337,6 +337,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/647_ffi_errno_bsearch_hit.lua` verifies a successful bsearch and
+  comparator errno visibility.
+
 - `tests/ffi/646_ffi_errno_bsearch.lua` verifies errno written by a bsearch
   comparator is visible after the search.
 
