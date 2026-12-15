@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/639_ffi_errno_libc_more.lua` verifies errno across `strlen`,
+  `malloc` and `free`.
+
 - `tests/ffi/638_ffi_errno_libc.lua` verifies errno preservation across libc
   calls and subsequent setter/reset behavior.
 
