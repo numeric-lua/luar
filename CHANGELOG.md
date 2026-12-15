@@ -334,6 +334,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/633_ffi_errno_return.lua` verifies `ffi.errno(new)` returns the
+  previous value and failed setters preserve state.
+
 - `tests/ffi/632_ffi_errno_nonnumber.lua` covers string/boolean rejection by
   `ffi.errno` while preserving the current value.
 
