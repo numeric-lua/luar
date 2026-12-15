@@ -337,6 +337,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/650_ffi_errno_fopen.lua` verifies failed `fopen` returns NULL
+  and exposes ENOENT.
+
 - `tests/ffi/649_ffi_errno_strerror.lua` verifies errno preservation across
   `strerror` calls.
 
