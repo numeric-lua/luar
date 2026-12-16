@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/236_j4_ffi_callback_set_chain.lua` chains receiver replacements
+  across hot loop invocations.
+
 - `tests/jit/235_j4_ffi_callback_errno_loop.lua` writes `ffi.errno` from a
   callback in a hot loop and checks the last value.
 
