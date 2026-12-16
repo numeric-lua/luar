@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/241_j4_ffi_callback_union_loop.lua` calls union-return callbacks in
+  hot loops and checks receiver replacement.
+
 - `tests/jit/240_j4_ffi_callback_packed_return_loop.lua` calls packed-return
   callbacks in hot loops, including errors and recovery.
 
