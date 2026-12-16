@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/244_j4_ffi_callback_struct_tombstone_loop.lua` calls live and
+  retired struct-return callbacks in loops.
+
 - `tests/jit/243_j4_ffi_callback_union_tombstone_loop.lua` calls live and
   retired union-return callbacks in loops.
 
