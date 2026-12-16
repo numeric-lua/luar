@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/230_j4_ffi_callback_recursion_loop.lua` runs recursive packed
+  callbacks in hot loops and checks error containment.
+
 - `tests/jit/229_j4_ffi_callback_loop_error.lua` covers callback errors inside
   hot loops and recovery with `set`.
 
