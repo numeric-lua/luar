@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/240_j4_ffi_callback_packed_return_loop.lua` calls packed-return
+  callbacks in hot loops, including errors and recovery.
+
 - `tests/jit/239_j4_ffi_callback_set_error_loop.lua` replaces a receiver with
   an erroring one, then recovers in a hot loop.
 
