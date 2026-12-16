@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/233_j4_ffi_callback_direct_args.lua` verifies direct packed
+  callbacks receive Lua table/cdata arguments unchanged in hot loops.
+
 - `tests/jit/232_j4_ffi_callback_tombstone_loop.lua` calls live and retired
   callbacks in loops with JIT enabled.
 
