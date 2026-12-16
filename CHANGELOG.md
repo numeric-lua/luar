@@ -4,16 +4,7 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## [0.329.0] — 2026-12-07
-
-### Performance
-
-- J4: `luar_trace_tget_generic` now uses the array fast path for
-  `1 <= key <= asize` when the stored tag is an integer, avoiding the
-  hash lookup for dense integer arrays.  `j4/table_int` measures
-  **2.05x** over the interpreter; the TGETF float path is unchanged.
-
-## [0.328.1] — 2026-12-07
+## [0.330.0] — 2026-12-15
 
 ### Fixed
 
@@ -45,278 +36,6 @@ the runtime, while the Lua language surface follows upstream Lua.
   are now rejected instead of silently returning a zeroed aggregate; the
   two-argument mixed and all-packed trampolines remain supported.
 
-- CI: relax the `j4/call_leaf_float_arg` threshold from 2.0x to 1.5x and
-  remove `j4/table_float_k` from the CALL gate.  The shared CI runner
-  measured 1.81x and 1.05x respectively, below the development-host
-  thresholds, even though neither inliner fell back.  The benchmark row
-  and the 0.328.0 fast path remain; only the CI limits changed.
-
-## [0.328.0] — 2026-12-07
-
-### Performance
-
-- J4: `luar_trace_tgetf_generic` now takes an array fast path: for
-  `1 <= key <= asize` it checks the stored tag and reads the double
-  directly, falling back to the hash lookup only for keys outside the
-  array part.  `t[i]+2.5` improves to ~1.31x; the new
-  `j4/table_float_k` row is gated at 1.2x.
-
-## [0.327.0] — 2026-12-07
-
-### JIT
-
-- J4: float table reads combined with float K constants now execute
-  natively.  The recorder emits `TGETF` when the known table element is
-  float, `ir_floatify` treats `TGETF` as a float producer, and the
-  float-K path uses the IR producer type instead of a stale stack tag.
-  `t[i] + 2.5`, `- 2.5` and `* 2.5` are covered by `jit/252`.
-
-## [0.326.0] — 2026-12-07
-
-### Fixed
-
-- J4: the float-K path refuses an in-place integer-to-float conversion
-  (`x = x + 0.5` when x is a visible integer local).  The `ITOF` would
-  have changed the slot's visible type or loop-control state; the trace
-  now falls back and the interpreter performs the update.  `jit/251`.
-
-## [0.325.0] — 2026-12-07
-
-### Fixed
-
-- J4: float constants in `ADDK`/`SUBK`/`MULK` now work instead of
-  aborting the trace.  An integer source uses `ITOF` followed by
-  `FADDI`/`FMULK`; a float source uses the float op directly.  `FMULK`
-  is also accepted by the float-consistency pass.  This unlocks natural
-  expressions such as `f(i + 0.5, 2.5)`; `jit/250` covers add/sub/mul
-  with integer and float sources.
-
-## [0.324.0] — 2026-12-07
-
-### JIT
-
-- J4: two-argument **float** leaves `x+y`, `x-y` and `x*y` (no
-  upvalues) are inlined.  Both argument slots are guarded as floats and
-  the result uses `FADD`/`FSUB`/`FMUL`.  `jit/249`,
-  `j4/call_leaf_float` (3.8x); mixed int/float arguments stay on the
-  fallback.
-
-## [0.323.0] — 2026-12-07
-
-### Fixed
-
-- J4: three-argument leaf calls now guard **every** argument slot as an
-  integer.  Previously only `a+1` and (for two-argument calls) `a+2` were
-  guarded; a third argument changing to float could leave the trace
-  reading float payloads as integers.  The trace now exits and the
-  interpreter produces the exact result.  `jit/246`.
-
-## [0.322.0] — 2026-12-07
-
-### JIT
-
-- J4: the integer shared product chain `x*k*y*k` folds to
-  `(k*k)*(x*y)` with one ULOAD.  Float shared k keeps the fallback for
-  exact rounding; overflow, mutation, tag change and GC are covered by
-  `jit/245` and `j4/call_leaf_chain2` (5.3x).
-
-## [0.321.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-argument product chain `x*k*y` with one captured numeric
-  upvalue is inlined: k loads into the result slot, multiplies x, then
-  multiplies y.  Integer and float k both work; `jit/244` and
-  `j4/call_leaf_chain` cover overflow, mutation, tag change and GC.
-
-## [0.320.0] — 2026-12-07
-
-### JIT
-
-- J4: the shared integer product form `x*k*(y*k)` folds to
-  `(k*k)*(x*y)`, using one ULOAD and three multiplies.  Integer wrap is
-  preserved; float shared k keeps the two-load path for exact rounding.
-  `jit/242`, `j4/call_leaf_shared_mul` (5.3x).
-
-## [0.319.0] — 2026-12-07
-
-### JIT
-
-- J4: the shared integer three-argument fold now covers all four
-  `x*k +/- y*k +/- z` forms, each as `(x +/- y)*k +/- z` with one ULOAD.
-  Shared float with subtraction stays on the fallback and keeps exact
-  rounding; integer overflow is covered by `jit/239`.
-
-## [0.318.0] — 2026-12-07
-
-### JIT
-
-- J4: the shared integer three-argument form `x*k + y*k + z` is folded to
-  `(x+y)*k + z` with one ULOAD.  The two-upvalue inliner now accepts one
-  shared upvalue; overflow and closure-restoring fallback are covered by
-  `jit/239` and benchmark `j4/call_threearg_shared` (5.6x).
-
-## [0.317.0] — 2026-12-07
-
-### JIT
-
-- J4: the shared integer upvalue forms `x*k + y*k` and `x*k - y*k` are
-  folded to `(x +/- y)*k`, saving the duplicate ULOAD.  Integer wrap
-  semantics are preserved (including maxinteger/mininteger overflow) and
-  a float or otherwise changed k falls back through the closure-restoring
-  ULOAD.  `jit/238`, `j4/call_leaf_shared`; measured 5.9x over the
-  interpreter.
-
-## [0.316.0] — 2026-12-07
-
-### JIT
-
-- J4: the remaining three-operation product forms `x+y*z*k`, `x-y*z*k`
-  and `x*y*z*k` are inlined, completing all 18 three-argument/one-upvalue
-  shapes.  The y*z product runs in the result slot and k in a dead
-  parameter slot; `jit/234` covers all three, mutation, tag change and GC.
-
-## [0.315.0] — 2026-12-07
-
-### JIT
-
-- J4: the three-argument/one-upvalue matrix also accepts the product-first
-  `x*k + y*z` and `x*k - y*z` shapes.  `x*k` uses the result slot, `y*z`
-  the dead x slot, then the final add/sub combines them; `jit/232` covers
-  both, including k mutation.
-
-## [0.314.0] — 2026-12-07
-
-### JIT
-
-- J4: all nine three-parameter integer leaf shapes built from two chained
-  `+`/`-`/`*` operations are inlined, including the precedence/product-
-  first forms `x+y*z` and `x-y*z`; `jit/230` runs all nine and checks
-  native execution; benchmark `j4/call_threearg`.
-
-## [0.313.0] — 2026-12-07
-
-### JIT
-
-- J4: the three-argument/two-upvalue `x*k + y*c + z` is inlined.  A
-  missing `MMBIN` skip in the first prototype caused a per-call CALLEXIT;
-  with the parser fixed, `x*k` uses the result slot, `y*c` the dead x
-  slot and z is added last.  `jit/233`, `j4/call_threearg_2uv`.
-
-## [0.312.0] — 2026-12-07
-
-### JIT
-
-- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
-  captured integer/float upvalue are inlined; the third computes x+y
-  first and uses the dead x slot for k with closure restoration.
-  `jit/232`, `j4/call_threearg_upval`.
-
-## [0.311.0] — 2026-12-07
-
-### JIT
-
-- J4: three-argument integer leaves `x+y+z`, `x*y+z` and `x+y-z` are
-  inlined; `jit/230`, `j4/call_threearg`.
-
-## [0.310.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-argument/two-upvalue inliner also accepts a shared single
-  upvalue (`x*k OP y*k`); `jit/226`.
-
-## [0.309.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-argument/two-upvalue `x*k + y*c` family is inlined,
-  including `-` and `*`; `jit/226`.
-
-## [0.308.0] — 2026-12-07
-
-### JIT
-
-- J4: two-argument leaves `x*k+y` and `x+y*k` with one captured upvalue
-  are inlined; `jit/226`, `j4/call_leaf_upval2arg`.
-
-## [0.307.0] — 2026-12-07
-
-### JIT
-
-- J4: the affine inliner accepts the reversed order `c OP (x*k)` for
-  `+`, `-` and `*`, preserving `c - x*k`; `jit/226`.
-
-## [0.306.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-upvalue affine inliner accepts mixed integer/float pairs;
-  `ULOADI` is typed as an integer producer in the float-consistency pass;
-  all six mixed combinations execute as traces; `jit/226`.
-
-## [0.305.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-upvalue affine inliner accepts `x*k + c`, `x*k - c` and
-  `x*k * c` for integer and float upvalue pairs; `jit/226`.
-
-## [0.304.0] — 2026-12-07
-
-### JIT
-
-- J4: the two-upvalue affine inliner also accepts captured float
-  upvalues (`ULOADF`/`FMUL`/`FADD`); `jit/226`,
-  `j4/call_leaf_upval2f`.
-
-## [0.303.0] — 2026-12-07
-
-### JIT
-
-- J4: the leaf-call inliner also accepts affine bodies `x*k + c`,
-  `x*k - c` and `x*k * c` with two captured numeric upvalues, including
-  mixed integer/float pairs.  The first load reuses the function slot;
-  after the multiply the argument slot is dead and holds the second
-  upvalue, and a failed second load restores the closure into the function
-  slot so the interpreter can still perform the original call.  Integer
-  uses `MUL`; float uses `FMUL`, and the final `+`/`-`/`*` uses
-  `FADD`/`FSUB`/`FMUL` whenever either upvalue is float.  `ULOADI` is
-  typed as an integer producer in the float-consistency pass.  Value
-  mutation, tag-change fallback and GC are covered by `jit/226`; benchmark
-  rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
-- J4: the affine inliner also accepts the reversed operand order
-  `c OP (x*k)` for `+`, `-` and `*`, including mixed integer/float
-  upvalues.  Subtraction keeps `c - x*k` (not the commuted form).
-  `jit/226` covers the three reversed operators plus mutation and tag
-  changes.
-- J4: all nine three-parameter integer leaf shapes built from two
-  chained `+`/`-`/`*` operations are inlined, including the
-  precedence/product-first forms `x+y*z` and `x-y*z`; no upvalues or
-  extra scratch slots are needed.  `jit/230` covers all nine and native
-  trace execution; benchmark row `j4/call_threearg`.
-- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
-  captured integer/float upvalue are inlined.  The first two load k into
-  the result slot; the third computes x+y first, loads k into the dead x
-  slot and restores the closure on failure.  `jit/232` covers the forms,
-  mutation, tag change and GC; benchmark row `j4/call_threearg_upval`.
-- J4: the three-argument/two-upvalue form `x*k + y*c + z` is inlined too.
-  `x*k` uses the result slot, `y*c` the dead x slot, then z is added; a
-  failed c load restores the closure.  `jit/233` covers mutation, tag
-  change and GC; benchmark row `j4/call_threearg_2uv`.
-- J4: two-parameter leaf calls of the form `x*k + y` or `x + y*k` with
-  one captured integer/float upvalue are inlined.  The multiply runs in
-  the function slot and the other parameter is the final operand, so no
-  extra scratch slot is needed; a failed upvalue load leaves the closure
-  intact.  `jit/226` covers both forms, mutation, tag change and GC;
-  benchmark row `j4/call_leaf_upval2arg`.
-- J4: two-parameter, two-upvalue leaves `x*k + y*c`, `x*k - y*c` and
-  `x*k * (y*c)` are inlined too, including mixed integer/float upvalues.
-  `x*k` runs in the result slot, `y*c` in the dead x slot, and the final
-  op combines them; a failed second load restores the closure.  The same
-  path also accepts a **shared single upvalue** (`x*k + y*k`, `-`, `*`)
-  when both GETUPVALs use the same index.  `jit/226` covers the three
-  operators, mutation, tag change and GC.
 
 ### Changed
 
@@ -334,6 +53,7 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `doc/ffi.md` now describes aggregate callback returns accurately: structs
   and unions of matching kind/size are supported, incompatible results are
   zeroed and reported through `ffi.callback_error()`.
+
 
 ### Tests
 
@@ -836,6 +556,295 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/jit/105_stats_reset.lua` covers `jit.stats` counters, accumulation
   and reset by `jit.flush`.
+
+
+## [0.329.0] — 2026-12-07
+
+### Performance
+
+- J4: `luar_trace_tget_generic` now uses the array fast path for
+  `1 <= key <= asize` when the stored tag is an integer, avoiding the
+  hash lookup for dense integer arrays.  `j4/table_int` measures
+  **2.05x** over the interpreter; the TGETF float path is unchanged.
+
+## [0.328.1] — 2026-12-07
+
+### Fixed
+
+- CI: relax the `j4/call_leaf_float_arg` threshold from 2.0x to 1.5x and
+  remove `j4/table_float_k` from the CALL gate.  The shared CI runner
+  measured 1.81x and 1.05x respectively, below the development-host
+  thresholds, even though neither inliner fell back.  The benchmark row
+  and the 0.328.0 fast path remain; only the CI limits changed.
+
+## [0.328.0] — 2026-12-07
+
+### Performance
+
+- J4: `luar_trace_tgetf_generic` now takes an array fast path: for
+  `1 <= key <= asize` it checks the stored tag and reads the double
+  directly, falling back to the hash lookup only for keys outside the
+  array part.  `t[i]+2.5` improves to ~1.31x; the new
+  `j4/table_float_k` row is gated at 1.2x.
+
+## [0.327.0] — 2026-12-07
+
+### JIT
+
+- J4: float table reads combined with float K constants now execute
+  natively.  The recorder emits `TGETF` when the known table element is
+  float, `ir_floatify` treats `TGETF` as a float producer, and the
+  float-K path uses the IR producer type instead of a stale stack tag.
+  `t[i] + 2.5`, `- 2.5` and `* 2.5` are covered by `jit/252`.
+
+## [0.326.0] — 2026-12-07
+
+### Fixed
+
+- J4: the float-K path refuses an in-place integer-to-float conversion
+  (`x = x + 0.5` when x is a visible integer local).  The `ITOF` would
+  have changed the slot's visible type or loop-control state; the trace
+  now falls back and the interpreter performs the update.  `jit/251`.
+
+## [0.325.0] — 2026-12-07
+
+### Fixed
+
+- J4: float constants in `ADDK`/`SUBK`/`MULK` now work instead of
+  aborting the trace.  An integer source uses `ITOF` followed by
+  `FADDI`/`FMULK`; a float source uses the float op directly.  `FMULK`
+  is also accepted by the float-consistency pass.  This unlocks natural
+  expressions such as `f(i + 0.5, 2.5)`; `jit/250` covers add/sub/mul
+  with integer and float sources.
+
+## [0.324.0] — 2026-12-07
+
+### JIT
+
+- J4: two-argument **float** leaves `x+y`, `x-y` and `x*y` (no
+  upvalues) are inlined.  Both argument slots are guarded as floats and
+  the result uses `FADD`/`FSUB`/`FMUL`.  `jit/249`,
+  `j4/call_leaf_float` (3.8x); mixed int/float arguments stay on the
+  fallback.
+
+## [0.323.0] — 2026-12-07
+
+### Fixed
+
+- J4: three-argument leaf calls now guard **every** argument slot as an
+  integer.  Previously only `a+1` and (for two-argument calls) `a+2` were
+  guarded; a third argument changing to float could leave the trace
+  reading float payloads as integers.  The trace now exits and the
+  interpreter produces the exact result.  `jit/246`.
+
+## [0.322.0] — 2026-12-07
+
+### JIT
+
+- J4: the integer shared product chain `x*k*y*k` folds to
+  `(k*k)*(x*y)` with one ULOAD.  Float shared k keeps the fallback for
+  exact rounding; overflow, mutation, tag change and GC are covered by
+  `jit/245` and `j4/call_leaf_chain2` (5.3x).
+
+## [0.321.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument product chain `x*k*y` with one captured numeric
+  upvalue is inlined: k loads into the result slot, multiplies x, then
+  multiplies y.  Integer and float k both work; `jit/244` and
+  `j4/call_leaf_chain` cover overflow, mutation, tag change and GC.
+
+## [0.320.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer product form `x*k*(y*k)` folds to
+  `(k*k)*(x*y)`, using one ULOAD and three multiplies.  Integer wrap is
+  preserved; float shared k keeps the two-load path for exact rounding.
+  `jit/242`, `j4/call_leaf_shared_mul` (5.3x).
+
+## [0.319.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer three-argument fold now covers all four
+  `x*k +/- y*k +/- z` forms, each as `(x +/- y)*k +/- z` with one ULOAD.
+  Shared float with subtraction stays on the fallback and keeps exact
+  rounding; integer overflow is covered by `jit/239`.
+
+## [0.318.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer three-argument form `x*k + y*k + z` is folded to
+  `(x+y)*k + z` with one ULOAD.  The two-upvalue inliner now accepts one
+  shared upvalue; overflow and closure-restoring fallback are covered by
+  `jit/239` and benchmark `j4/call_threearg_shared` (5.6x).
+
+## [0.317.0] — 2026-12-07
+
+### JIT
+
+- J4: the shared integer upvalue forms `x*k + y*k` and `x*k - y*k` are
+  folded to `(x +/- y)*k`, saving the duplicate ULOAD.  Integer wrap
+  semantics are preserved (including maxinteger/mininteger overflow) and
+  a float or otherwise changed k falls back through the closure-restoring
+  ULOAD.  `jit/238`, `j4/call_leaf_shared`; measured 5.9x over the
+  interpreter.
+
+## [0.316.0] — 2026-12-07
+
+### JIT
+
+- J4: the remaining three-operation product forms `x+y*z*k`, `x-y*z*k`
+  and `x*y*z*k` are inlined, completing all 18 three-argument/one-upvalue
+  shapes.  The y*z product runs in the result slot and k in a dead
+  parameter slot; `jit/234` covers all three, mutation, tag change and GC.
+
+## [0.315.0] — 2026-12-07
+
+### JIT
+
+- J4: the three-argument/one-upvalue matrix also accepts the product-first
+  `x*k + y*z` and `x*k - y*z` shapes.  `x*k` uses the result slot, `y*z`
+  the dead x slot, then the final add/sub combines them; `jit/232` covers
+  both, including k mutation.
+
+## [0.314.0] — 2026-12-07
+
+### JIT
+
+- J4: all nine three-parameter integer leaf shapes built from two chained
+  `+`/`-`/`*` operations are inlined, including the precedence/product-
+  first forms `x+y*z` and `x-y*z`; `jit/230` runs all nine and checks
+  native execution; benchmark `j4/call_threearg`.
+
+## [0.313.0] — 2026-12-07
+
+### JIT
+
+- J4: the three-argument/two-upvalue `x*k + y*c + z` is inlined.  A
+  missing `MMBIN` skip in the first prototype caused a per-call CALLEXIT;
+  with the parser fixed, `x*k` uses the result slot, `y*c` the dead x
+  slot and z is added last.  `jit/233`, `j4/call_threearg_2uv`.
+
+## [0.312.0] — 2026-12-07
+
+### JIT
+
+- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
+  captured integer/float upvalue are inlined; the third computes x+y
+  first and uses the dead x slot for k with closure restoration.
+  `jit/232`, `j4/call_threearg_upval`.
+
+## [0.311.0] — 2026-12-07
+
+### JIT
+
+- J4: three-argument integer leaves `x+y+z`, `x*y+z` and `x+y-z` are
+  inlined; `jit/230`, `j4/call_threearg`.
+
+## [0.310.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument/two-upvalue inliner also accepts a shared single
+  upvalue (`x*k OP y*k`); `jit/226`.
+
+## [0.309.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-argument/two-upvalue `x*k + y*c` family is inlined,
+  including `-` and `*`; `jit/226`.
+
+## [0.308.0] — 2026-12-07
+
+### JIT
+
+- J4: two-argument leaves `x*k+y` and `x+y*k` with one captured upvalue
+  are inlined; `jit/226`, `j4/call_leaf_upval2arg`.
+
+## [0.307.0] — 2026-12-07
+
+### JIT
+
+- J4: the affine inliner accepts the reversed order `c OP (x*k)` for
+  `+`, `-` and `*`, preserving `c - x*k`; `jit/226`.
+
+## [0.306.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner accepts mixed integer/float pairs;
+  `ULOADI` is typed as an integer producer in the float-consistency pass;
+  all six mixed combinations execute as traces; `jit/226`.
+
+## [0.305.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner accepts `x*k + c`, `x*k - c` and
+  `x*k * c` for integer and float upvalue pairs; `jit/226`.
+
+## [0.304.0] — 2026-12-07
+
+### JIT
+
+- J4: the two-upvalue affine inliner also accepts captured float
+  upvalues (`ULOADF`/`FMUL`/`FADD`); `jit/226`,
+  `j4/call_leaf_upval2f`.
+
+## [0.303.0] — 2026-12-07
+
+### JIT
+
+- J4: the leaf-call inliner also accepts affine bodies `x*k + c`,
+  `x*k - c` and `x*k * c` with two captured numeric upvalues, including
+  mixed integer/float pairs.  The first load reuses the function slot;
+  after the multiply the argument slot is dead and holds the second
+  upvalue, and a failed second load restores the closure into the function
+  slot so the interpreter can still perform the original call.  Integer
+  uses `MUL`; float uses `FMUL`, and the final `+`/`-`/`*` uses
+  `FADD`/`FSUB`/`FMUL` whenever either upvalue is float.  `ULOADI` is
+  typed as an integer producer in the float-consistency pass.  Value
+  mutation, tag-change fallback and GC are covered by `jit/226`; benchmark
+  rows `j4/call_leaf_upval2` and `j4/call_leaf_upval2f`.
+- J4: the affine inliner also accepts the reversed operand order
+  `c OP (x*k)` for `+`, `-` and `*`, including mixed integer/float
+  upvalues.  Subtraction keeps `c - x*k` (not the commuted form).
+  `jit/226` covers the three reversed operators plus mutation and tag
+  changes.
+- J4: all nine three-parameter integer leaf shapes built from two
+  chained `+`/`-`/`*` operations are inlined, including the
+  precedence/product-first forms `x+y*z` and `x-y*z`; no upvalues or
+  extra scratch slots are needed.  `jit/230` covers all nine and native
+  trace execution; benchmark row `j4/call_threearg`.
+- J4: three-argument leaves `x*k+y+z`, `x+y*k+z` and `x+y+z*k` with one
+  captured integer/float upvalue are inlined.  The first two load k into
+  the result slot; the third computes x+y first, loads k into the dead x
+  slot and restores the closure on failure.  `jit/232` covers the forms,
+  mutation, tag change and GC; benchmark row `j4/call_threearg_upval`.
+- J4: the three-argument/two-upvalue form `x*k + y*c + z` is inlined too.
+  `x*k` uses the result slot, `y*c` the dead x slot, then z is added; a
+  failed c load restores the closure.  `jit/233` covers mutation, tag
+  change and GC; benchmark row `j4/call_threearg_2uv`.
+- J4: two-parameter leaf calls of the form `x*k + y` or `x + y*k` with
+  one captured integer/float upvalue are inlined.  The multiply runs in
+  the function slot and the other parameter is the final operand, so no
+  extra scratch slot is needed; a failed upvalue load leaves the closure
+  intact.  `jit/226` covers both forms, mutation, tag change and GC;
+  benchmark row `j4/call_leaf_upval2arg`.
+- J4: two-parameter, two-upvalue leaves `x*k + y*c`, `x*k - y*c` and
+  `x*k * (y*c)` are inlined too, including mixed integer/float upvalues.
+  `x*k` runs in the result slot, `y*c` in the dead x slot, and the final
+  op combines them; a failed second load restores the closure.  The same
+  path also accepts a **shared single upvalue** (`x*k + y*k`, `-`, `*`)
+  when both GETUPVALs use the same index.  `jit/226` covers the three
+  operators, mutation, tag change and GC.
+
+### Tests
 
 - Skip the J4 bulk FFI tests on hosts without a native JIT target, load
   `libSystem.B.dylib` on macOS, and skip the macOS ARM64 packed-by-value
