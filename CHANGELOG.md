@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/228_j4_ffi_packed_callback_loop.lua` calls a direct packed callback
+  in hot loops with JIT enabled, including errno and `set`.
+
 - `tests/jit/227_j4_ffi_trace_calls.lua` runs scalar C calls (0/1/2 args,
   int/double/pointer-free) in hot loops with JIT enabled.
 
