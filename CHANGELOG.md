@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/ffi/654_ffi_errno_fflush.lua` verifies ENOSPC from `fflush` on
+  `/dev/full` and retention across a later `fclose`.
+
 - `tests/ffi/653_ffi_errno_enospc.lua` verifies buffered fwrite and ENOSPC on
   fclose of `/dev/full`.
 
