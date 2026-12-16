@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/231_j4_ffi_callback_set_loop.lua` replaces a callback receiver
+  from inside the callback and runs the new receiver in a hot loop.
+
 - `tests/jit/230_j4_ffi_callback_recursion_loop.lua` runs recursive packed
   callbacks in hot loops and checks error containment.
 
