@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/232_j4_ffi_callback_tombstone_loop.lua` calls live and retired
+  callbacks in loops with JIT enabled.
+
 - `tests/jit/231_j4_ffi_callback_set_loop.lua` replaces a callback receiver
   from inside the callback and runs the new receiver in a hot loop.
 
