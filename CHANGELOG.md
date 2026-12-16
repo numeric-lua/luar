@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/239_j4_ffi_callback_set_error_loop.lua` replaces a receiver with
+  an erroring one, then recovers in a hot loop.
+
 - `tests/jit/238_j4_ffi_callback_errno_set_loop.lua` combines errno writes with
   receiver replacement in a hot loop.
 
