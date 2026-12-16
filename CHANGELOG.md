@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/245_j4_ffi_callback_struct_error_loop.lua` covers erroring
+  struct-return callbacks and recovery in hot loops.
+
 - `tests/jit/244_j4_ffi_callback_struct_tombstone_loop.lua` calls live and
   retired struct-return callbacks in loops.
 
