@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/234_j4_ffi_callback_error_then_tombstone.lua` covers an erroring
+  callback loop followed by retirement.
+
 - `tests/jit/233_j4_ffi_callback_direct_args.lua` verifies direct packed
   callbacks receive Lua table/cdata arguments unchanged in hot loops.
 
