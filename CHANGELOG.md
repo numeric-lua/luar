@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/227_j4_ffi_trace_calls.lua` runs scalar C calls (0/1/2 args,
+  int/double/pointer-free) in hot loops with JIT enabled.
+
 - `tests/ffi/655_ffi_errno_getcwd.lua` verifies ERANGE from a too-small getcwd
   buffer and clean errno after a successful call.
 
