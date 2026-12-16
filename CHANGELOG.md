@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/235_j4_ffi_callback_errno_loop.lua` writes `ffi.errno` from a
+  callback in a hot loop and checks the last value.
+
 - `tests/jit/234_j4_ffi_callback_error_then_tombstone.lua` covers an erroring
   callback loop followed by retirement.
 
