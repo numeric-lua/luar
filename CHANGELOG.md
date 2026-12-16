@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/229_j4_ffi_callback_loop_error.lua` covers callback errors inside
+  hot loops and recovery with `set`.
+
 - `tests/jit/228_j4_ffi_packed_callback_loop.lua` calls a direct packed callback
   in hot loops with JIT enabled, including errno and `set`.
 
