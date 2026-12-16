@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/237_j4_ffi_callback_set_toggle.lua` alternates between two
+  receivers during a hot loop.
+
 - `tests/jit/236_j4_ffi_callback_set_chain.lua` chains receiver replacements
   across hot loop invocations.
 
