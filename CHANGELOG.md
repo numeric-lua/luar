@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/254_j4_ffi_callback_int64_loop.lua` covers int64-return callbacks
+  in hot loops and receiver replacement.
+
 - `tests/jit/253_j4_ffi_callback_enum_loop.lua` covers enum-return callbacks
   in hot loops and receiver replacement.
 
