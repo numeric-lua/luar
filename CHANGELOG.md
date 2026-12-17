@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/267_j4_ffi_callback_pointer_return_values.lua` checks cdata pointer
+  returns versus Lua strings becoming NULL.
+
 - `tests/jit/266_j4_ffi_callback_bool_set_values.lua` covers string/zero/nonzero
   receiver results through a bool callback signature.
 
