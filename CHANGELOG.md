@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/266_j4_ffi_callback_bool_set_values.lua` covers string/zero/nonzero
+  receiver results through a bool callback signature.
+
 - `tests/jit/265_j4_ffi_callback_set_int_to_bool.lua` checks integer receiver
   results converted through a bool callback signature.
 
