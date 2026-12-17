@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/248_j4_ffi_callback_pointer_set_loop.lua` swaps pointer-returning
+  callbacks and runs the new one in a hot loop.
+
 - `tests/jit/247_j4_ffi_callback_pointer_error_loop.lua` covers erroring
   pointer-return callbacks and recovery in loops.
 
