@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/252_j4_ffi_callback_bool_loop.lua` covers bool-return callbacks
+  in hot loops and receiver replacement.
+
 - `tests/jit/251_j4_ffi_callback_float_loop.lua` covers float-return callbacks
   in hot loops and receiver replacement.
 
