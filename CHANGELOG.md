@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/250_j4_ffi_callback_double_loop.lua` covers double-return callbacks
+  in hot loops and receiver replacement.
+
 - The new JIT/FFI callback tests restore `jit.opt` defaults (`ir=0`,
   `hotloop=56`, `hotexit=10`, `table=1`, `tint=1`) so later test files do not
   inherit IR-only options.
