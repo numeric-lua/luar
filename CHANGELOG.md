@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/263_j4_ffi_callback_set_bad_return.lua` checks that an invalid
+  receiver result becomes zero through an int callback signature.
+
 - `tests/jit/262_j4_ffi_callback_set_float_to_int.lua` checks that a float
   receiver result is truncated through an int callback signature.
 
