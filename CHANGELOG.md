@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/247_j4_ffi_callback_pointer_error_loop.lua` covers erroring
+  pointer-return callbacks and recovery in loops.
+
 - `tests/jit/246_j4_ffi_callback_pointer_loop.lua` covers pointer-return
   callbacks in loops and NULL tombstones.
 
