@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/262_j4_ffi_callback_set_float_to_int.lua` checks that a float
+  receiver result is truncated through an int callback signature.
+
 - `tests/jit/261_j4_ffi_callback_set_return_type.lua` documents that `cb:set`
   keeps the original callback return type when converting the result.
 
