@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/258_j4_ffi_callback_int16_loop.lua` covers int16-return callbacks
+  in hot loops and wraparound.
+
 - `tests/jit/257_j4_ffi_callback_uint8_loop.lua` covers uint8-return callbacks
   in hot loops, wraparound and receiver replacement.
 
