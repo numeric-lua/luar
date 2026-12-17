@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/261_j4_ffi_callback_set_return_type.lua` documents that `cb:set`
+  keeps the original callback return type when converting the result.
+
 - `tests/jit/260_j4_ffi_callback_uint32_loop.lua` covers int32 and uint32
   callback returns in hot loops.
 
