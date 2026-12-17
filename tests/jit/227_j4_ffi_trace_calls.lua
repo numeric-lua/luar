@@ -75,4 +75,7 @@ local f4 = loadf([[
 local arr = ffi.new("int[5]", {-1, 2, -3, 4, -5})
 H.eq(f4(arr, 5), 15, "mixed array/call loop")
 
+jit.flush()
+jit.opt.start("ir=0", "hotloop=56", "hotexit=10", "table=1", "tint=1")
+jit.on()
 print("jit/227_j4_ffi_trace_calls ok")

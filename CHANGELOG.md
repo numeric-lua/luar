@@ -57,6 +57,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- The new JIT/FFI callback tests restore `jit.opt` defaults (`ir=0`,
+  `hotloop=56`, `hotexit=10`, `table=1`, `tint=1`) so later test files do not
+  inherit IR-only options.
+
 - `tests/jit/249_j4_ffi_callback_pointer_recursive.lua` calls a recursive
   pointer-returning callback in a hot loop.
 

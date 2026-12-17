@@ -44,4 +44,7 @@ do
   g:free()
 end
 
+jit.flush()
+jit.opt.start("ir=0", "hotloop=56", "hotexit=10", "table=1", "tint=1")
+jit.on()
 print("jit/232_j4_ffi_callback_tombstone_loop ok")
