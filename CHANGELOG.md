@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/275_j4_ffi_null_function_coroutine.lua` covers NULL function
+  pointer calls inside a coroutine.
+
 - `tests/jit/274_j4_ffi_c_null_function.lua` covers a NULL function pointer
   returned by a C function and repeated rejection under pcall.
 
