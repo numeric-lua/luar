@@ -829,3 +829,13 @@ struct F621P helper_cb_errno621 (struct F621P (*cb) (int, struct F621P)) {
 int (*helper_null_fn (void)) (int) { return NULL; }
 
 int helper_is_null_fn (int (*f) (int)) { return f == NULL; }
+
+int helper_is_null_fn_vararg (int n, ...) {
+  va_list ap;
+  int (*f) (int);
+  (void)n;
+  va_start(ap, n);
+  f = va_arg(ap, int (*) (int));
+  va_end(ap);
+  return f == NULL;
+}

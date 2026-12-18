@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/287_j4_ffi_null_function_vararg.lua` passes NULL and live function
+  pointers through a C variadic argument.
+
 - `tests/jit/286_j4_ffi_null_function_arg.lua` passes NULL function pointers to a
   C function and verifies they arrive as NULL.
 
