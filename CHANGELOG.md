@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/286_j4_ffi_null_function_arg.lua` passes NULL function pointers to a
+  C function and verifies they arrive as NULL.
+
 - `tests/jit/285_j4_ffi_null_function_types.lua` compares NULL function
   pointers of different signatures.
 
