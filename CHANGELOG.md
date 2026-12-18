@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/274_j4_ffi_c_null_function.lua` covers a NULL function pointer
+  returned by a C function and repeated rejection under pcall.
+
 - `tests/jit/273_j4_ffi_null_function_loop.lua` repeats NULL function-pointer
   calls under pcall and checks the Lua error.
 

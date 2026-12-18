@@ -825,3 +825,5 @@ struct F621P helper_cb_errno621 (struct F621P (*cb) (int, struct F621P)) {
   errno = 0;
   return cb(2, p);
 }
+
+int (*helper_null_fn (void)) (int) { return NULL; }
