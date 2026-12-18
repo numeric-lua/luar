@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/282_j4_ffi_null_function_equality.lua` checks NULL function-pointer
+  equality with `nil`/`ffi.NULL` and its cdata type.
+
 - `tests/jit/281_j4_ffi_null_void_function.lua` checks NULL rejection for a
   `void (*)(void)` pointer with and without arguments.
 
