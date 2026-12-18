@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/277_j4_ffi_null_function_in_callback.lua` calls a NULL function
+  pointer inside a Lua callback and checks error containment.
+
 - `tests/jit/276_j4_ffi_c_null_function_coroutine.lua` covers a C-returned
   NULL function pointer called inside a coroutine.
 
