@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/279_j4_ffi_null_function_args.lua` checks the NULL function-pointer
+  guard runs before arity validation.
+
 - `tests/jit/278_j4_ffi_null_function_packed_callback.lua` calls a NULL function
   pointer inside a packed-argument callback.
 
