@@ -57,6 +57,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/271_j4_ffi_callback_function_pointer_nil.lua` checks NULL function
+  pointer returns and restoring a callable pointer.
+
 - `tests/jit/270_j4_ffi_callback_function_pointer.lua` covers function-pointer
   callback returns, nil and receiver replacement.
 
