@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/281_j4_ffi_null_void_function.lua` checks NULL rejection for a
+  `void (*)(void)` pointer with and without arguments.
+
 - `tests/jit/280_j4_ffi_null_variadic_function.lua` checks NULL rejection for
   variadic function pointers before argument validation.
 
