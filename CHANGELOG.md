@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/280_j4_ffi_null_variadic_function.lua` checks NULL rejection for
+  variadic function pointers before argument validation.
+
 - `tests/jit/279_j4_ffi_null_function_args.lua` checks the NULL function-pointer
   guard runs before arity validation.
 
