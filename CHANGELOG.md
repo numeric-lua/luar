@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/273_j4_ffi_null_function_loop.lua` repeats NULL function-pointer
+  calls under pcall and checks the Lua error.
+
 - `tests/jit/272_j4_ffi_call_null_function.lua` covers NULL function-pointer
   calls and verifies the Lua error instead of a crash.
 
