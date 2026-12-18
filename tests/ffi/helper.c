@@ -839,3 +839,5 @@ int helper_is_null_fn_vararg (int n, ...) {
   va_end(ap);
   return f == NULL;
 }
+
+int (*helper_id_fn (int (*f) (int))) (int) { return f; }

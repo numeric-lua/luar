@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/288_j4_ffi_function_pointer_roundtrip.lua` round-trips NULL and
+  live function pointers through a C helper.
+
 - `tests/jit/287_j4_ffi_null_function_vararg.lua` passes NULL and live function
   pointers through a C variadic argument.
 
