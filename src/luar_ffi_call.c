@@ -2173,6 +2173,8 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
                                 int argstart) {
   CType *ft = (fn->ct->kind == CT_FUNC) ? fn->ct : fn->ct->child;
   int nargs;
+  if (fn->v.p == NULL)
+    return luaL_error(L, "ffi: attempt to call a NULL function pointer");
   if ((fn->flags & CDATA_CALLBACK) != 0 && ffi_callback_freed(fn))
     return luaL_error(L, "ffi: callback is already freed");
   int provided;

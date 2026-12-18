@@ -812,7 +812,8 @@ The variadic part is not type-checked against the callee's `va_arg` or
 Call features:
 
 * C function pointers (including pointers returned by other C functions)
-  can be passed and called normally.
+  can be passed and called normally; calling a NULL function pointer raises
+  `ffi: attempt to call a NULL function pointer`.
 * `ffi.callback(ctype, lua_function)` creates a callable cdata function
   pointer backed by a libffi closure.  The function type must be
   non-variadic.  A callback may return a struct or a small scalar union by

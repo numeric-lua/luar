@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Calling a NULL function pointer cdata now raises
+  `ffi: attempt to call a NULL function pointer` instead of crashing.
+
 - C-invoked Lua callbacks now run on the Lua thread that made the C call
   (preserving coroutine context) instead of always returning to the state
   that created the callback.
@@ -56,6 +59,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/272_j4_ffi_call_null_function.lua` covers NULL function-pointer
+  calls and verifies the Lua error instead of a crash.
 
 - `tests/jit/271_j4_ffi_callback_function_pointer_nil.lua` checks NULL function
   pointer returns and restoring a callable pointer.
