@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/278_j4_ffi_null_function_packed_callback.lua` calls a NULL function
+  pointer inside a packed-argument callback.
+
 - `tests/jit/277_j4_ffi_null_function_in_callback.lua` calls a NULL function
   pointer inside a Lua callback and checks error containment.
 
