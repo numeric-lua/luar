@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/283_j4_ffi_null_function_tostring.lua` checks NULL function-pointer
+  tostring and self-equality behavior.
+
 - `tests/jit/282_j4_ffi_null_function_equality.lua` checks NULL function-pointer
   equality with `nil`/`ffi.NULL` and its cdata type.
 
