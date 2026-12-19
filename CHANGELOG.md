@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/291_j4_ffi_function_pointer_loop.lua` calls function-pointer
+  callbacks in loops, including NULL and restored receivers.
+
 - `tests/jit/290_j4_ffi_function_pointer_coroutine.lua` calls function-pointer
   returning callbacks from coroutines.
 
