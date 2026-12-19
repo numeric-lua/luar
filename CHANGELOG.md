@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/293_j4_ffi_function_pointer_errno.lua` combines function-pointer
+  callback returns with `ffi.errno` visibility.
+
 - `tests/jit/292_j4_ffi_function_pointer_error_loop.lua` covers erroring
   function-pointer callbacks and recovery in hot loops.
 
