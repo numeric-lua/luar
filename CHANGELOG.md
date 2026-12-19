@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/297_j4_ffi_packed_function_pointer.lua` covers packed-argument
+  callbacks returning live/NULL function pointers.
+
 - `tests/jit/296_j4_ffi_function_pointer_roundtrip_error.lua` covers errors in
   C round-tripped function-pointer callbacks and recovery.
 
