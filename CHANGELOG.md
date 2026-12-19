@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Direct Lua calls to packed-argument callbacks now accept pointer and
+  function-pointer return types with multiple packed arguments instead of
+  failing with a packed-layout error; erroring receivers return NULL.
+
 - Calling a NULL function pointer cdata now raises
   `ffi: attempt to call a NULL function pointer` instead of crashing.
 
@@ -59,6 +63,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/306_j4_ffi_packed_two_args_function_pointer.lua` covers two packed
+  arguments with function-pointer returns, loops, NULL and errors.
 
 - `tests/jit/305_j4_ffi_packed_two_args_loop.lua` calls packed callbacks with
   two packed arguments in hot loops.

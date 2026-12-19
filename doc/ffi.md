@@ -212,9 +212,11 @@ preprocessor subset is available.
   five packed arguments of at most sixteen bytes each can be combined with
   up to five scalar arguments; integer registers are shifted past the
   hidden sret pointer and packed values stay in stack slots.  On x86-64,
-  packed-argument callbacks with scalar returns can also be invoked directly
-  from Lua; the callback's Lua receiver is called with the arguments
-  unchanged.  Other packed aggregate call shapes are rejected rather than
+  packed-argument callbacks with scalar returns (including pointer and
+  function-pointer results, and multiple packed arguments) can also be
+  invoked directly from Lua; the callback's Lua receiver is called with the
+  arguments unchanged, and an erroring pointer result becomes NULL.
+  Other packed aggregate call shapes are rejected rather than
   mislaid.  Layout always
   follows the natural C ABI of the target.
 * Fixed zero-length arrays (`T[0]`) are accepted as zero-sized arrays and

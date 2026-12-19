@@ -2219,7 +2219,8 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
   ** a perfectly usable callback. */
   if ((fn->flags & CDATA_CALLBACK) != 0 &&
       (ft->ret->kind == CT_INT || ft->ret->kind == CT_BOOL ||
-       ft->ret->kind == CT_ENUM || ft->ret->kind == CT_FLOAT) &&
+       ft->ret->kind == CT_ENUM || ft->ret->kind == CT_FLOAT ||
+       ft->ret->kind == CT_POINTER || ft->ret->kind == CT_FUNC) &&
       ffi_callback_has_packed_arg(ft))
     return ffi_callback_call_direct(L, S, fn, ft, argstart);
 
@@ -2629,6 +2630,8 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
     callback_leave(cb);
     if (rt->kind == CT_FLOAT)
       lua_pushnumber(L, 0);
+    else if (rt->kind == CT_POINTER || rt->kind == CT_FUNC)
+      lua_pushnil(L);
     else
       lua_pushinteger(L, 0);
     return 1;
@@ -2643,6 +2646,20 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
     }
     lua_pop(L, 1);
     lua_pushnumber(L, d);
+  }
+  else if (rt->kind == CT_POINTER || rt->kind == CT_FUNC) {
+    int ok = 1;
+    void *p = ffi_to_ptr(L, S, -1, &ok);
+    if (!ok) p = NULL;
+    lua_pop(L, 1);
+    if (p == NULL)
+      lua_pushnil(L);
+    else if (rt->kind == CT_FUNC)
+      ffi_push_func(L, S, rt, p);
+    else {
+      CData *cd = ffi_push_cdata_object(L, S, rt, 0, 0);
+      cd->v.p = p;
+    }
   }
   else {
     int ok = 1;
