@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/295_j4_ffi_function_pointer_roundtrip_loop.lua` calls C
+  round-tripped function pointers in hot loops.
+
 - `tests/jit/294_j4_ffi_function_pointer_errno_error.lua` verifies errno written
   before an erroring function-pointer callback remains visible.
 
