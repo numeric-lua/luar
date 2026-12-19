@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/302_j4_ffi_packed_function_pointer_roundtrip.lua` returns C
+  round-tripped function pointers from packed callbacks.
+
 - `tests/jit/301_j4_ffi_packed_function_pointer_errno_error.lua` verifies errno
   retention on erroring packed callbacks returning function pointers.
 
