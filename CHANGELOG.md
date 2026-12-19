@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/298_j4_ffi_packed_function_pointer_loop.lua` calls packed callback
+  function-pointer returns in hot loops.
+
 - `tests/jit/297_j4_ffi_packed_function_pointer.lua` covers packed-argument
   callbacks returning live/NULL function pointers.
 
