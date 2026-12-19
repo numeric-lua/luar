@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/294_j4_ffi_function_pointer_errno_error.lua` verifies errno written
+  before an erroring function-pointer callback remains visible.
+
 - `tests/jit/293_j4_ffi_function_pointer_errno.lua` combines function-pointer
   callback returns with `ffi.errno` visibility.
 
