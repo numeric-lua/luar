@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/307_j4_ffi_packed_three_args_function_pointer.lua` covers three
+  packed arguments with function-pointer returns, loops and errors.
+
 - `tests/jit/306_j4_ffi_packed_two_args_function_pointer.lua` covers two packed
   arguments with function-pointer returns, loops, NULL and errors.
 
