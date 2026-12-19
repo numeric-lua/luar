@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/301_j4_ffi_packed_function_pointer_errno_error.lua` verifies errno
+  retention on erroring packed callbacks returning function pointers.
+
 - `tests/jit/300_j4_ffi_packed_function_pointer_errno.lua` combines packed
   callback function-pointer returns with `ffi.errno`.
 
