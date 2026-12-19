@@ -60,6 +60,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/305_j4_ffi_packed_two_args_loop.lua` calls packed callbacks with
+  two packed arguments in hot loops.
+
 - `tests/jit/304_j4_ffi_packed_function_pointer_coroutine_error.lua` covers errors
   in packed function-pointer callbacks called from coroutines.
 
