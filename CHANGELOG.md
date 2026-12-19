@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/310_j4_ffi_packed_three_args_pointer.lua` covers three packed
+  arguments returning data pointers, loops, NULL and errors.
+
 - `tests/jit/309_j4_ffi_packed_pointer_string.lua` covers packed callbacks
   returning `const char *` strings, loops, NULL and errors.
 
