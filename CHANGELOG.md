@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/328_j4_ffi_packed_roundtrip_coroutine.lua` covers C round-tripped
+  function pointers from packed callbacks in coroutines.
+
 - `tests/jit/327_j4_ffi_packed_mixed_pointer_coroutine_errno.lua` combines mixed
   packed pointer callbacks and `ffi.errno` in coroutines.
 
