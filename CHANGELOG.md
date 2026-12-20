@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/332_j4_ffi_packed_double_return.lua` covers double-returning packed
+  callbacks in hot loops and receiver replacement.
+
 - `tests/jit/331_j4_ffi_packed_mixed_roundtrip_errno.lua` combines mixed packed
   C round-trip callbacks, coroutines and `ffi.errno`.
 
