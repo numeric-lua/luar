@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/324_j4_ffi_packed_mixed_pointer_coroutine.lua` covers mixed packed
+  pointer callbacks, errors and recovery from coroutines.
+
 - `tests/jit/323_j4_ffi_packed_mixed_errno_error.lua` verifies errno retention
   on erroring mixed packed pointer callbacks.
 
