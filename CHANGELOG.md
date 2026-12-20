@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/322_j4_ffi_packed_mixed_errno.lua` combines mixed packed pointer
+  callback returns with `ffi.errno`.
+
 - `tests/jit/321_j4_ffi_packed_pointer_errno_error.lua` verifies errno retention
   on erroring packed data-pointer callbacks.
 
