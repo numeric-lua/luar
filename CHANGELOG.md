@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/326_j4_ffi_packed_mixed_void_pointer_coroutine.lua` covers mixed packed
+  `void *` callbacks, errors and recovery from coroutines.
+
 - `tests/jit/325_j4_ffi_packed_mixed_function_pointer_coroutine.lua` covers mixed
   packed function-pointer callbacks, errors and recovery from coroutines.
 
