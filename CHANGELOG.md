@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/318_j4_ffi_packed_string_coroutine.lua` covers packed string
+  callbacks, errors and recovery from coroutines.
+
 - `tests/jit/317_j4_ffi_packed_mixed_string.lua` covers mixed scalar and packed
   arguments returning `const char *`, loops and errors.
 
