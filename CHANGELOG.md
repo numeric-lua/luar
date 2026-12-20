@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/317_j4_ffi_packed_mixed_string.lua` covers mixed scalar and packed
+  arguments returning `const char *`, loops and errors.
+
 - `tests/jit/316_j4_ffi_packed_three_args_string.lua` covers three packed
   arguments returning `const char *`, loops, NULL and errors.
 
