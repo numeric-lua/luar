@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/312_j4_ffi_packed_mixed_function_pointer.lua` covers mixed scalar and
+  packed arguments returning function pointers, loops and errors.
+
 - `tests/jit/311_j4_ffi_packed_three_args_void_pointer.lua` covers three packed
   arguments returning `void *`, loops, NULL and errors.
 
