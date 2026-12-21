@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/333_j4_ffi_packed_float_return.lua` covers 4-byte float rounding
+  for packed callbacks and receiver replacement.
+
 - `tests/jit/332_j4_ffi_packed_double_return.lua` covers double-returning packed
   callbacks in hot loops and receiver replacement.
 
