@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/334_j4_ffi_packed_bool_return.lua` covers numeric `_Bool` results
+  from packed callbacks in hot loops.
+
 - `tests/jit/333_j4_ffi_packed_float_return.lua` covers 4-byte float rounding
   for packed callbacks and receiver replacement.
 
