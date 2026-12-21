@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/342_j4_ffi_packed_uint64_return.lua` covers uint64-returning packed
+  callbacks in hot loops and receiver replacement.
+
 - `tests/jit/341_j4_ffi_packed_int64_return.lua` covers int64-returning packed
   callbacks in hot loops and receiver replacement.
 
