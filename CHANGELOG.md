@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/349_j4_ffi_packed_three_args_void_return.lua` covers three packed
+  arguments with `void` returns, side effects and error containment.
+
 - `tests/jit/348_j4_ffi_packed_void_return.lua` covers two packed arguments
   with `void` returns, side effects and error containment.
 
