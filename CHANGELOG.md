@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/339_j4_ffi_packed_int32_return.lua` covers int32 narrowing of packed
+  callback results in hot loops.
+
 - `tests/jit/338_j4_ffi_packed_uint16_return.lua` covers uint16 narrowing of packed
   callback results in hot loops.
 
