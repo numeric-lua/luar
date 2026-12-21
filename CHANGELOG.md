@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/347_j4_ffi_packed_float_error.lua` covers errors in float-returning
+  packed callbacks and receiver recovery.
+
 - `tests/jit/346_j4_ffi_packed_double_error.lua` covers errors in double-returning
   packed callbacks and receiver recovery.
 
