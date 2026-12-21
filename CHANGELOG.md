@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/354_j4_ffi_packed_void_errno.lua` covers `ffi.errno` with packed
+  `void` callbacks, including errors and recovery.
+
 - `tests/jit/353_j4_ffi_packed_three_void_coroutine.lua` covers three packed `void`
   callbacks from coroutines, including contained errors.
 
