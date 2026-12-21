@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Direct Lua calls to packed-argument callbacks with multiple packed
+  arguments now support `void` returns (and error containment) instead of
+  failing with a packed-layout error.
+
 - Direct Lua calls to packed-argument callbacks now accept pointer and
   function-pointer return types with multiple packed arguments instead of
   failing with a packed-layout error; erroring receivers return NULL.
@@ -63,6 +67,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/348_j4_ffi_packed_void_return.lua` covers two packed arguments
+  with `void` returns, side effects and error containment.
 
 - `tests/jit/347_j4_ffi_packed_float_error.lua` covers errors in float-returning
   packed callbacks and receiver recovery.
