@@ -64,6 +64,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/344_j4_ffi_packed_bool_error.lua` covers errors in bool-returning
+  packed callbacks and receiver recovery.
+
 - `tests/jit/343_j4_ffi_packed_enum_return.lua` covers enum-returning packed
   callbacks in hot loops and receiver replacement.
 
