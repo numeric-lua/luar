@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/350_j4_ffi_packed_mixed_void_return.lua` covers mixed scalar and
+  packed arguments with `void` returns, side effects and errors.
+
 - `tests/jit/349_j4_ffi_packed_three_args_void_return.lua` covers three packed
   arguments with `void` returns, side effects and error containment.
 
