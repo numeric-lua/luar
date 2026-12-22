@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/358_j4_ffi_packed_data_pointer_self_free.lua` checks self-free
+  rejection for packed data-pointer callbacks.
+
 - `tests/jit/357_j4_ffi_packed_pointer_self_free.lua` checks that a packed
   function-pointer callback cannot free itself while active.
 
