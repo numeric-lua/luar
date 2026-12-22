@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/367_j4_ffi_packed_callback_tombstone.lua` checks C-invoked packed
+  callbacks still return zero after `cb:free()`.
+
 - `tests/jit/366_j4_ffi_packed_three_void_self_free.lua` checks self-free
   rejection for three-packed-argument `void` callbacks.
 
