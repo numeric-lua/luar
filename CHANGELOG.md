@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/356_j4_ffi_packed_void_self_free.lua` checks that a packed `void`
+  callback cannot free itself while active.
+
 - `tests/jit/355_j4_ffi_packed_mixed_void_errno.lua` covers `ffi.errno` with
   mixed packed `void` callbacks, errors and recovery.
 
