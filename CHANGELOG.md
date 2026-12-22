@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/361_j4_ffi_packed_bool_self_free.lua` checks self-free rejection for
+  bool-returning packed callbacks.
+
 - `tests/jit/360_j4_ffi_packed_double_self_free.lua` checks self-free rejection
   for double-returning packed callbacks.
 
