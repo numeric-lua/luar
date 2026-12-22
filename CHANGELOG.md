@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/375_j4_ffi_packed_enum_self_free_coroutine.lua` checks self-free
+  rejection for packed enum callbacks in coroutines.
+
 - `tests/jit/374_j4_ffi_packed_string_self_free_coroutine.lua` checks self-free
   rejection for packed string callbacks in coroutines.
 
