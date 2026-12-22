@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/366_j4_ffi_packed_three_void_self_free.lua` checks self-free
+  rejection for three-packed-argument `void` callbacks.
+
 - `tests/jit/365_j4_ffi_packed_mixed_void_self_free.lua` checks self-free rejection
   for mixed packed `void` callbacks.
 
