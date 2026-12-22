@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/369_j4_ffi_packed_void_self_free_coroutine.lua` checks self-free
+  rejection for packed `void` callbacks inside coroutines.
+
 - `tests/jit/368_j4_ffi_packed_callback_self_free_c.lua` checks packed callback
   self-free rejection when invoked from C and later tombstones.
 
