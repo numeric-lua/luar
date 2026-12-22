@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/365_j4_ffi_packed_mixed_void_self_free.lua` checks self-free rejection
+  for mixed packed `void` callbacks.
+
 - `tests/jit/364_j4_ffi_packed_enum_self_free.lua` checks self-free rejection for
   enum-returning packed callbacks.
 
