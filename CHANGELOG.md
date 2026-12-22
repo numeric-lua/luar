@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/364_j4_ffi_packed_enum_self_free.lua` checks self-free rejection for
+  enum-returning packed callbacks.
+
 - `tests/jit/363_j4_ffi_packed_enum_error.lua` covers errors in enum-returning
   packed callbacks and receiver recovery.
 
