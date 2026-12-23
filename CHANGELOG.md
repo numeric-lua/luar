@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/384_j4_ffi_packed_bool_c.lua` covers packed bool callbacks invoked
+  from C, self-free rejection and tombstones.
+
 - `tests/jit/383_j4_ffi_packed_data_pointer_c.lua` covers packed data-pointer
   callbacks invoked from C, self-free rejection and NULL tombstones.
 

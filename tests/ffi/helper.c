@@ -881,3 +881,12 @@ int helper_call_cb_j383 (void) {
   int *p = helper_cb_j383(a, b, 5);
   return p != NULL ? p[0] : -1;
 }
+
+static int (*helper_cb_j384) (struct F573P, struct F573P, int);
+void helper_set_cb_j384 (int (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j384 = cb;
+}
+int helper_call_cb_j384 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j384(a, b, 5);
+}
