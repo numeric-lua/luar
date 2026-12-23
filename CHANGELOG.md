@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/396_j4_ffi_packed_double_errno_c.lua` covers `ffi.errno` from packed
+  double callbacks invoked by C.
+
 - `tests/jit/395_j4_ffi_packed_errno_c.lua` covers `ffi.errno` set by packed
   callbacks invoked from C, including error containment.
 

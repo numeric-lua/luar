@@ -987,3 +987,10 @@ int helper_cb_j395 (int (*cb) (struct F573P, struct F573P, int)) {
   cb(a, b, 5);
   return errno;
 }
+
+int helper_cb_j396 (double (*cb) (struct F573P, struct F573P, int)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  errno = 0;
+  cb(a, b, 5);
+  return errno;
+}
