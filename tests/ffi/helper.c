@@ -908,3 +908,12 @@ float helper_call_cb_j386 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j386(a, b, 5);
 }
+
+static long long (*helper_cb_j387) (struct F573P, struct F573P, int);
+void helper_set_cb_j387 (long long (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j387 = cb;
+}
+long long helper_call_cb_j387 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j387(a, b, 5);
+}
