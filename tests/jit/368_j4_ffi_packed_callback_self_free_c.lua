@@ -27,6 +27,7 @@ ffi.callback_error()
 local q1 = ffi.new("struct J368P", {1, 2})
 local q2 = ffi.new("struct J368P", {3, 4})
 local f
+local g
 f = ffi.callback("int (struct J368P, struct J368P, int)", function (a, b, k)
   f:free()
   return a.c + b.i + k
@@ -49,8 +50,8 @@ do
 end
 
 do
-  local g = ffi.callback("int (struct J368P, struct J368P, int)",
-                         function (a, b, k) return a.c + b.i + k end)
+  g = ffi.callback("int (struct J368P, struct J368P, int)",
+                   function (a, b, k) return a.c + b.i + k end)
   lib.helper_set_cb573(g)
   H.eq(lib.helper_call_cb573(), 10, "replacement packed callback in C")
 end
@@ -62,11 +63,11 @@ do
 end
 
 do
-  local g = ffi.callback("int (struct J368P, struct J368P, int)",
-                         function (a, b, k) return a.i + b.c + k end)
-  lib.helper_set_cb573(g)
+  local g2 = ffi.callback("int (struct J368P, struct J368P, int)",
+                          function (a, b, k) return a.i + b.c + k end)
+  lib.helper_set_cb573(g2)
   H.eq(lib.helper_call_cb573(), 10, "new packed callback in C")
-  g:free()
+  g2:free()
   H.eq(lib.helper_call_cb573(), 0, "replacement tombstone returns zero")
 end
 

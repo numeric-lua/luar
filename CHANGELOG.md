@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/368_j4_ffi_packed_callback_self_free_c.lua` keeps the C-held
+  replacement callback alive while the helper retains its pointer.
+
 - `tests/jit/396_j4_ffi_packed_double_errno_c.lua` covers `ffi.errno` from packed
   double callbacks invoked by C.
 
