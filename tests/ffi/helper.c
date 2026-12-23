@@ -935,3 +935,12 @@ signed char helper_call_cb_j389 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j389(a, b, 5);
 }
+
+static unsigned char (*helper_cb_j390) (struct F573P, struct F573P, int);
+void helper_set_cb_j390 (unsigned char (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j390 = cb;
+}
+unsigned char helper_call_cb_j390 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j390(a, b, 5);
+}
