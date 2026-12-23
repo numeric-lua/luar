@@ -850,3 +850,14 @@ double helper_call_cb_j380 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j380(a, b, 5);
 }
+
+typedef int (*helper_fn_j381) (int);
+static helper_fn_j381 (*helper_cb_j381) (struct F573P, struct F573P, int);
+void helper_set_cb_j381 (helper_fn_j381 (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j381 = cb;
+}
+int helper_call_cb_j381 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  helper_fn_j381 p = helper_cb_j381(a, b, 5);
+  return p != NULL ? p(-6) : -1;
+}
