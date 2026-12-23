@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/393_j4_ffi_packed_int32_c.lua` covers packed int32 callbacks
+  invoked from C, self-free rejection and tombstones.
+
 - `tests/jit/392_j4_ffi_packed_uint16_c.lua` covers packed uint16 callbacks
   invoked from C, self-free rejection and tombstones.
 
