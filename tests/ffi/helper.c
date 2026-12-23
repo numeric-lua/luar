@@ -926,3 +926,12 @@ unsigned long long helper_call_cb_j388 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j388(a, b, 5);
 }
+
+static signed char (*helper_cb_j389) (struct F573P, struct F573P, int);
+void helper_set_cb_j389 (signed char (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j389 = cb;
+}
+signed char helper_call_cb_j389 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j389(a, b, 5);
+}
