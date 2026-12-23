@@ -871,3 +871,13 @@ int helper_call_cb_j382 (void) {
   const char *s = helper_cb_j382(a, b, 5);
   return s != NULL && strcmp(s, "abc") == 0;
 }
+
+static int * (*helper_cb_j383) (struct F573P, struct F573P, int);
+void helper_set_cb_j383 (int * (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j383 = cb;
+}
+int helper_call_cb_j383 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  int *p = helper_cb_j383(a, b, 5);
+  return p != NULL ? p[0] : -1;
+}
