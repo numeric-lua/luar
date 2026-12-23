@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/379_j4_ffi_packed_float_self_free_coroutine.lua` checks self-free
+  rejection for packed float callbacks in coroutines.
+
 - `tests/jit/378_j4_ffi_packed_bool_self_free_coroutine.lua` checks self-free
   rejection for packed bool callbacks in coroutines.
 
