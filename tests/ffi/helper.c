@@ -980,3 +980,10 @@ unsigned int helper_call_cb_j394 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j394(a, b, 5);
 }
+
+int helper_cb_j395 (int (*cb) (struct F573P, struct F573P, int)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  errno = 0;
+  cb(a, b, 5);
+  return errno;
+}
