@@ -841,3 +841,12 @@ int helper_is_null_fn_vararg (int n, ...) {
 }
 
 int (*helper_id_fn (int (*f) (int))) (int) { return f; }
+
+static double (*helper_cb_j380) (struct F573P, struct F573P, int);
+void helper_set_cb_j380 (double (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j380 = cb;
+}
+double helper_call_cb_j380 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j380(a, b, 5);
+}
