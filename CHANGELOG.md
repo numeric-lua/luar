@@ -68,6 +68,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/385_j4_ffi_packed_enum_c.lua` covers packed enum callbacks invoked
+  from C, self-free rejection and tombstones.
+
 - `tests/jit/384_j4_ffi_packed_bool_c.lua` covers packed bool callbacks invoked
   from C, self-free rejection and tombstones.
 
