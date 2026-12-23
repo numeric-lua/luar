@@ -4,7 +4,7 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## [0.330.0] — 2026-12-15
+## [0.331.0] — 2026-12-23
 
 ### Fixed
 
@@ -18,52 +18,6 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - Calling a NULL function pointer cdata now raises
   `ffi: attempt to call a NULL function pointer` instead of crashing.
-
-- C-invoked Lua callbacks now run on the Lua thread that made the C call
-  (preserving coroutine context) instead of always returning to the state
-  that created the callback.
-
-- Direct packed-callback scalar returns are now narrowed to the declared C
-  width/signedness (including `_Bool` normalization and 4-byte float
-  rounding) instead of leaking the full Lua integer/`double` value.
-
-- The direct packed-callback path now marks the invocation active, so
-  `cb:free()` inside it is rejected consistently instead of retiring the
-  callback mid-call.
-
-- Freeing a callback from inside its own invocation now reports
-  `ffi: cannot free callback while it is running` instead of freeing the
-  active closure and later reading freed metadata (ASAN use-after-free).
-
-- Directly calling any freed `ffi.callback` now reports
-  `ffi: callback is already freed`; previously scalar-argument callbacks
-  dereferenced a freed closure and crashed.
-
-- Calling a freed packed-argument callback directly from Lua now reports
-  `ffi: callback is already freed` instead of dereferencing a cleared
-  closure descriptor.
-
-- Packed-return callbacks with one scalar and more than one packed argument
-  are now rejected instead of silently returning a zeroed aggregate; the
-  two-argument mixed and all-packed trampolines remain supported.
-
-
-### Changed
-
-- `doc/ffi.md` documents that `ffi.errno(n)` writes inside a Lua callback
-  are visible to the surrounding C caller.
-
-- `cb:free()` now retires a callback instead of releasing its closure
-  immediately: Lua use reports `already freed`, while C code that retained
-  the function pointer gets a zero-returning tombstone until GC.
-
-- Packed-argument callbacks with scalar returns can now be called directly
-  from Lua; libffi cannot describe those arguments, so the Lua receiver is
-  invoked directly with the arguments unchanged.
-
-- `doc/ffi.md` now describes aggregate callback returns accurately: structs
-  and unions of matching kind/size are supported, incompatible results are
-  zeroed and reported through `ffi.callback_error()`.
 
 
 ### Tests
@@ -593,6 +547,60 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/ffi/654_ffi_errno_fflush.lua` verifies ENOSPC from `fflush` on
   `/dev/full` and retention across a later `fclose`.
+
+
+## [0.330.0] — 2026-12-15
+
+### Fixed
+
+- C-invoked Lua callbacks now run on the Lua thread that made the C call
+  (preserving coroutine context) instead of always returning to the state
+  that created the callback.
+
+- Direct packed-callback scalar returns are now narrowed to the declared C
+  width/signedness (including `_Bool` normalization and 4-byte float
+  rounding) instead of leaking the full Lua integer/`double` value.
+
+- The direct packed-callback path now marks the invocation active, so
+  `cb:free()` inside it is rejected consistently instead of retiring the
+  callback mid-call.
+
+- Freeing a callback from inside its own invocation now reports
+  `ffi: cannot free callback while it is running` instead of freeing the
+  active closure and later reading freed metadata (ASAN use-after-free).
+
+- Directly calling any freed `ffi.callback` now reports
+  `ffi: callback is already freed`; previously scalar-argument callbacks
+  dereferenced a freed closure and crashed.
+
+- Calling a freed packed-argument callback directly from Lua now reports
+  `ffi: callback is already freed` instead of dereferencing a cleared
+  closure descriptor.
+
+- Packed-return callbacks with one scalar and more than one packed argument
+  are now rejected instead of silently returning a zeroed aggregate; the
+  two-argument mixed and all-packed trampolines remain supported.
+
+
+### Changed
+
+- `doc/ffi.md` documents that `ffi.errno(n)` writes inside a Lua callback
+  are visible to the surrounding C caller.
+
+- `cb:free()` now retires a callback instead of releasing its closure
+  immediately: Lua use reports `already freed`, while C code that retained
+  the function pointer gets a zero-returning tombstone until GC.
+
+- Packed-argument callbacks with scalar returns can now be called directly
+  from Lua; libffi cannot describe those arguments, so the Lua receiver is
+  invoked directly with the arguments unchanged.
+
+- `doc/ffi.md` now describes aggregate callback returns accurately: structs
+  and unions of matching kind/size are supported, incompatible results are
+  zeroed and reported through `ffi.callback_error()`.
+
+
+### Tests
 
 - `tests/ffi/653_ffi_errno_enospc.lua` verifies buffered fwrite and ENOSPC on
   fclose of `/dev/full`.
