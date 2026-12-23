@@ -944,3 +944,12 @@ unsigned char helper_call_cb_j390 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return helper_cb_j390(a, b, 5);
 }
+
+static short (*helper_cb_j391) (struct F573P, struct F573P, int);
+void helper_set_cb_j391 (short (*cb) (struct F573P, struct F573P, int)) {
+  helper_cb_j391 = cb;
+}
+short helper_call_cb_j391 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return helper_cb_j391(a, b, 5);
+}
