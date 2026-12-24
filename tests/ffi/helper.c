@@ -1071,3 +1071,13 @@ int helper_cb_j407 (void (*cb) (int, struct F573P, struct F573P)) {
   cb(9, a, b);
   return errno;
 }
+
+static int * (*helper_cb_j408) (struct F573P, struct F573P, struct F573P);
+void helper_set_cb_j408 (int * (*cb) (struct F573P, struct F573P, struct F573P)) {
+  helper_cb_j408 = cb;
+}
+int helper_call_cb_j408 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  int *p = helper_cb_j408(a, b, c);
+  return p != NULL ? p[0] : -1;
+}
