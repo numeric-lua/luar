@@ -1135,3 +1135,12 @@ long long helper_call_cb_j414 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j414(a, b, c);
 }
+
+static unsigned long long (*helper_cb_j415) (struct F573P, struct F573P, struct F573P);
+void helper_set_cb_j415 (unsigned long long (*cb) (struct F573P, struct F573P, struct F573P)) {
+  helper_cb_j415 = cb;
+}
+unsigned long long helper_call_cb_j415 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j415(a, b, c);
+}
