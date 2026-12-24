@@ -1144,3 +1144,14 @@ unsigned long long helper_call_cb_j415 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j415(a, b, c);
 }
+
+typedef int (*helper_fn_j416) (int);
+static helper_fn_j416 (*helper_cb_j416) (struct F573P, struct F573P, struct F573P);
+void helper_set_cb_j416 (helper_fn_j416 (*cb) (struct F573P, struct F573P, struct F573P)) {
+  helper_cb_j416 = cb;
+}
+int helper_call_cb_j416 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  helper_fn_j416 p = helper_cb_j416(a, b, c);
+  return p != NULL ? p(-6) : -1;
+}
