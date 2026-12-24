@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/412_j4_ffi_packed_three_double_c.lua` covers three-packed double
+  callbacks invoked from C, self-free rejection and tombstones.
+
 - `tests/jit/411_j4_ffi_packed_mixed_void_c.lua` covers mixed packed void
   callbacks invoked from C, error containment and tombstones.
 
