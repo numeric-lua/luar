@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/409_j4_ffi_packed_three_int_c.lua` covers three-packed int callbacks
+  invoked from C, self-free rejection and tombstones.
+
 - `tests/jit/408_j4_ffi_packed_three_pointer_c.lua` covers three-packed
   data-pointer callbacks invoked from C, self-free rejection and tombstones.
 
