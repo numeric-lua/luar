@@ -1029,3 +1029,10 @@ int helper_cb_j401 (int (*(*cb) (struct F573P, struct F573P, int)) (int)) {
   cb(a, b, 5);
   return errno;
 }
+
+int helper_cb_j402 (int * (*cb) (struct F573P, struct F573P, int)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  errno = 0;
+  cb(a, b, 5);
+  return errno;
+}
