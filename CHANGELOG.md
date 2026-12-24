@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/407_j4_ffi_packed_mixed_void_errno_c.lua` covers `ffi.errno` from
+  mixed scalar/packed `void` callbacks invoked by C.
+
 - `tests/jit/406_j4_ffi_packed_three_void_errno_c.lua` covers `ffi.errno` from
   three-packed `void` callbacks invoked by C.
 
