@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/400_j4_ffi_packed_string_errno_c.lua` covers `ffi.errno` from packed
+  string callbacks invoked by C.
+
 - `tests/jit/399_j4_ffi_packed_float_errno_c.lua` covers `ffi.errno` from packed
   float callbacks invoked by C.
 
