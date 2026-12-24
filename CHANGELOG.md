@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/401_j4_ffi_packed_function_pointer_errno_c.lua` covers `ffi.errno`
+  from packed function-pointer callbacks invoked by C.
+
 - `tests/jit/400_j4_ffi_packed_string_errno_c.lua` covers `ffi.errno` from packed
   string callbacks invoked by C.
 
