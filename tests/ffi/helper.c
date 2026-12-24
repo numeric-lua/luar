@@ -1165,3 +1165,12 @@ int helper_call_cb_j417 (void) {
   const char *s = helper_cb_j417(a, b, c);
   return s != NULL && strcmp(s, "abc") == 0;
 }
+
+static int (*helper_cb_j418) (struct F573P, struct F573P, struct F573P);
+void helper_set_cb_j418 (int (*cb) (struct F573P, struct F573P, struct F573P)) {
+  helper_cb_j418 = cb;
+}
+int helper_call_cb_j418 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j418(a, b, c);
+}
