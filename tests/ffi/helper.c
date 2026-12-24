@@ -1090,3 +1090,12 @@ int helper_call_cb_j409 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j409(a, b, c);
 }
+
+static void (*helper_cb_j410) (struct F573P, struct F573P, struct F573P);
+void helper_set_cb_j410 (void (*cb) (struct F573P, struct F573P, struct F573P)) {
+  helper_cb_j410 = cb;
+}
+void helper_call_cb_j410 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  helper_cb_j410(a, b, c);
+}
