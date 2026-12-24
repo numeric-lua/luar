@@ -1057,3 +1057,10 @@ int helper_cb_j405 (void (*cb) (struct F573P, struct F573P, int)) {
   cb(a, b, 5);
   return errno;
 }
+
+int helper_cb_j406 (void (*cb) (struct F573P, struct F573P, struct F573P)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  errno = 0;
+  cb(a, b, c);
+  return errno;
+}
