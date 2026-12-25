@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/428_j4_ffi_packed_three_enum_errno_c.lua` covers `ffi.errno` from
+  three-packed enum callbacks invoked by C.
+
 - `tests/jit/427_j4_ffi_packed_three_double_errno_c.lua` covers `ffi.errno` from
   three-packed double callbacks invoked by C.
 
