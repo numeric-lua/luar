@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/441_j4_ffi_packed_nonstring_error_c.lua` covers non-string
+  callback errors (`table`, `nil`, number, boolean) and C-invoked fallback.
+
 - `tests/jit/440_j4_ffi_packed_three_uint32_errno_c.lua` covers `ffi.errno`
   from three-packed uint32 callbacks invoked by C.
 

@@ -1342,3 +1342,8 @@ int helper_cb_j440 (unsigned int (*cb) (struct F573P, struct F573P, struct F573P
   cb(a, b, c);
   return errno;
 }
+
+int helper_cb_j441 (int (*cb) (struct F573P, struct F573P, int)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 };
+  return cb(a, b, 5);
+}
