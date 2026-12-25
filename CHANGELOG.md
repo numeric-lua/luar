@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/436_j4_ffi_packed_three_uint8_errno_c.lua` covers `ffi.errno`
+  from three-packed uint8 callbacks invoked by C.
+
 - `tests/jit/435_j4_ffi_packed_three_int8_errno_c.lua` covers `ffi.errno` from
   three-packed int8 callbacks invoked by C.
 
