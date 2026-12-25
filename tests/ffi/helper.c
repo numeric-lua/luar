@@ -1300,3 +1300,10 @@ int helper_cb_j434 (int * (*cb) (struct F573P, struct F573P, struct F573P)) {
   cb(a, b, c);
   return errno;
 }
+
+int helper_cb_j435 (signed char (*cb) (struct F573P, struct F573P, struct F573P)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  errno = 0;
+  cb(a, b, c);
+  return errno;
+}
