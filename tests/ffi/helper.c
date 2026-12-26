@@ -1407,3 +1407,12 @@ int helper_call_cb_j457 (void) {
   const char *s = helper_cb_j457(a, b, c, 7);
   return s != NULL && strcmp(s, "abc") == 0;
 }
+
+static int (*helper_cb_j458) (struct F573P, struct F573P, struct F573P, int);
+void helper_set_cb_j458 (int (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  helper_cb_j458 = cb;
+}
+int helper_call_cb_j458 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j458(a, b, c, 7);
+}
