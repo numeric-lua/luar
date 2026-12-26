@@ -1452,3 +1452,12 @@ signed char helper_call_cb_j462 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j462(a, b, c, 7);
 }
+
+static unsigned char (*helper_cb_j463) (struct F573P, struct F573P, struct F573P, int);
+void helper_set_cb_j463 (unsigned char (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  helper_cb_j463 = cb;
+}
+unsigned char helper_call_cb_j463 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j463(a, b, c, 7);
+}
