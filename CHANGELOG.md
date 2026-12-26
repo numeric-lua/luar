@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/449_j4_ffi_packed_active_set.lua` covers `cb:set` during an
+  active packed callback, rejected sets and NUL error receivers.
+
 - `tests/jit/448_j4_ffi_callback_active_set.lua` covers `cb:set` during an
   active callback, rejected non-function sets and NUL error receivers.
 
