@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/459_j4_ffi_packed_mixed_three_enum_c.lua` covers scalar plus
+  three packed enum returns, self-free rejection and zero tombstones.
+
 - `tests/jit/458_j4_ffi_packed_mixed_three_bool_c.lua` covers scalar plus
   three packed bool returns, self-free rejection and false tombstones.
 
