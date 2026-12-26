@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/447_j4_ffi_callback_recursive_active.lua` covers recursive
+  callback active guards, contained active free and recursive NUL errors.
+
 - `tests/jit/446_j4_ffi_callback_error_nul_edges.lua` covers empty error
   strings, NUL-only edges and GC survival of NUL error strings.
 
