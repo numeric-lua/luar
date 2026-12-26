@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/452_j4_ffi_packed_recursive_c_set.lua` covers `cb:set` during an
+  active C-invoked packed callback, rejected sets and NUL errors.
+
 - `tests/jit/451_j4_ffi_packed_recursive_c_active.lua` covers C-invoked
   recursive packed callbacks, active free guards and recursive NUL errors.
 
