@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/454_j4_ffi_packed_mixed_three_double_c.lua` covers scalar plus
+  three packed callbacks returning double, self-free rejection and tombstones.
+
 - `tests/jit/453_j4_ffi_packed_mixed_three_c.lua` covers scalar plus three
   packed callback arguments, self-free rejection, active set and NUL errors.
 

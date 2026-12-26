@@ -1369,3 +1369,12 @@ int helper_call_cb_j453 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j453(a, b, c, 7);
 }
+
+static double (*helper_cb_j454) (struct F573P, struct F573P, struct F573P, int);
+void helper_set_cb_j454 (double (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  helper_cb_j454 = cb;
+}
+double helper_call_cb_j454 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j454(a, b, c, 7);
+}
