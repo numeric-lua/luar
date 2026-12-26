@@ -80,6 +80,6 @@ do
 end
 
 jit.flush()
-jit.opt.start("ir=0", "hotloop=56", "hotexit=10", "table=1", "tint=1")
+jit.opt.start("ir=0", "hotloop=56", "hotexit=10", "table=0", "tint=0")
 jit.on()
 print("jit/450_j4_ffi_packed_recursive_active ok")
