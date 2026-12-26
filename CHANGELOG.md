@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/453_j4_ffi_packed_mixed_three_c.lua` covers scalar plus three
+  packed callback arguments, self-free rejection, active set and NUL errors.
+
 - `tests/jit/452_j4_ffi_packed_recursive_c_set.lua` covers `cb:set` during an
   active C-invoked packed callback, rejected sets and NUL errors.
 
