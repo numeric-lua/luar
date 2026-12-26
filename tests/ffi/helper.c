@@ -1347,3 +1347,7 @@ int helper_cb_j441 (int (*cb) (struct F573P, struct F573P, int)) {
   struct F573P a = { 1, 2 }, b = { 3, 4 };
   return cb(a, b, 5);
 }
+
+int helper_cb_j442 (int (*cb) (int, int, int)) {
+  return cb(1, 2, 3);
+}
