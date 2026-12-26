@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `ffi.callback_error()` now preserves embedded NUL bytes in error strings
+  raised by callbacks, for direct, packed and C-invoked paths.
+
 - Direct Lua calls to packed-argument callbacks with multiple packed
   arguments now support `void` returns (and error containment) instead of
   failing with a packed-layout error.
@@ -21,6 +24,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/444_j4_ffi_callback_error_nul.lua` covers embedded NUL bytes in
+  callback error strings across packed and scalar direct/C paths.
 
 - `tests/jit/443_j4_ffi_callback_nonstring_returns_c.lua` covers non-string
   errors across double, pointer, void and `set` callback returns.
