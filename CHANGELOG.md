@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/446_j4_ffi_callback_error_nul_edges.lua` covers empty error
+  strings, NUL-only edges and GC survival of NUL error strings.
+
 - `tests/jit/445_j4_ffi_callback_error_nul_paths_c.lua` covers embedded NUL
   callback errors across nested, coroutine, long-string and aggregate paths.
 
