@@ -25,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/448_j4_ffi_callback_active_set.lua` covers `cb:set` during an
+  active callback, rejected non-function sets and NUL error receivers.
+
 - `tests/jit/447_j4_ffi_callback_recursive_active.lua` covers recursive
   callback active guards, contained active free and recursive NUL errors.
 
