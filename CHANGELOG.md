@@ -22,6 +22,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/443_j4_ffi_callback_nonstring_returns_c.lua` covers non-string
+  errors across double, pointer, void and `set` callback returns.
+
 - `tests/jit/442_j4_ffi_callback_nonstring_error_c.lua` covers non-string
   errors from scalar callbacks, including C-invoked fallback.
 
