@@ -4,23 +4,12 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
-## [0.331.0] — 2026-12-23
+## [0.332.0] — 2026-12-26
 
 ### Fixed
 
 - `ffi.callback_error()` now preserves embedded NUL bytes in error strings
   raised by callbacks, for direct, packed and C-invoked paths.
-
-- Direct Lua calls to packed-argument callbacks with multiple packed
-  arguments now support `void` returns (and error containment) instead of
-  failing with a packed-layout error.
-
-- Direct Lua calls to packed-argument callbacks now accept pointer and
-  function-pointer return types with multiple packed arguments instead of
-  failing with a packed-layout error; erroring receivers return NULL.
-
-- Calling a NULL function pointer cdata now raises
-  `ffi: attempt to call a NULL function pointer` instead of crashing.
 
 
 ### Tests
@@ -222,6 +211,25 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 - `tests/jit/398_j4_ffi_packed_enum_errno_c.lua` covers `ffi.errno` from packed
   enum callbacks invoked by C.
+
+
+## [0.331.0] — 2026-12-23
+
+### Fixed
+
+- Direct Lua calls to packed-argument callbacks with multiple packed
+  arguments now support `void` returns (and error containment) instead of
+  failing with a packed-layout error.
+
+- Direct Lua calls to packed-argument callbacks now accept pointer and
+  function-pointer return types with multiple packed arguments instead of
+  failing with a packed-layout error; erroring receivers return NULL.
+
+- Calling a NULL function pointer cdata now raises
+  `ffi: attempt to call a NULL function pointer` instead of crashing.
+
+
+### Tests
 
 - `tests/jit/397_j4_ffi_packed_bool_errno_c.lua` covers `ffi.errno` from packed
   bool callbacks invoked by C.
