@@ -1524,3 +1524,14 @@ int helper_cb_j470 (int (*cb) (struct F573P, struct F573P, struct F573P, int)) {
   cb(a, b, c, 7);
   return errno;
 }
+
+union J480U { double d; char c; } __attribute__((packed));
+static int (*helper_cb_j480) (union J480U);
+void helper_set_cb_j480 (int (*cb) (union J480U)) {
+  helper_cb_j480 = cb;
+}
+int helper_call_cb_j480 (double d) {
+  union J480U u;
+  u.d = d;
+  return helper_cb_j480(u);
+}

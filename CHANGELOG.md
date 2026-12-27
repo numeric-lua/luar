@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/480_j4_ffi_packed_union_float_c.lua` covers packed floating
+  union callbacks invoked by C, `cb:set`, NUL errors and tombstones.
+
 - `tests/jit/479_j4_ffi_packed_union_edges.lua` covers packed union
   callback/call rejections and working floating packed union callbacks.
 
