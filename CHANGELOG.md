@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/483_j4_ffi_packed_union_float_return_kinds.lua` covers struct,
+  nil and table returns from packed union callbacks and recovery.
+
 - `tests/jit/482_j4_ffi_packed_union_float_bad_return.lua` covers
   same-size union acceptance and invalid packed union callback returns.
 
