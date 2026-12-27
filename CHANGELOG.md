@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/478_j4_ffi_packed_aggregate_edges.lua` covers oversized packed
+  callback shapes and packed floating aggregate error hints.
+
 - `tests/jit/477_j4_ffi_cast_packed_callback_reject.lua` covers `ffi.cast`
   function-pointer rejection for unsupported packed callback shapes.
 
