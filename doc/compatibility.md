@@ -160,7 +160,9 @@ covers `struct { char c; int i; }` and `struct { char a; short b; int c; }`);
 a mismatched pragma is undefined behaviour.  Packed aggregates containing
 floating members are rejected with a layout error instead of crashing, while
 LuaJIT accepts some of those shapes, so pass them by pointer.  On x86-64,
-`ffi.callback` shapes outside the packed thunk matrix are rejected with
+packed call shapes outside the thunk matrix are rejected with
+`ffi: packed aggregate call shape is not supported`, and `ffi.callback`
+shapes outside it are rejected with
 `ffi.callback: packed aggregate callback shape is not supported`.  `ffi.callback` itself is implemented, including
 struct-by-value arguments and returns.
 

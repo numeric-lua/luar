@@ -2160,6 +2160,25 @@ static int ffi_callback_has_packed_arg (CType *ft) {
   return 0;
 }
 
+#if defined(__x86_64__)
+/* LUAR: detect packed aggregates in a signature that has no thunk. */
+static int ffi_signature_has_packed_aggregate (CType *ft) {
+  int i;
+  if ((ft->ret->kind == CT_STRUCT || ft->ret->kind == CT_UNION) &&
+      ft->ret->pack == 1 && ft->ret->align_override == 0 &&
+      packed_int_type(ft->ret))
+    return 1;
+  for (i = 0; i < (int)ft->nargs; i++) {
+    CType *at = ft->args[i];
+    if ((at->kind == CT_STRUCT || at->kind == CT_UNION) &&
+        at->pack == 1 && at->align_override == 0 &&
+        packed_int_type(at))
+      return 1;
+  }
+  return 0;
+}
+#endif
+
 static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
                                      CType *ft, int argstart);
 
@@ -2285,6 +2304,10 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
          rt0->kind == CT_VOID))
       return packed_single_call(L, S, fn, at, rt0, argstart);
   }
+#endif
+#if defined(__x86_64__)
+  if (ffi_signature_has_packed_aggregate(ft))
+    return luaL_error(L, "ffi: packed aggregate call shape is not supported");
 #endif
 
   /* Cached scalar signature: skip build_ffi_type for every argument and
@@ -3305,23 +3328,6 @@ static int ffi_callback_new_packed (lua_State *L, FFIState *S, CType *ct,
 }
 
 
-#if defined(__x86_64__)
-static int callback_has_packed_aggregate (CType *ft) {
-  int i;
-  if ((ft->ret->kind == CT_STRUCT || ft->ret->kind == CT_UNION) &&
-      ft->ret->pack == 1 && ft->ret->align_override == 0)
-    return 1;
-  for (i = 0; i < (int)ft->nargs; i++) {
-    CType *at = ft->args[i];
-    if ((at->kind == CT_STRUCT || at->kind == CT_UNION) &&
-        at->pack == 1 && at->align_override == 0)
-      return 1;
-  }
-  return 0;
-}
-#endif
-
-
 int ffi_callback_new (lua_State *L, FFIState *S, CType *ct, int funcidx) {
   CType *ft = ct;
   FCallback *cb;
@@ -3344,7 +3350,7 @@ int ffi_callback_new (lua_State *L, FFIState *S, CType *ct, int funcidx) {
     return ffi_callback_new_packed(L, S, ct, ft, funcidx);
   /* LUAR: give unsupported packed callback shapes a clear error instead of
   ** a misleading libffi layout diagnostic. */
-  if (callback_has_packed_aggregate(ft))
+  if (ffi_signature_has_packed_aggregate(ft))
     return luaL_error(L, "ffi.callback: packed aggregate callback shape is not supported");
 #else
   /* The packed trampolines emit x86-64 machine code; other hosts use the

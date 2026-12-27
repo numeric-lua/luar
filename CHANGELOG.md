@@ -15,6 +15,16 @@ the runtime, while the Lua language surface follows upstream Lua.
   `ffi.callback: packed aggregate callback shape is not supported` instead
   of a misleading libffi layout diagnostic.
 
+- On x86-64, unsupported packed call shapes now fail with
+  `ffi: packed aggregate call shape is not supported` instead of a
+  misleading libffi layout diagnostic.
+
+
+
+### Tests
+
+- `tests/jit/476_j4_ffi_packed_call_shape_reject.lua` covers clear packed
+  call errors for unsupported shapes and recovery.
 
 ### Tests
 
