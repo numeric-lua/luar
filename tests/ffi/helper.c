@@ -1506,3 +1506,14 @@ float helper_call_cb_j468 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j468(a, b, c, 7);
 }
+
+typedef int (*helper_fn_j469) (int);
+static helper_fn_j469 (*helper_cb_j469) (struct F573P, struct F573P, struct F573P, int);
+void helper_set_cb_j469 (helper_fn_j469 (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  helper_cb_j469 = cb;
+}
+int helper_call_cb_j469 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  helper_fn_j469 p = helper_cb_j469(a, b, c, 7);
+  return p != NULL ? p(-6) : -1;
+}
