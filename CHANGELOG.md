@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/477_j4_ffi_cast_packed_callback_reject.lua` covers `ffi.cast`
+  function-pointer rejection for unsupported packed callback shapes.
+
 - `tests/jit/476_j4_ffi_packed_call_shape_reject.lua` covers clear packed
   call errors for unsupported shapes and recovery.
 
