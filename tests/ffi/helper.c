@@ -1535,3 +1535,13 @@ int helper_call_cb_j480 (double d) {
   u.d = d;
   return helper_cb_j480(u);
 }
+
+union J481U { double d; char c; } __attribute__((packed));
+static union J481U (*helper_cb_j481) (void);
+void helper_set_cb_j481 (union J481U (*cb) (void)) {
+  helper_cb_j481 = cb;
+}
+double helper_call_cb_j481 (void) {
+  union J481U u = helper_cb_j481();
+  return u.d;
+}
