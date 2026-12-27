@@ -1488,3 +1488,12 @@ int helper_call_cb_j466 (void) {
   struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
   return helper_cb_j466(a, b, c, 7);
 }
+
+static unsigned int (*helper_cb_j467) (struct F573P, struct F573P, struct F573P, int);
+void helper_set_cb_j467 (unsigned int (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  helper_cb_j467 = cb;
+}
+unsigned int helper_call_cb_j467 (void) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  return helper_cb_j467(a, b, c, 7);
+}

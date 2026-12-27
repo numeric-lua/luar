@@ -14,6 +14,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/467_j4_ffi_packed_mixed_three_uint32_c.lua` covers scalar plus
+  three packed uint32 returns, narrowing and zero tombstones.
+
 - `tests/jit/466_j4_ffi_packed_mixed_three_int32_c.lua` covers scalar plus
   three packed int32 returns, narrowing and zero tombstones.
 
