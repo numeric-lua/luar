@@ -14,12 +14,12 @@ end
 
 do
   H.raises(function () make("struct F571P (void)") end,
-           "not supported by value")
+           "packed aggregate callback shape is not supported")
 end
 
 do
   H.raises(function () make("struct F571P (int)") end,
-           "not supported by value")
+           "packed aggregate callback shape is not supported")
 end
 
 do

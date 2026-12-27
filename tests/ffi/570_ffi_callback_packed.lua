@@ -41,7 +41,7 @@ do
     ffi.callback("struct F570P (void)", function ()
       return ffi.new("struct F570P", {1, 2})
     end)
-  end, "not supported by value")
+  end, "packed aggregate callback shape is not supported")
 end
 
 print("ffi/570_ffi_callback_packed ok")
