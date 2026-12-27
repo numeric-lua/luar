@@ -14,6 +14,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/471_j4_ffi_packed_mixed_three_nonstring_error_c.lua` covers
+  non-string errors from scalar plus three packed callbacks.
+
 - `tests/jit/470_j4_ffi_packed_mixed_three_errno_c.lua` covers `ffi.errno`
   from scalar plus three packed callbacks invoked by C.
 
