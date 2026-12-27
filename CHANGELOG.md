@@ -11,11 +11,15 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `ffi.callback_error()` now preserves embedded NUL bytes in error strings
   raised by callbacks, for direct, packed and C-invoked paths.
 
+- On x86-64, unsupported packed `ffi.callback` shapes now fail with
+  `ffi.callback: packed aggregate callback shape is not supported` instead
+  of a misleading libffi layout diagnostic.
+
 
 ### Tests
 
 - `tests/jit/475_j4_ffi_packed_callback_shape_reject.lua` covers clear
-  layout errors for unsupported packed callback shapes and recovery.
+  packed callback errors for unsupported shapes and recovery.
 
 - `tests/jit/474_j4_ffi_packed_mixed_three_void_nul_c.lua` covers embedded-NUL
   errors in scalar plus three packed void callbacks.

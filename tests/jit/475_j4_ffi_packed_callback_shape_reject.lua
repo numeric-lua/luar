@@ -23,15 +23,16 @@ ffi.callback_error()
 local function rejects (sig)
   local ok, err = pcall(ffi.callback, sig, function () return 1 end)
   H.eq(ok, false, sig .. " rejected")
-  H.check(tostring(err):find("layout is not supported by value",
+  H.check(tostring(err):find("packed aggregate callback shape is not supported",
                              1, true) ~= nil,
-          sig .. " clear layout error")
+          sig .. " clear packed callback error")
 end
 
 do rejects("int (struct J475P, struct J475P, struct J475P, struct J475P)") end
 do rejects("int (int, int, struct J475P)") end
 do rejects("int (int, int, struct J475P, struct J475P)") end
 do rejects("int (int, struct J475P, struct J475P, struct J475P, struct J475P)") end
+do rejects("struct J475P (int, int)") end
 
 do
   local f = ffi.callback("int (int)", function (x) return x + 1 end)
