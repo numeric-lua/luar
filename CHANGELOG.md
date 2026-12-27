@@ -14,6 +14,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/474_j4_ffi_packed_mixed_three_void_nul_c.lua` covers embedded-NUL
+  errors in scalar plus three packed void callbacks.
+
 - `tests/jit/473_j4_ffi_packed_mixed_three_void_error_c.lua` covers
   non-string errors from scalar plus three packed void callbacks.
 
