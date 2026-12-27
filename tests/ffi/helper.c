@@ -1517,3 +1517,10 @@ int helper_call_cb_j469 (void) {
   helper_fn_j469 p = helper_cb_j469(a, b, c, 7);
   return p != NULL ? p(-6) : -1;
 }
+
+int helper_cb_j470 (int (*cb) (struct F573P, struct F573P, struct F573P, int)) {
+  struct F573P a = { 1, 2 }, b = { 3, 4 }, c = { 5, 6 };
+  errno = 0;
+  cb(a, b, c, 7);
+  return errno;
+}
