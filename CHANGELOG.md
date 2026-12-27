@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/479_j4_ffi_packed_union_edges.lua` covers packed union
+  callback/call rejections and working floating packed union callbacks.
+
 - `tests/jit/478_j4_ffi_packed_aggregate_edges.lua` covers oversized packed
   callback shapes and packed floating aggregate error hints.
 
