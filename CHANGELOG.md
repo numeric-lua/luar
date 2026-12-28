@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/486_j4_ffi_pragma_pack_callback.lua` covers `#pragma pack`
+  callback support and clear errors for unsupported packed shapes.
+
 - `tests/jit/485_j4_ffi_packed_union_int_shapes.lua` covers packed integer
   union argument and return shape rejections with recovery.
 
