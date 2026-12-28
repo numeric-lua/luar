@@ -27,6 +27,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/489_j4_ffi_packed_natural_mixed_callback.lua` covers natural
+  packed plus scalar callbacks through libffi, active set and NUL errors.
+
 - `tests/jit/487_j4_ffi_packed_sixteen_byte_boundary.lua` covers the
   16-byte natural-aligned packed callback boundary and 17-byte rejection.
 
