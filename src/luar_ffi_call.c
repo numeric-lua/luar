@@ -2756,9 +2756,7 @@ static int packed_struct_natural_layout (CType *ct, int check_size) {
   for (i = 0; i < ct->nfields; i++) {
     CType *ft = ct->fields[i].type;
     size_t al, sz;
-    if (ct->fields[i].zero_width)
-      continue;
-    if (ct->fields[i].bitwidth != 0)
+    if (ct->fields[i].zero_width || ct->fields[i].bitwidth != 0)
       return check_size ? 0 : 1;
     if (ft == NULL || ft->size == FFI_SIZE_UNKNOWN)
       return 0;

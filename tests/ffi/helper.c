@@ -1604,3 +1604,18 @@ struct J494P { unsigned a : 3; unsigned b : 5; } __attribute__((packed));
 int helper_j494_bits (struct J494P p) {
   return (int)p.a * 10 + (int)p.b;
 }
+
+struct J497Z { char a; long long : 0; char b; } __attribute__((packed));
+int helper_j497_sum (struct J497Z p) {
+  return (int)p.a + (int)p.b;
+}
+static int (*helper_cb_j497) (struct J497Z);
+void helper_set_cb_j497 (int (*cb) (struct J497Z)) {
+  helper_cb_j497 = cb;
+}
+int helper_call_cb_j497 (void) {
+  struct J497Z p;
+  p.a = 1;
+  p.b = 2;
+  return helper_cb_j497(p);
+}

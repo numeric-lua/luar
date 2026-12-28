@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs with zero-width bitfields (for example the 9-byte
+  `{ char a; long long :0; char b; }` packed) are now rejected with clear
+  packed call/callback shape errors instead of returning wrong values from
+  C callbacks; layout and field access remain unchanged.
+
 - Packed structs containing bitfields (for example the 1-byte
   `{ unsigned a:3; unsigned b:5; }` packed) are now rejected with clear
   packed call/callback shape errors instead of being mislaid by stack-only
@@ -41,6 +46,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/497_j4_ffi_packed_zero_width_shapes.lua` covers packed
+  zero-width bitfield layout and clear call/callback rejections.
 
 - `tests/jit/496_j4_ffi_pragma_pack_reject_shapes.lua` covers `#pragma pack`
   rejections for size-truncated and bitfield packed aggregates.
