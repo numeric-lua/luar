@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs containing bitfields (for example the 1-byte
+  `{ unsigned a:3; unsigned b:5; }` packed) are now rejected with clear
+  packed call/callback shape errors instead of being mislaid by stack-only
+  packed thunks (which previously returned wrong values through C).
+
 - Packed structs whose fields stay naturally aligned but whose total size
   is smaller than the natural layout (for example `{ long long a; char b; }`
   packed, 9 bytes) are now rejected with clear packed call/callback shape
@@ -36,6 +41,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/494_j4_ffi_packed_bitfield_shapes.lua` covers clear rejections
+  for packed bitfield callbacks/casts/calls and layout preservation.
 
 - `tests/jit/493_j4_ffi_packed_register_truncated.lua` covers clear
   rejections for aligned but size-truncated packed structs and recovery.

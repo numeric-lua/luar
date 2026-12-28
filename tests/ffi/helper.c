@@ -1599,3 +1599,8 @@ struct J492P16 helper_j492_make (int k) {
   struct J492P16 p = { k + 1, k + 2 };
   return p;
 }
+
+struct J494P { unsigned a : 3; unsigned b : 5; } __attribute__((packed));
+int helper_j494_bits (struct J494P p) {
+  return (int)p.a * 10 + (int)p.b;
+}
