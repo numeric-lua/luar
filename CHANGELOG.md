@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs containing a nested packed struct with non-natural field
+  offsets (for example `{ struct { char c; int i; } packed s; } packed`)
+  now classify as memory-class packed shapes and use the custom thunks
+  instead of failing with a misleading libffi layout error.
+
 - Packed structs with zero-width bitfields (for example the 9-byte
   `{ char a; long long :0; char b; }` packed) are now rejected with clear
   packed call/callback shape errors instead of returning wrong values from
@@ -46,6 +51,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/499_j4_ffi_packed_nested_layout_c.lua` covers nested packed
+  struct arguments and callbacks through C, NUL errors and recovery.
 
 - `tests/jit/498_j4_ffi_packed_union_float_calls.lua` covers packed floating
   union arguments, returns and coroutine calls through C.

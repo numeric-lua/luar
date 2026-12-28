@@ -1629,3 +1629,19 @@ union J498U helper_j498_make (double d) {
   u.d = d;
   return u;
 }
+
+struct J499I { char c; int i; } __attribute__((packed));
+struct J499O { struct J499I s; } __attribute__((packed));
+int helper_j499_sum (struct J499O o) {
+  return (int)o.s.c + o.s.i;
+}
+static int (*helper_cb_j499) (struct J499O);
+void helper_set_cb_j499 (int (*cb) (struct J499O)) {
+  helper_cb_j499 = cb;
+}
+int helper_call_cb_j499 (void) {
+  struct J499O o;
+  o.s.c = 1;
+  o.s.i = 2;
+  return helper_cb_j499(o);
+}
