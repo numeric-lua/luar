@@ -413,7 +413,10 @@ void ffi_type_finish_struct (FFIState *S, CType *ct) {
         f->type->kind == CT_VOID || f->type->kind == CT_FUNC)
       luaL_error(S->L, "ffi: field '%s' has incomplete or invalid type",
                  f->name != NULL ? f->name : "<anonymous>");
-    if (ct->pack != 0 && fal > ct->pack)
+    /* LUAR: GCC lets an explicit field aligned() override a struct-level
+    ** packed attribute, but a surrounding #pragma pack still caps it. */
+    if (ct->pack != 0 && !(ct->pack_from_attr && f->align != 0) &&
+        fal > ct->pack)
       fal = ct->pack;
     if (!f->zero_width && fal > align)
       align = fal;

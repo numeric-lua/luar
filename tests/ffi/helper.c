@@ -1706,3 +1706,8 @@ int helper_call_cb_j507 (void) {
   o.s.b = 2;
   return helper_cb_j507(o);
 }
+
+struct J508P { char a; int b __attribute__((aligned(8))); } __attribute__((packed));
+int helper_j508_size (void) { return (int)sizeof(struct J508P); }
+int helper_j508_off (void) { return (int)offsetof(struct J508P, b); }
+int helper_j508_align (void) { return (int)_Alignof(struct J508P); }

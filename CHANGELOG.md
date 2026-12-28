@@ -8,6 +8,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- `__attribute__((packed))` structs now honor explicit field `aligned()`
+  overrides like GCC (while `#pragma pack` still caps them), fixing layout
+  size/offset mismatches such as `{ char a; int b aligned(8); } packed`
+  (now 16 bytes with `b` at offset 8). Such by-value packed shapes are
+  rejected with clear call/callback shape errors.
+
 - Layout errors for packed structs with `aligned` overrides now suggest
   passing them by pointer instead of falsely claiming packed floating
   members, for both field-offset and size mismatches.
@@ -55,6 +61,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/508_j4_ffi_packed_attr_field_align.lua` covers packed attribute
+  plus field aligned layout, access and clear by-value rejections.
 
 - `tests/jit/507_j4_ffi_packed_nested_natural_c.lua` covers packed outer
   structs with nested natural struct fields through C and callbacks.

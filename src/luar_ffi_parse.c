@@ -1336,6 +1336,7 @@ static void parse_struct_attrs (Parser *P, CType *ct) {
       if (tok_is_ident(P, "packed")) {
         lex_next(P);
         ct->pack = 1;
+        ct->pack_from_attr = 1;
       }
       else if (tok_is_ident(P, "aligned")) {
         int64_t v;
@@ -1422,8 +1423,10 @@ static CType *parse_struct_or_union (Parser *P, int is_union) {
     if (ct == NULL)
       ct = ffi_type_new_struct(P->L, P->S, is_union,
                                tag[0] != '\0' ? tag : NULL);
-    if (attrs.pack != 0 && ct->pack == 0)
+    if (attrs.pack != 0 && ct->pack == 0) {
       ct->pack = attrs.pack;
+      ct->pack_from_attr = attrs.pack_from_attr;
+    }
     if (attrs.align_override > ct->align_override)
       ct->align_override = attrs.align_override;
     if (tag[0] != '\0')
