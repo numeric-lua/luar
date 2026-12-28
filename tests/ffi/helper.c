@@ -1565,3 +1565,13 @@ int helper_call_cb_j489 (void) {
   struct J489P8 p = { 40, 2 };
   return helper_cb_j489(5, p);
 }
+
+struct J490P16 { long long a; long long b; } __attribute__((packed));
+static struct J490P16 (*helper_cb_j490) (void);
+void helper_set_cb_j490 (struct J490P16 (*cb) (void)) {
+  helper_cb_j490 = cb;
+}
+long long helper_call_cb_j490 (void) {
+  struct J490P16 p = helper_cb_j490();
+  return p.a + p.b;
+}

@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Calls returning natural-layout packed integer structs (including direct
+  callback calls) now use the generic libffi call path instead of the
+  sret-only packed thunk, which returned zeroed aggregates for register-
+  returned structs such as 16-byte `{ long long, long long }`.
+
 - Packed integer callbacks whose layout matches natural alignment now use
   the generic libffi closure path, fixing register-passed packed arguments
   (such as a 16-byte `{ long long, long long }` struct) invoked from C.
@@ -26,6 +31,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/490_j4_ffi_packed_natural_return_callback.lua` covers natural
+  packed struct returns through direct and C callback calls, `cb:set` and
+  NUL errors.
 
 - `tests/jit/489_j4_ffi_packed_natural_mixed_callback.lua` covers natural
   packed plus scalar callbacks through libffi, active set and NUL errors.

@@ -2161,21 +2161,33 @@ static int ffi_callback_has_packed_arg (CType *ft) {
 }
 
 #if defined(__x86_64__)
-/* LUAR: detect packed aggregates in a signature that has no thunk. */
-static int ffi_signature_has_packed_aggregate (CType *ft) {
+static int packed_struct_is_natural (CType *ct);
+
+/* LUAR: classify packed aggregates in a signature as natural-layout
+** (handled by libffi) or thunk-only/unsupported. */
+static int ffi_signature_has_packed_kind (CType *ft, int natural) {
   int i;
   if ((ft->ret->kind == CT_STRUCT || ft->ret->kind == CT_UNION) &&
       ft->ret->pack == 1 && ft->ret->align_override == 0 &&
-      packed_int_type(ft->ret))
+      packed_int_type(ft->ret) &&
+      packed_struct_is_natural(ft->ret) == natural)
     return 1;
   for (i = 0; i < (int)ft->nargs; i++) {
     CType *at = ft->args[i];
     if ((at->kind == CT_STRUCT || at->kind == CT_UNION) &&
         at->pack == 1 && at->align_override == 0 &&
-        packed_int_type(at))
+        packed_int_type(at) && packed_struct_is_natural(at) == natural)
       return 1;
   }
   return 0;
+}
+
+static int ffi_signature_has_natural_packed (CType *ft) {
+  return ffi_signature_has_packed_kind(ft, 1);
+}
+
+static int ffi_signature_has_unsupported_packed (CType *ft) {
+  return ffi_signature_has_packed_kind(ft, 0);
 }
 #endif
 
@@ -2245,6 +2257,8 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
     return ffi_callback_call_direct(L, S, fn, ft, argstart);
 
 #if defined(__x86_64__)
+  if (ffi_signature_has_natural_packed(ft))
+    goto generic_packed_call;
   if (!ft->vararg && nargs >= 1 &&
       ft->ret->kind == CT_STRUCT && ft->ret->pack == 1 &&
       ft->ret->align_override == 0 && ft->ret->size > 0 &&
@@ -2306,7 +2320,8 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
   }
 #endif
 #if defined(__x86_64__)
-  if (ffi_signature_has_packed_aggregate(ft))
+generic_packed_call:
+  if (ffi_signature_has_unsupported_packed(ft))
     return luaL_error(L, "ffi: packed aggregate call shape is not supported");
 #endif
 
