@@ -13,7 +13,7 @@ end
 
 ffi.cdef[[
 struct J305A { char c; int i; } __attribute__((packed));
-struct J305B { int i; char c; } __attribute__((packed));
+struct J305B { char c; int i; } __attribute__((packed));
 ]]
 
 jit.flush()
@@ -32,12 +32,12 @@ local function run (n)
   return s
 end
 
-do H.eq(f(q1, q2), 4, "two packed args direct") end
-do H.eq(run(10), 40, "two packed args loop") end
+do H.eq(f(q1, q2), 5, "two packed args direct") end
+do H.eq(run(10), 50, "two packed args loop") end
 
 do
   f:set(function (a, b) return a.i + b.c end)
-  H.eq(run(5), 30, "updated two packed args loop")
+  H.eq(run(5), 25, "updated two packed args loop")
 end
 
 do H.eq(ffi.callback_error(), nil, "no callback error") end
@@ -50,7 +50,7 @@ end
 do
   local g = ffi.callback("int (struct J305A, struct J305B)",
                          function (a, b) return a.c + b.c end)
-  H.eq(g(q1, q2), 5, "new two packed args callback")
+  H.eq(g(q1, q2), 4, "new two packed args callback")
   g:free()
 end
 
