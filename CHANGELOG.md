@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs whose fields stay naturally aligned but whose total size
+  is smaller than the natural layout (for example `{ long long a; char b; }`
+  packed, 9 bytes) are now rejected with clear packed call/callback shape
+  errors instead of being mislaid by the stack-only packed thunks.
+
 - Calls returning natural-layout packed integer structs (including direct
   callback calls) now use the generic libffi call path instead of the
   sret-only packed thunk, which returned zeroed aggregates for register-
@@ -31,6 +36,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/493_j4_ffi_packed_register_truncated.lua` covers clear
+  rejections for aligned but size-truncated packed structs and recovery.
 
 - `tests/jit/492_j4_ffi_packed_natural_sixteen_calls.lua` covers 16-byte
   natural packed call arguments, returns and coroutine calls.

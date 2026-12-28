@@ -2161,6 +2161,7 @@ static int ffi_callback_has_packed_arg (CType *ft) {
 }
 
 #if defined(__x86_64__)
+static int packed_struct_fields_natural (CType *ct);
 static int packed_struct_is_natural (CType *ct);
 
 /* LUAR: classify packed aggregates in a signature as natural-layout
@@ -2182,8 +2183,20 @@ static int ffi_signature_has_packed_kind (CType *ft, int natural) {
   return 0;
 }
 
-static int ffi_signature_has_natural_packed (CType *ft) {
-  return ffi_signature_has_packed_kind(ft, 1);
+static int ffi_signature_has_register_packed (CType *ft) {
+  int i;
+  if ((ft->ret->kind == CT_STRUCT || ft->ret->kind == CT_UNION) &&
+      ft->ret->pack == 1 && ft->ret->align_override == 0 &&
+      packed_int_type(ft->ret) && packed_struct_fields_natural(ft->ret))
+    return 1;
+  for (i = 0; i < (int)ft->nargs; i++) {
+    CType *at = ft->args[i];
+    if ((at->kind == CT_STRUCT || at->kind == CT_UNION) &&
+        at->pack == 1 && at->align_override == 0 &&
+        packed_int_type(at) && packed_struct_fields_natural(at))
+      return 1;
+  }
+  return 0;
 }
 
 static int ffi_signature_has_unsupported_packed (CType *ft) {
@@ -2257,7 +2270,7 @@ static int ffi_call_cdata_impl (lua_State *L, FFIState *S, CData *fn,
     return ffi_callback_call_direct(L, S, fn, ft, argstart);
 
 #if defined(__x86_64__)
-  if (ffi_signature_has_natural_packed(ft))
+  if (ffi_signature_has_register_packed(ft))
     goto generic_packed_call;
   if (!ft->vararg && nargs >= 1 &&
       ft->ret->kind == CT_STRUCT && ft->ret->pack == 1 &&
@@ -2732,10 +2745,10 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   return 1;
 }
 
-/* LUAR: true when a packed struct's fields and size match the natural
-** layout libffi can represent.  Such shapes are passed in registers, not
-** via the stack-argument layout assumed by the custom packed thunks. */
-static int packed_struct_is_natural (CType *ct) {
+/* LUAR: classify packed structs whose fields stay naturally aligned.
+** Those are passed in registers; only the exact natural-size form can be
+** represented by libffi, while truncated-size forms must be rejected. */
+static int packed_struct_natural_layout (CType *ct, int check_size) {
   size_t off = 0, maxalign = 1;
   uint16_t i;
   if (ct->kind != CT_STRUCT || ct->pack != 1 || ct->align_override != 0)
@@ -2757,8 +2770,18 @@ static int packed_struct_is_natural (CType *ct) {
       maxalign = al;
     off += sz;
   }
+  if (!check_size)
+    return 1;
   off = (off + maxalign - 1) / maxalign * maxalign;
   return off == ct->size;
+}
+
+static int packed_struct_fields_natural (CType *ct) {
+  return packed_struct_natural_layout(ct, 0);
+}
+
+static int packed_struct_is_natural (CType *ct) {
+  return packed_struct_natural_layout(ct, 1);
 }
 
 
@@ -2772,7 +2795,7 @@ static int packed_callback_mixed_candidate (CType *ft) {
     if (at->kind == CT_STRUCT && at->pack == 1 &&
         at->align_override == 0 && at->size > 0 && at->size <= 8 &&
         packed_int_type(at)) {
-      if (packed_struct_is_natural(at))
+      if (packed_struct_fields_natural(at))
         return 0;
       packed++;
     }
@@ -2787,7 +2810,7 @@ static int packed_callback_mixed_candidate (CType *ft) {
     return 0;
   if (rt->kind == CT_STRUCT && rt->pack == 1 && rt->align_override == 0 &&
       rt->size > 0 && rt->size <= 16 && packed_int_type(rt)) {
-    if (packed_struct_is_natural(rt))
+    if (packed_struct_fields_natural(rt))
       return 0;
     /* LUAR: the mixed trampoline has no register shuffle for a packed
     ** return with more than one packed argument; accepting those shapes
@@ -3150,13 +3173,13 @@ static int packed_callback_candidate (CType *ft) {
     CType *at = ft->args[i];
     if (at->kind != CT_STRUCT || at->pack != 1 ||
         at->align_override != 0 || at->size == 0 || at->size > 16 ||
-        !packed_int_type(at) || packed_struct_is_natural(at))
+        !packed_int_type(at) || packed_struct_fields_natural(at))
       return 0;
   }
   rt_ok = (rt->kind == CT_STRUCT && rt->pack == 1 &&
            rt->align_override == 0 && rt->size > 0 && rt->size <= 16 &&
            packed_int_type(rt));
-  if (rt_ok && packed_struct_is_natural(rt))
+  if (rt_ok && packed_struct_fields_natural(rt))
     return 0;
   if (rt_ok)
     return 1;
