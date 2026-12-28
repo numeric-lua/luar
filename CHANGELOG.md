@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Layout errors for packed structs with `aligned` overrides now suggest
+  passing them by pointer instead of falsely claiming packed floating
+  members, for both field-offset and size mismatches.
+
 - Packed structs containing a nested packed struct with non-natural field
   offsets (for example `{ struct { char c; int i; } packed s; } packed`)
   now classify as memory-class packed shapes and use the custom thunks
@@ -51,6 +55,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/501_j4_ffi_packed_aligned_diagnostic.lua` covers packed+aligned
+  layout diagnostics for callbacks, casts and calls.
 
 - `tests/jit/499_j4_ffi_packed_nested_layout_c.lua` covers nested packed
   struct arguments and callbacks through C, NUL errors and recovery.
