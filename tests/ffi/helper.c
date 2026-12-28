@@ -1657,3 +1657,16 @@ int helper_call_cb_j502 (void) {
   struct J502O o = helper_cb_j502(i);
   return (int)o.a.c + o.a.i + (int)o.b.c + o.b.i;
 }
+
+struct J503A { int a[2]; } __attribute__((packed));
+int helper_j503_sum (struct J503A p) {
+  return p.a[0] + p.a[1];
+}
+static int (*helper_cb_j503) (struct J503A);
+void helper_set_cb_j503 (int (*cb) (struct J503A)) {
+  helper_cb_j503 = cb;
+}
+int helper_call_cb_j503 (void) {
+  struct J503A p = { { 1, 2 } };
+  return helper_cb_j503(p);
+}
