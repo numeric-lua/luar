@@ -1587,3 +1587,15 @@ struct J491P8 helper_j491_make (int k) {
   struct J491P8 p = { k + 1, k + 2 };
   return p;
 }
+
+struct J492P16 { long long a; long long b; } __attribute__((packed));
+long long helper_j492_call (int k, struct J492P16 p) {
+  return k + p.a + p.b;
+}
+long long helper_j492_two (int k, struct J492P16 p, struct J492P16 q) {
+  return k + p.a + p.b + q.a + q.b;
+}
+struct J492P16 helper_j492_make (int k) {
+  struct J492P16 p = { k + 1, k + 2 };
+  return p;
+}

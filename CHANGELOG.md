@@ -32,6 +32,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/492_j4_ffi_packed_natural_sixteen_calls.lua` covers 16-byte
+  natural packed call arguments, returns and coroutine calls.
+
 - `tests/jit/491_j4_ffi_packed_natural_call_shapes.lua` covers natural packed
   call arguments, returns, coroutines and mixed scalar shapes.
 
