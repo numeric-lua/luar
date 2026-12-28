@@ -56,6 +56,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/507_j4_ffi_packed_nested_natural_c.lua` covers packed outer
+  structs with nested natural struct fields through C and callbacks.
+
 - `tests/jit/506_j4_ffi_packed_natural_return_two_scalars.lua` covers natural
   packed struct returns with two scalar arguments, coroutines and tombstones.
 

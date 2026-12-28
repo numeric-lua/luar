@@ -1690,3 +1690,19 @@ long long helper_call_cb_j506 (void) {
   struct J506P16 p = helper_cb_j506(5, 7);
   return p.a + p.b;
 }
+
+struct J507I { int a; int b; };
+struct J507O { struct J507I s; } __attribute__((packed));
+int helper_j507_sum (struct J507O o) {
+  return o.s.a + o.s.b;
+}
+static int (*helper_cb_j507) (struct J507O);
+void helper_set_cb_j507 (int (*cb) (struct J507O)) {
+  helper_cb_j507 = cb;
+}
+int helper_call_cb_j507 (void) {
+  struct J507O o;
+  o.s.a = 1;
+  o.s.b = 2;
+  return helper_cb_j507(o);
+}
