@@ -56,6 +56,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/504_j4_ffi_packed_array_truncated.lua` covers truncated packed
+  structs with array fields and clear rejection shapes.
+
 - `tests/jit/503_j4_ffi_packed_array_field_c.lua` covers packed structs with
   array fields in C calls and callbacks, NUL errors and tombstones.
 
