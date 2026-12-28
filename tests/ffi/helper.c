@@ -1545,3 +1545,13 @@ double helper_call_cb_j481 (void) {
   union J481U u = helper_cb_j481();
   return u.d;
 }
+
+struct J487P16 { long long a; long long b; } __attribute__((packed));
+static long long (*helper_cb_j487) (struct J487P16);
+void helper_set_cb_j487 (long long (*cb) (struct J487P16)) {
+  helper_cb_j487 = cb;
+}
+long long helper_call_cb_j487 (void) {
+  struct J487P16 p = { 40, 2 };
+  return helper_cb_j487(p);
+}

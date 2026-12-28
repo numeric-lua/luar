@@ -2717,6 +2717,36 @@ static int ffi_callback_call_direct (lua_State *L, FFIState *S, CData *fn,
   return 1;
 }
 
+/* LUAR: true when a packed struct's fields and size match the natural
+** layout libffi can represent.  Such shapes are passed in registers, not
+** via the stack-argument layout assumed by the custom packed thunks. */
+static int packed_struct_is_natural (CType *ct) {
+  size_t off = 0, maxalign = 1;
+  uint16_t i;
+  if (ct->kind != CT_STRUCT || ct->pack != 1 || ct->align_override != 0)
+    return 0;
+  for (i = 0; i < ct->nfields; i++) {
+    CType *ft = ct->fields[i].type;
+    size_t al, sz;
+    if (ct->fields[i].zero_width)
+      continue;
+    if (ct->fields[i].bitwidth != 0 || ft == NULL ||
+        ft->size == FFI_SIZE_UNKNOWN)
+      return 0;
+    al = ft->align != 0 ? ft->align : 1;
+    sz = ft->size;
+    off = (off + al - 1) / al * al;
+    if (ct->fields[i].offset != off)
+      return 0;
+    if (al > maxalign)
+      maxalign = al;
+    off += sz;
+  }
+  off = (off + maxalign - 1) / maxalign * maxalign;
+  return off == ct->size;
+}
+
+
 static int packed_callback_mixed_candidate (CType *ft) {
   CType *rt = ft->ret;
   int i, scalars = 0, packed = 0;
@@ -2726,8 +2756,11 @@ static int packed_callback_mixed_candidate (CType *ft) {
     CType *at = ft->args[i];
     if (at->kind == CT_STRUCT && at->pack == 1 &&
         at->align_override == 0 && at->size > 0 && at->size <= 8 &&
-        packed_int_type(at))
+        packed_int_type(at)) {
+      if (packed_struct_is_natural(at))
+        return 0;
       packed++;
+    }
     else if (((at->kind == CT_INT || at->kind == CT_BOOL ||
                at->kind == CT_ENUM) && at->size > 0 && at->size <= 8) ||
              ((at->kind == CT_FLOAT) && (at->size == 4 || at->size == 8)))
@@ -2739,6 +2772,8 @@ static int packed_callback_mixed_candidate (CType *ft) {
     return 0;
   if (rt->kind == CT_STRUCT && rt->pack == 1 && rt->align_override == 0 &&
       rt->size > 0 && rt->size <= 16 && packed_int_type(rt)) {
+    if (packed_struct_is_natural(rt))
+      return 0;
     /* LUAR: the mixed trampoline has no register shuffle for a packed
     ** return with more than one packed argument; accepting those shapes
     ** silently returned zeroed aggregates.  The all-packed trampoline
@@ -3100,12 +3135,14 @@ static int packed_callback_candidate (CType *ft) {
     CType *at = ft->args[i];
     if (at->kind != CT_STRUCT || at->pack != 1 ||
         at->align_override != 0 || at->size == 0 || at->size > 16 ||
-        !packed_int_type(at))
+        !packed_int_type(at) || packed_struct_is_natural(at))
       return 0;
   }
   rt_ok = (rt->kind == CT_STRUCT && rt->pack == 1 &&
            rt->align_override == 0 && rt->size > 0 && rt->size <= 16 &&
            packed_int_type(rt));
+  if (rt_ok && packed_struct_is_natural(rt))
+    return 0;
   if (rt_ok)
     return 1;
   switch (rt->kind) {
@@ -3328,6 +3365,25 @@ static int ffi_callback_new_packed (lua_State *L, FFIState *S, CType *ct,
 }
 
 
+#if defined(__x86_64__)
+static int ffi_has_unsupported_packed_callback (CType *ft) {
+  int i;
+  if ((ft->ret->kind == CT_STRUCT || ft->ret->kind == CT_UNION) &&
+      ft->ret->pack == 1 && ft->ret->align_override == 0 &&
+      packed_int_type(ft->ret) && !packed_struct_is_natural(ft->ret))
+    return 1;
+  for (i = 0; i < (int)ft->nargs; i++) {
+    CType *at = ft->args[i];
+    if ((at->kind == CT_STRUCT || at->kind == CT_UNION) &&
+        at->pack == 1 && at->align_override == 0 &&
+        packed_int_type(at) && !packed_struct_is_natural(at))
+      return 1;
+  }
+  return 0;
+}
+#endif
+
+
 int ffi_callback_new (lua_State *L, FFIState *S, CType *ct, int funcidx) {
   CType *ft = ct;
   FCallback *cb;
@@ -3350,7 +3406,7 @@ int ffi_callback_new (lua_State *L, FFIState *S, CType *ct, int funcidx) {
     return ffi_callback_new_packed(L, S, ct, ft, funcidx);
   /* LUAR: give unsupported packed callback shapes a clear error instead of
   ** a misleading libffi layout diagnostic. */
-  if (ffi_signature_has_packed_aggregate(ft))
+  if (ffi_has_unsupported_packed_callback(ft))
     return luaL_error(L, "ffi.callback: packed aggregate callback shape is not supported");
 #else
   /* The packed trampolines emit x86-64 machine code; other hosts use the

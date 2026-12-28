@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed integer callbacks whose layout matches natural alignment now use
+  the generic libffi closure path, fixing register-passed packed arguments
+  (such as a 16-byte `{ long long, long long }` struct) invoked from C.
+
 - `ffi.callback_error()` now preserves embedded NUL bytes in error strings
   raised by callbacks, for direct, packed and C-invoked paths.
 
@@ -22,6 +26,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 
 ### Tests
+
+- `tests/jit/487_j4_ffi_packed_sixteen_byte_boundary.lua` covers the
+  16-byte natural-aligned packed callback boundary and 17-byte rejection.
 
 - `tests/jit/486_j4_ffi_pragma_pack_callback.lua` covers `#pragma pack`
   callback support and clear errors for unsupported packed shapes.
