@@ -42,6 +42,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/495_j4_ffi_packed_bitfield_more_shapes.lua` covers packed
+  bitfield return callback/cast/call and union argument rejections.
+
 - `tests/jit/494_j4_ffi_packed_bitfield_shapes.lua` covers clear rejections
   for packed bitfield callbacks/casts/calls and layout preservation.
 
