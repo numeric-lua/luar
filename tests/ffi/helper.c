@@ -1645,3 +1645,15 @@ int helper_call_cb_j499 (void) {
   o.s.i = 2;
   return helper_cb_j499(o);
 }
+
+struct J502I { char c; int i; } __attribute__((packed));
+struct J502O { struct J502I a; struct J502I b; } __attribute__((packed));
+static struct J502O (*helper_cb_j502) (struct J502I);
+void helper_set_cb_j502 (struct J502O (*cb) (struct J502I)) {
+  helper_cb_j502 = cb;
+}
+int helper_call_cb_j502 (void) {
+  struct J502I i = { 1, 2 };
+  struct J502O o = helper_cb_j502(i);
+  return (int)o.a.c + o.a.i + (int)o.b.c + o.b.i;
+}

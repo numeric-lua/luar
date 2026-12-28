@@ -56,6 +56,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/502_j4_ffi_packed_nested_return_c.lua` covers nested packed
+  struct callback returns direct and through C, NUL errors and tombstones.
+
 - `tests/jit/501_j4_ffi_packed_aligned_diagnostic.lua` covers packed+aligned
   layout diagnostics for callbacks, casts and calls.
 
