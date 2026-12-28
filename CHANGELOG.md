@@ -56,6 +56,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/505_j4_ffi_packed_natural_return_scalar_arg.lua` covers natural
+  packed struct returns with scalar callback arguments through libffi.
+
 - `tests/jit/504_j4_ffi_packed_array_truncated.lua` covers truncated packed
   structs with array fields and clear rejection shapes.
 
