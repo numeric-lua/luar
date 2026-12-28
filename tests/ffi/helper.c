@@ -1619,3 +1619,13 @@ int helper_call_cb_j497 (void) {
   p.b = 2;
   return helper_cb_j497(p);
 }
+
+union J498U { double d; char c; } __attribute__((packed));
+double helper_j498_sum (union J498U u) {
+  return u.d;
+}
+union J498U helper_j498_make (double d) {
+  union J498U u;
+  u.d = d;
+  return u;
+}

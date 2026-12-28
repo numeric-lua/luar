@@ -47,6 +47,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/498_j4_ffi_packed_union_float_calls.lua` covers packed floating
+  union arguments, returns and coroutine calls through C.
+
 - `tests/jit/497_j4_ffi_packed_zero_width_shapes.lua` covers packed
   zero-width bitfield layout and clear call/callback rejections.
 
