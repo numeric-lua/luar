@@ -42,6 +42,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/496_j4_ffi_pragma_pack_reject_shapes.lua` covers `#pragma pack`
+  rejections for size-truncated and bitfield packed aggregates.
+
 - `tests/jit/495_j4_ffi_packed_bitfield_more_shapes.lua` covers packed
   bitfield return callback/cast/call and union argument rejections.
 

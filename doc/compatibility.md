@@ -163,7 +163,9 @@ LuaJIT accepts some of those shapes, so pass them by pointer.  On x86-64,
 packed call shapes outside the thunk matrix are rejected with
 `ffi: packed aggregate call shape is not supported`, and `ffi.callback`
 shapes outside it are rejected with
-`ffi.callback: packed aggregate callback shape is not supported`.  `ffi.callback` itself is implemented, including
+`ffi.callback: packed aggregate callback shape is not supported`.  This
+includes aligned packed structs whose size is truncated below the natural
+layout and packed bitfield aggregates.  `ffi.callback` itself is implemented, including
 struct-by-value arguments and returns.
 
 ### 3.4 Other LuaJIT libraries
