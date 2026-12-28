@@ -1575,3 +1575,15 @@ long long helper_call_cb_j490 (void) {
   struct J490P16 p = helper_cb_j490();
   return p.a + p.b;
 }
+
+struct J491P8 { int a; int b; } __attribute__((packed));
+int helper_j491_call (int k, struct J491P8 p) {
+  return k + p.a + p.b;
+}
+int helper_j491_two (int k, struct J491P8 p, struct J491P8 q) {
+  return k + p.a + p.b + q.a + q.b;
+}
+struct J491P8 helper_j491_make (int k) {
+  struct J491P8 p = { k + 1, k + 2 };
+  return p;
+}

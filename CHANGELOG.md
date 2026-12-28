@@ -32,6 +32,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/491_j4_ffi_packed_natural_call_shapes.lua` covers natural packed
+  call arguments, returns, coroutines and mixed scalar shapes.
+
 - `tests/jit/490_j4_ffi_packed_natural_return_callback.lua` covers natural
   packed struct returns through direct and C callback calls, `cb:set` and
   NUL errors.
