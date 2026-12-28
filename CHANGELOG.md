@@ -23,6 +23,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/485_j4_ffi_packed_union_int_shapes.lua` covers packed integer
+  union argument and return shape rejections with recovery.
+
 - `tests/jit/484_j4_ffi_packed_union_float_coroutine.lua` covers packed
   floating union callbacks in coroutines, NUL errors and recovery.
 
