@@ -8,6 +8,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs whose explicit field alignment is capped by an active
+  `#pragma pack` now use the appropriate libffi or thunk path instead of
+  being rejected by value (for example `#pragma pack(4)` with `packed` and
+  `int b aligned(8)` uses libffi; `#pragma pack(2)` uses the stack thunk).
+
 - Packed structs defined under an active `#pragma pack` now cap explicit
   field `aligned()` overrides by the pragma value (for example
   `#pragma pack(2)` with `__attribute__((packed))` yields a 2-byte aligned
@@ -20,6 +25,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   through to a libffi layout diagnostic.
 
 ### Tests
+
+- `tests/jit/522_j4_ffi_pragma4_packed_field_align_natural.lua` covers
+  `#pragma pack(4)` capping a packed field alignment to natural layout.
 
 - `tests/jit/521_j4_ffi_pragma_packed_attr_field_align.lua` covers combined
   `#pragma pack` and `__attribute__((packed))` field alignment layouts.

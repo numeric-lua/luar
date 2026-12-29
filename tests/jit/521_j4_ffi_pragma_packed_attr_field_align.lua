@@ -28,6 +28,9 @@ int helper_j521_a_align (void);
 int helper_j521_a_sum (struct J521A);
 void helper_set_cb_j521 (int (*)(struct J521A));
 int helper_call_cb_j521 (void);
+int helper_j521_p_sum (struct J521P);
+void helper_set_cb_j521p (int (*)(struct J521P));
+int helper_call_cb_j521p (void);
 int abs (int);
 ]]
 
@@ -64,25 +67,26 @@ do
 end
 
 do
-  local ok, err = pcall(ffi.callback, "int (struct J521P)",
-                        function () return 1 end)
-  H.eq(ok, false, "P callback rejected")
-  H.check(tostring(err):find("packed aggregate callback shape is not supported",
-                             1, true) ~= nil,
-          "P clear callback error")
-  local ok2, err2 = pcall(ffi.cast, "int (*)(struct J521P)",
-                          function () return 1 end)
-  H.eq(ok2, false, "P cast rejected")
-  H.check(tostring(err2):find("packed aggregate callback shape is not supported",
-                              1, true) ~= nil,
-          "P clear cast error")
-  local fn = ffi.cast("int (*)(struct J521P)", ffi.C.abs)
   local p = ffi.new("struct J521P")
-  local ok3, err3 = pcall(function () return fn(p) end)
-  H.eq(ok3, false, "P call rejected")
-  H.check(tostring(err3):find("packed aggregate call shape is not supported",
-                              1, true) ~= nil,
-          "P clear call error")
+  p.a = 1; p.b = 2; p.c = 3
+  H.eq(lib.helper_j521_p_sum(p), 6, "P C call")
+  local fp = ffi.callback("int (struct J521P)", function (x)
+    return x.a + x.b + x.c
+  end)
+  H.eq(fp(p), 6, "P direct callback")
+  lib.helper_set_cb_j521p(fp)
+  H.eq(lib.helper_call_cb_j521p(), 6, "P C callback")
+  local msg = "p21p\0e"
+  fp:set(function () error(msg, 0) end)
+  H.eq(lib.helper_call_cb_j521p(), 0, "P error zeroes")
+  local e = ffi.callback_error()
+  H.eq(#e, 6, "P NUL length")
+  H.eq(e, msg, "P NUL kept")
+  fp:set(function (x) return x.a + x.b + x.c end)
+  H.eq(lib.helper_call_cb_j521p(), 6, "P recovered")
+  fp:free()
+  H.raises(function () return fp(p) end, "already freed")
+  H.eq(lib.helper_call_cb_j521p(), 0, "P tombstone")
 end
 
 do
