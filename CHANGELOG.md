@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/515_j4_ffi_packed_field_align_smaller_c.lua` covers packed fields
+  with smaller-than-natural alignment through C calls and callbacks.
+
 - `tests/jit/514_j4_ffi_packed_attr_syntax_forms.lua` covers packed attribute
   syntax forms with field aligned layout, access and rejections.
 

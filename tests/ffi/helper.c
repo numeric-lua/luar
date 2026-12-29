@@ -1758,3 +1758,22 @@ int helper_j514_off (void) {
   return (int)(offsetof(struct J514A, b) + offsetof(struct J514B, b) +
                offsetof(J514C, b));
 }
+
+struct J515P { char a; int b __attribute__((aligned(2))); char c; } __attribute__((packed));
+int helper_j515_size (void) { return (int)sizeof(struct J515P); }
+int helper_j515_off (void) { return (int)offsetof(struct J515P, b); }
+int helper_j515_align (void) { return (int)_Alignof(struct J515P); }
+int helper_j515_sum (struct J515P p) {
+  return (int)p.a + p.b + (int)p.c;
+}
+static int (*helper_cb_j515) (struct J515P);
+void helper_set_cb_j515 (int (*cb) (struct J515P)) {
+  helper_cb_j515 = cb;
+}
+int helper_call_cb_j515 (void) {
+  struct J515P p;
+  p.a = 1;
+  p.b = 2;
+  p.c = 3;
+  return helper_cb_j515(p);
+}
