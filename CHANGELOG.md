@@ -6,7 +6,17 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Fixed
+
+- Packed structs containing a nested packed struct with unsupported field
+  alignment (for example a nested `{ char a; int b aligned(8); } packed`)
+  now report clear packed callback/call shape errors instead of falling
+  through to a libffi layout diagnostic.
+
 ### Tests
+
+- `tests/jit/512_j4_ffi_packed_nested_field_align_reject.lua` covers nested
+  unsupported packed field alignment layout, access and clear rejections.
 
 - `tests/jit/510_j4_ffi_packed_field_align_natural_c.lua` covers packed field
   alignment matching natural layout through libffi and C callbacks.

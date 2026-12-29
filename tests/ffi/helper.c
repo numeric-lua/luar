@@ -1735,3 +1735,8 @@ int helper_call_cb_j510 (void) {
   p.c = 3;
   return helper_cb_j510(p);
 }
+
+struct J512O { struct J508P nested; } __attribute__((packed));
+int helper_j512_size (void) { return (int)sizeof(struct J512O); }
+int helper_j512_align (void) { return (int)_Alignof(struct J512O); }
+int helper_j512_off (void) { return (int)offsetof(struct J512O, nested); }

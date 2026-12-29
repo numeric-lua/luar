@@ -2775,9 +2775,12 @@ static int packed_struct_natural_layout (CType *ct, int check_size) {
         ct->fields[i].align > ft->align)
       return check_size ? 0 : 1;
     if ((ft->kind == CT_STRUCT || ft->kind == CT_UNION) &&
-        ft->pack == 1 && ft->align_override == 0 &&
-        !packed_struct_fields_natural(ft))
-      return 0;
+        ft->pack == 1 && ft->align_override == 0) {
+      if (!packed_struct_fields_natural(ft))
+        return 0;
+      if (!packed_struct_is_natural(ft))
+        return check_size ? 0 : 1;
+    }
     al = ft->align != 0 ? ft->align : 1;
     sz = ft->size;
     off = (off + al - 1) / al * al;
