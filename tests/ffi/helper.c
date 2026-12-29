@@ -1911,3 +1911,10 @@ int helper_call_cb_j521p (void) {
   p.c = 3;
   return helper_cb_j521p(p);
 }
+
+#pragma pack(push, 4)
+union J523U { char c; int i __attribute__((aligned(8))); } __attribute__((packed));
+#pragma pack(pop)
+int helper_j523_size (void) { return (int)sizeof(union J523U); }
+int helper_j523_off (void) { return (int)offsetof(union J523U, i); }
+int helper_j523_align (void) { return (int)_Alignof(union J523U); }

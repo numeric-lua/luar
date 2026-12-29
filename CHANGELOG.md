@@ -26,6 +26,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/523_j4_ffi_pragma4_packed_union_align.lua` covers combined
+  `#pragma pack(4)` and packed union field alignment layout.
+
 - `tests/jit/522_j4_ffi_pragma4_packed_field_align_natural.lua` covers
   `#pragma pack(4)` capping a packed field alignment to natural layout.
 

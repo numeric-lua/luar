@@ -165,7 +165,11 @@ packed call shapes outside the thunk matrix are rejected with
 shapes outside it are rejected with
 `ffi.callback: packed aggregate callback shape is not supported`.  This
 includes aligned packed structs whose size is truncated below the natural
-layout and packed bitfield aggregates.  `ffi.callback` itself is implemented, including
+layout, packed bitfield aggregates (including zero-width bitfields), and
+packed structs whose explicit field `aligned()` exceeds the natural type
+alignment unless an active `#pragma pack` caps it.  `__attribute__((packed))`
+honors explicit field `aligned()` overrides while `#pragma pack` caps them,
+matching GCC layout.  `ffi.callback` itself is implemented, including
 struct-by-value arguments and returns.
 
 ### 3.4 Other LuaJIT libraries
