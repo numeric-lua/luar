@@ -26,6 +26,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/526_j4_ffi_pragma2_field_align_c.lua` covers `#pragma pack(2)`
+  capping an explicit field alignment and its pointer-hint rejections.
+
 - `tests/jit/525_j4_ffi_packed_union_field_align_natural.lua` covers packed
   unions with natural field alignment layout and clear rejections.
 

@@ -1929,3 +1929,14 @@ union J525U { char c; int i __attribute__((aligned(4))); } __attribute__((packed
 int helper_j525_size (void) { return (int)sizeof(union J525U); }
 int helper_j525_off (void) { return (int)offsetof(union J525U, i); }
 int helper_j525_align (void) { return (int)_Alignof(union J525U); }
+
+#pragma pack(push, 2)
+struct J526P { char a; int b __attribute__((aligned(8))); char c; };
+#pragma pack(pop)
+int helper_j526_size (void) { return (int)sizeof(struct J526P); }
+int helper_j526_off (void) { return (int)offsetof(struct J526P, b); }
+int helper_j526_offc (void) { return (int)offsetof(struct J526P, c); }
+int helper_j526_align (void) { return (int)_Alignof(struct J526P); }
+int helper_j526_sum (struct J526P p) {
+  return (int)p.a + p.b + (int)p.c;
+}
