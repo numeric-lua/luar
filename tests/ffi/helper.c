@@ -1740,3 +1740,10 @@ struct J512O { struct J508P nested; } __attribute__((packed));
 int helper_j512_size (void) { return (int)sizeof(struct J512O); }
 int helper_j512_align (void) { return (int)_Alignof(struct J512O); }
 int helper_j512_off (void) { return (int)offsetof(struct J512O, nested); }
+
+#pragma pack(push, 1)
+union J513U { char c; int i __attribute__((aligned(4))); };
+#pragma pack(pop)
+int helper_j513_size (void) { return (int)sizeof(union J513U); }
+int helper_j513_off (void) { return (int)offsetof(union J513U, i); }
+int helper_j513_align (void) { return (int)_Alignof(union J513U); }

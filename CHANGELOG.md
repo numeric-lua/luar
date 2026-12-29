@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/513_j4_ffi_pragma_pack_union_field_align.lua` covers
+  `#pragma pack` unions with field aligned layout and clear rejections.
+
 - `tests/jit/512_j4_ffi_packed_nested_field_align_reject.lua` covers nested
   unsupported packed field alignment layout, access and clear rejections.
 
