@@ -26,6 +26,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/524_j4_ffi_packed_aligned_field_align_c.lua` covers packed plus
+  aligned attributes combined with a field aligned override.
+
 - `tests/jit/523_j4_ffi_pragma4_packed_union_align.lua` covers combined
   `#pragma pack(4)` and packed union field alignment layout.
 
