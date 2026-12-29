@@ -8,12 +8,21 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Packed structs defined under an active `#pragma pack` now cap explicit
+  field `aligned()` overrides by the pragma value (for example
+  `#pragma pack(2)` with `__attribute__((packed))` yields a 2-byte aligned
+  layout with the field at offset 2), while a lone `__attribute__((packed))`
+  still honors the explicit field alignment.
+
 - Packed structs containing a nested packed struct with unsupported field
   alignment (for example a nested `{ char a; int b aligned(8); } packed`)
   now report clear packed callback/call shape errors instead of falling
   through to a libffi layout diagnostic.
 
 ### Tests
+
+- `tests/jit/521_j4_ffi_pragma_packed_attr_field_align.lua` covers combined
+  `#pragma pack` and `__attribute__((packed))` field alignment layouts.
 
 - `tests/jit/520_j4_ffi_pragma_pack_field_align_c.lua` covers `#pragma pack`
   capping field alignment through C calls and callbacks.

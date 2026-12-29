@@ -1495,8 +1495,11 @@ static CType *parse_struct_or_union (Parser *P, int is_union) {
         break;
       }
     }
-    if (P->S->pack_align != 0 && ct->pack == 0)
-      ct->pack = (uint8_t)P->S->pack_align;
+    if (P->S->pack_align != 0) {
+      ct->pack_pragma = (uint8_t)P->S->pack_align;
+      if (ct->pack == 0)
+        ct->pack = (uint8_t)P->S->pack_align;
+    }
     parse_struct_attrs(P, ct);
     ffi_type_finish_struct(P->S, ct);
     return ct;

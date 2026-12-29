@@ -1849,3 +1849,28 @@ int helper_call_cb_j520 (void) {
   p.c = 3;
   return helper_cb_j520(p);
 }
+
+#pragma pack(push, 2)
+struct J521P { char a; int b __attribute__((aligned(8))); char c; } __attribute__((packed));
+struct J521A { char a; int b; } __attribute__((packed));
+#pragma pack(pop)
+int helper_j521_p_size (void) { return (int)sizeof(struct J521P); }
+int helper_j521_p_off (void) { return (int)offsetof(struct J521P, b); }
+int helper_j521_p_offc (void) { return (int)offsetof(struct J521P, c); }
+int helper_j521_p_align (void) { return (int)_Alignof(struct J521P); }
+int helper_j521_a_size (void) { return (int)sizeof(struct J521A); }
+int helper_j521_a_off (void) { return (int)offsetof(struct J521A, b); }
+int helper_j521_a_align (void) { return (int)_Alignof(struct J521A); }
+int helper_j521_a_sum (struct J521A p) {
+  return (int)p.a + p.b;
+}
+static int (*helper_cb_j521) (struct J521A);
+void helper_set_cb_j521 (int (*cb) (struct J521A)) {
+  helper_cb_j521 = cb;
+}
+int helper_call_cb_j521 (void) {
+  struct J521A p;
+  p.a = 1;
+  p.b = 2;
+  return helper_cb_j521(p);
+}
