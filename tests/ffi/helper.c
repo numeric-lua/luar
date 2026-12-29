@@ -1805,3 +1805,18 @@ float helper_call_cb_j517 (void) {
   p.f = 2.5f;
   return helper_cb_j517(p);
 }
+
+struct J518M { int i; char pad[4]; double d; } __attribute__((packed));
+double helper_j518_sum (struct J518M p) {
+  return p.i + p.d;
+}
+static double (*helper_cb_j518) (struct J518M);
+void helper_set_cb_j518 (double (*cb) (struct J518M)) {
+  helper_cb_j518 = cb;
+}
+double helper_call_cb_j518 (void) {
+  struct J518M p;
+  p.i = 1;
+  p.d = 2.5;
+  return helper_cb_j518(p);
+}
