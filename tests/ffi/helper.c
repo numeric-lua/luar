@@ -1777,3 +1777,17 @@ int helper_call_cb_j515 (void) {
   p.c = 3;
   return helper_cb_j515(p);
 }
+
+struct J516D { double d; } __attribute__((packed));
+double helper_j516_sum (struct J516D p) {
+  return p.d;
+}
+static double (*helper_cb_j516) (struct J516D);
+void helper_set_cb_j516 (double (*cb) (struct J516D)) {
+  helper_cb_j516 = cb;
+}
+double helper_call_cb_j516 (void) {
+  struct J516D p;
+  p.d = 2.5;
+  return helper_cb_j516(p);
+}
