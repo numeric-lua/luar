@@ -1828,3 +1828,24 @@ int helper_j519_align (void) { return (int)_Alignof(struct J519M); }
 double helper_j519_sum (struct J519M p) {
   return p.i + p.d;
 }
+
+#pragma pack(push, 1)
+struct J520P { char a; int b __attribute__((aligned(4))); char c; };
+#pragma pack(pop)
+int helper_j520_size (void) { return (int)sizeof(struct J520P); }
+int helper_j520_off (void) { return (int)offsetof(struct J520P, b); }
+int helper_j520_align (void) { return (int)_Alignof(struct J520P); }
+int helper_j520_sum (struct J520P p) {
+  return (int)p.a + p.b + (int)p.c;
+}
+static int (*helper_cb_j520) (struct J520P);
+void helper_set_cb_j520 (int (*cb) (struct J520P)) {
+  helper_cb_j520 = cb;
+}
+int helper_call_cb_j520 (void) {
+  struct J520P p;
+  p.a = 1;
+  p.b = 2;
+  p.c = 3;
+  return helper_cb_j520(p);
+}

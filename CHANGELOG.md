@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/520_j4_ffi_pragma_pack_field_align_c.lua` covers `#pragma pack`
+  capping field alignment through C calls and callbacks.
+
 - `tests/jit/519_j4_ffi_packed_mixed_float_unaligned.lua` covers unaligned
   packed int/double struct layout and pointer-hint rejections.
 
