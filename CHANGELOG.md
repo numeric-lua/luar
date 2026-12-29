@@ -8,6 +8,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/510_j4_ffi_packed_field_align_natural_c.lua` covers packed field
+  alignment matching natural layout through libffi and C callbacks.
+
 - `tests/jit/509_j4_ffi_packed_attr_union_field_align.lua` covers packed
   union attribute plus field aligned layout, access and clear rejections.
 

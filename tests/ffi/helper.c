@@ -1716,3 +1716,22 @@ union J509U { char c; int i __attribute__((aligned(8))); } __attribute__((packed
 int helper_j509_size (void) { return (int)sizeof(union J509U); }
 int helper_j509_off (void) { return (int)offsetof(union J509U, i); }
 int helper_j509_align (void) { return (int)_Alignof(union J509U); }
+
+struct J510A { char a; int b __attribute__((aligned(4))); char c; } __attribute__((packed));
+int helper_j510_size (void) { return (int)sizeof(struct J510A); }
+int helper_j510_off (void) { return (int)offsetof(struct J510A, b); }
+int helper_j510_align (void) { return (int)_Alignof(struct J510A); }
+int helper_j510_sum (struct J510A p) {
+  return (int)p.a + p.b + (int)p.c;
+}
+static int (*helper_cb_j510) (struct J510A);
+void helper_set_cb_j510 (int (*cb) (struct J510A)) {
+  helper_cb_j510 = cb;
+}
+int helper_call_cb_j510 (void) {
+  struct J510A p;
+  p.a = 1;
+  p.b = 2;
+  p.c = 3;
+  return helper_cb_j510(p);
+}
