@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/514_j4_ffi_packed_attr_syntax_forms.lua` covers packed attribute
+  syntax forms with field aligned layout, access and rejections.
+
 - `tests/jit/513_j4_ffi_pragma_pack_union_field_align.lua` covers
   `#pragma pack` unions with field aligned layout and clear rejections.
 

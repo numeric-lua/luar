@@ -1747,3 +1747,14 @@ union J513U { char c; int i __attribute__((aligned(4))); };
 int helper_j513_size (void) { return (int)sizeof(union J513U); }
 int helper_j513_off (void) { return (int)offsetof(union J513U, i); }
 int helper_j513_align (void) { return (int)_Alignof(union J513U); }
+
+struct J514A { char a; int b __attribute__((aligned(8))); } __attribute__((packed));
+struct __attribute__((packed)) J514B { char a; int b __attribute__((aligned(8))); };
+typedef struct __attribute__((packed)) { char a; int b __attribute__((aligned(8))); } J514C;
+int helper_j514_size (void) {
+  return (int)(sizeof(struct J514A) + sizeof(struct J514B) + sizeof(J514C));
+}
+int helper_j514_off (void) {
+  return (int)(offsetof(struct J514A, b) + offsetof(struct J514B, b) +
+               offsetof(J514C, b));
+}
