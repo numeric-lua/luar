@@ -1924,3 +1924,8 @@ int helper_j524_size (void) { return (int)sizeof(struct J524A); }
 int helper_j524_off (void) { return (int)offsetof(struct J524A, b); }
 int helper_j524_offc (void) { return (int)offsetof(struct J524A, c); }
 int helper_j524_align (void) { return (int)_Alignof(struct J524A); }
+
+union J525U { char c; int i __attribute__((aligned(4))); } __attribute__((packed));
+int helper_j525_size (void) { return (int)sizeof(union J525U); }
+int helper_j525_off (void) { return (int)offsetof(union J525U, i); }
+int helper_j525_align (void) { return (int)_Alignof(union J525U); }

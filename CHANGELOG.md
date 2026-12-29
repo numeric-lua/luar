@@ -26,6 +26,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/525_j4_ffi_packed_union_field_align_natural.lua` covers packed
+  unions with natural field alignment layout and clear rejections.
+
 - `tests/jit/524_j4_ffi_packed_aligned_field_align_c.lua` covers packed plus
   aligned attributes combined with a field aligned override.
 
