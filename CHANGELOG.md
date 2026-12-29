@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/517_j4_ffi_packed_float_exact_c.lua` covers packed structs with
+  an exact float field through C calls and callbacks.
+
 - `tests/jit/516_j4_ffi_packed_double_exact_c.lua` covers packed structs with
   an exact double field through C calls and callbacks.
 

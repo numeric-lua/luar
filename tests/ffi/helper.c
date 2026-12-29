@@ -1791,3 +1791,17 @@ double helper_call_cb_j516 (void) {
   p.d = 2.5;
   return helper_cb_j516(p);
 }
+
+struct J517F { float f; } __attribute__((packed));
+float helper_j517_sum (struct J517F p) {
+  return p.f;
+}
+static float (*helper_cb_j517) (struct J517F);
+void helper_set_cb_j517 (float (*cb) (struct J517F)) {
+  helper_cb_j517 = cb;
+}
+float helper_call_cb_j517 (void) {
+  struct J517F p;
+  p.f = 2.5f;
+  return helper_cb_j517(p);
+}
