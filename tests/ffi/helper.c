@@ -1820,3 +1820,11 @@ double helper_call_cb_j518 (void) {
   p.d = 2.5;
   return helper_cb_j518(p);
 }
+
+struct J519M { int i; double d; } __attribute__((packed));
+int helper_j519_size (void) { return (int)sizeof(struct J519M); }
+int helper_j519_off (void) { return (int)offsetof(struct J519M, d); }
+int helper_j519_align (void) { return (int)_Alignof(struct J519M); }
+double helper_j519_sum (struct J519M p) {
+  return p.i + p.d;
+}

@@ -15,6 +15,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/519_j4_ffi_packed_mixed_float_unaligned.lua` covers unaligned
+  packed int/double struct layout and pointer-hint rejections.
+
 - `tests/jit/518_j4_ffi_packed_mixed_float_exact_c.lua` covers packed mixed
   int/double structs with natural field offsets through C and callbacks.
 
