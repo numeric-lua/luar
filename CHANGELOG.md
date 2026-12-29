@@ -4,6 +4,13 @@ All notable changes to Luar are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow semver for
 the runtime, while the Lua language surface follows upstream Lua.
 
+## Unreleased
+
+### Tests
+
+- `tests/jit/509_j4_ffi_packed_attr_union_field_align.lua` covers packed
+  union attribute plus field aligned layout, access and clear rejections.
+
 ## [0.332.0] — 2026-12-26
 
 ### Fixed
