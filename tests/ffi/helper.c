@@ -1997,3 +1997,14 @@ int helper_call_cb_j532 (void) {
   struct J532P r = helper_cb_j532(3.5, p);
   return (int)r.c + r.i;
 }
+
+struct J533P { char c; int i; } __attribute__((packed));
+static struct J533P (*helper_cb_j533) (struct J533P, int);
+void helper_set_cb_j533 (struct J533P (*cb) (struct J533P, int)) {
+  helper_cb_j533 = cb;
+}
+int helper_call_cb_j533 (void) {
+  struct J533P p = { 1, 2 };
+  struct J533P r = helper_cb_j533(p, 10);
+  return (int)r.c + r.i;
+}
