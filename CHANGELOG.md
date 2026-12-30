@@ -36,6 +36,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/542_j4_ffi_packed_mixed_float_return.lua` covers a mixed packed
+  callback returning a float scalar through C.
+
 - `tests/jit/541_j4_ffi_packed_mixed_pointer_return.lua` covers a mixed
   packed callback returning a pointer scalar through C.
 
