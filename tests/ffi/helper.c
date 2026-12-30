@@ -2008,3 +2008,14 @@ int helper_call_cb_j533 (void) {
   struct J533P r = helper_cb_j533(p, 10);
   return (int)r.c + r.i;
 }
+
+struct J534P { char c; int i; } __attribute__((packed));
+static struct J534P (*helper_cb_j534) (float, struct J534P);
+void helper_set_cb_j534 (struct J534P (*cb) (float, struct J534P)) {
+  helper_cb_j534 = cb;
+}
+int helper_call_cb_j534 (void) {
+  struct J534P p = { 1, 2 };
+  struct J534P r = helper_cb_j534(3.5f, p);
+  return (int)r.c + r.i;
+}
