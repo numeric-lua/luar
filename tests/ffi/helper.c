@@ -1950,3 +1950,16 @@ int helper_call_cb_j527 (void) {
   struct J527I r = helper_cb_j527();
   return (int)r.c + r.i;
 }
+
+struct J528P { char c; int i; } __attribute__((packed));
+static struct J528P (*helper_cb_j528) (struct J528P, struct J528P, struct J528P);
+void helper_set_cb_j528 (struct J528P (*cb) (struct J528P, struct J528P, struct J528P)) {
+  helper_cb_j528 = cb;
+}
+int helper_call_cb_j528 (void) {
+  struct J528P a = { 1, 2 };
+  struct J528P b = { 3, 4 };
+  struct J528P c = { 5, 6 };
+  struct J528P r = helper_cb_j528(a, b, c);
+  return (int)r.c + r.i;
+}
