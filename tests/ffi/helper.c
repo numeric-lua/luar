@@ -2088,3 +2088,13 @@ int helper_call_cb_j540 (void) {
   struct J540P p = { 1, 2 };
   return helper_cb_j540(helper_j540_double, p);
 }
+
+struct J541P { char c; int i; } __attribute__((packed));
+static void *(*helper_cb_j541) (int, struct J541P);
+void helper_set_cb_j541 (void *(*cb) (int, struct J541P)) {
+  helper_cb_j541 = cb;
+}
+unsigned long helper_call_cb_j541 (void) {
+  struct J541P p = { 1, 2 };
+  return (unsigned long)helper_cb_j541(10, p);
+}
