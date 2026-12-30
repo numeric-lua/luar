@@ -2171,10 +2171,12 @@ static int ffi_callback_has_packed_arg (CType *ft) {
   return 0;
 }
 
-#if defined(__x86_64__)
+/* LUAR: classify packed structs whose fields stay naturally aligned;
+** used by the callback and call paths on every architecture. */
 static int packed_struct_fields_natural (CType *ct);
 static int packed_struct_is_natural (CType *ct);
 
+#if defined(__x86_64__)
 /* LUAR: classify packed aggregates in a signature as natural-layout
 ** (handled by libffi) or thunk-only/unsupported. */
 static int ffi_signature_has_packed_kind (CType *ft, int natural) {

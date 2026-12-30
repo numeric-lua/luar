@@ -18,6 +18,11 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Non-x86-64 builds (macOS arm64) compile again: the forward declarations
+  of `packed_struct_fields_natural` and `packed_struct_is_natural` in
+  `src/luar_ffi_call.c` were inside `#if defined(__x86_64__)` while their
+  uses and definitions are outside the guard.
+
 - Packed structs whose explicit field alignment is capped by an active
   `#pragma pack` now use the appropriate libffi or thunk path instead of
   being rejected by value (for example `#pragma pack(4)` with `packed` and
