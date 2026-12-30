@@ -6,6 +6,12 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ## Unreleased
 
+### Added
+
+- `ffi.callback` now supports zero-argument callbacks returning a non-natural
+  packed struct (for example `struct { char c; int i; } packed (void)`),
+  using the packed sret thunk and returning aggregates by value.
+
 ### Fixed
 
 - Packed structs whose explicit field alignment is capped by an active
@@ -25,6 +31,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   through to a libffi layout diagnostic.
 
 ### Tests
+
+- `tests/jit/527_j4_ffi_packed_zero_arg_return_callback.lua` covers
+  zero-argument callbacks returning non-natural packed structs through C.
 
 - `tests/jit/526_j4_ffi_pragma2_field_align_c.lua` covers `#pragma pack(2)`
   capping an explicit field alignment and its pointer-hint rejections.

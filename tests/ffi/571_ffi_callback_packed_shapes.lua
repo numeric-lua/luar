@@ -13,8 +13,10 @@ local function make (sig)
 end
 
 do
-  H.raises(function () make("struct F571P (void)") end,
-           "packed aggregate callback shape is not supported")
+  local f = make("struct F571P (void)")
+  local r = f()
+  H.eq(r.c, 1, "zero-arg packed return")
+  H.eq(r.i, 2, "zero-arg packed return int")
 end
 
 do

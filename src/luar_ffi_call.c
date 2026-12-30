@@ -3191,8 +3191,14 @@ static int ffi_callback_new_packed_mixed (lua_State *L, FFIState *S, CType *ct,
 static int packed_callback_candidate (CType *ft) {
   CType *rt = ft->ret;
   int i, rt_ok;
-  if (ft->nargs < 1 || ft->nargs > 3)
+  if (ft->nargs > 3)
     return 0;
+  if (ft->nargs == 0) {
+    rt_ok = (rt->kind == CT_STRUCT && rt->pack == 1 &&
+             rt->align_override == 0 && rt->size > 0 && rt->size <= 16 &&
+             packed_int_type(rt));
+    return rt_ok && !packed_struct_fields_natural(rt);
+  }
   for (i = 0; i < (int)ft->nargs; i++) {
     CType *at = ft->args[i];
     if (at->kind != CT_STRUCT || at->pack != 1 ||

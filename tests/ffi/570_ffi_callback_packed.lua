@@ -37,11 +37,12 @@ do
 end
 
 do
-  H.raises(function ()
-    ffi.callback("struct F570P (void)", function ()
-      return ffi.new("struct F570P", {1, 2})
-    end)
-  end, "packed aggregate callback shape is not supported")
+  local f = ffi.callback("struct F570P (void)", function ()
+    return ffi.new("struct F570P", {1, 2})
+  end)
+  local r = f()
+  H.eq(r.c, 1, "zero-arg packed return char")
+  H.eq(r.i, 2, "zero-arg packed return int")
 end
 
 print("ffi/570_ffi_callback_packed ok")

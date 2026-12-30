@@ -1940,3 +1940,13 @@ int helper_j526_align (void) { return (int)_Alignof(struct J526P); }
 int helper_j526_sum (struct J526P p) {
   return (int)p.a + p.b + (int)p.c;
 }
+
+struct J527I { char c; int i; } __attribute__((packed));
+static struct J527I (*helper_cb_j527) (void);
+void helper_set_cb_j527 (struct J527I (*cb) (void)) {
+  helper_cb_j527 = cb;
+}
+int helper_call_cb_j527 (void) {
+  struct J527I r = helper_cb_j527();
+  return (int)r.c + r.i;
+}
