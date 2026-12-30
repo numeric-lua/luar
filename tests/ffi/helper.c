@@ -2019,3 +2019,15 @@ int helper_call_cb_j534 (void) {
   struct J534P r = helper_cb_j534(3.5f, p);
   return (int)r.c + r.i;
 }
+
+struct J535P { char c; int i; } __attribute__((packed));
+static int (*helper_cb_j535) (struct J535P, struct J535P, struct J535P);
+void helper_set_cb_j535 (int (*cb) (struct J535P, struct J535P, struct J535P)) {
+  helper_cb_j535 = cb;
+}
+int helper_call_cb_j535 (void) {
+  struct J535P a = { 1, 2 };
+  struct J535P b = { 3, 4 };
+  struct J535P c = { 5, 6 };
+  return helper_cb_j535(a, b, c);
+}
