@@ -2031,3 +2031,14 @@ int helper_call_cb_j535 (void) {
   struct J535P c = { 5, 6 };
   return helper_cb_j535(a, b, c);
 }
+
+struct J536P { char c; int i; } __attribute__((packed));
+static int (*helper_cb_j536) (struct J536P *, struct J536P);
+void helper_set_cb_j536 (int (*cb) (struct J536P *, struct J536P)) {
+  helper_cb_j536 = cb;
+}
+int helper_call_cb_j536 (void) {
+  struct J536P p = { 1, 2 };
+  struct J536P q = { 3, 4 };
+  return helper_cb_j536(&p, q);
+}

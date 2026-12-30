@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- Mixed packed callbacks (one scalar plus packed arguments) now accept
+  pointer and function-pointer scalar arguments, passing them as cdata on C
+  invocations.
+
 - `ffi.callback` now supports zero-argument callbacks returning a non-natural
   packed struct (for example `struct { char c; int i; } packed (void)`),
   using the packed sret thunk and returning aggregates by value.
@@ -31,6 +35,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   through to a libffi layout diagnostic.
 
 ### Tests
+
+- `tests/jit/536_j4_ffi_packed_mixed_pointer_scalar.lua` covers pointer
+  scalar arguments in mixed packed callbacks through C.
 
 - `tests/jit/535_j4_ffi_packed_three_args_scalar_return.lua` covers three
   packed callback arguments with a scalar return through C.

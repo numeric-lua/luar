@@ -2825,7 +2825,9 @@ static int packed_callback_mixed_candidate (CType *ft) {
     }
     else if (((at->kind == CT_INT || at->kind == CT_BOOL ||
                at->kind == CT_ENUM) && at->size > 0 && at->size <= 8) ||
-             ((at->kind == CT_FLOAT) && (at->size == 4 || at->size == 8)))
+             ((at->kind == CT_FLOAT) && (at->size == 4 || at->size == 8)) ||
+             ((at->kind == CT_POINTER || at->kind == CT_FUNC) &&
+              at->size == sizeof(void *)))
       scalars++;
     else
       return 0;
@@ -2935,6 +2937,8 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
           lua_pushnumber(L, (lua_Number)d);
         }
       }
+      else if (a->kind == CT_POINTER || a->kind == CT_FUNC)
+        ffi_push_value(L, cb->S, a, (void *)buf, 0);
       else
         lua_pushinteger(L, (lua_Integer)packed_callback_scalar_value(a, buf));
     }
@@ -2991,6 +2995,8 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
           lua_pushnumber(L, (lua_Number)d);
         }
       }
+      else if (a->kind == CT_POINTER || a->kind == CT_FUNC)
+        ffi_push_value(L, cb->S, a, (void *)buf, 0);
       else
         lua_pushinteger(L, (lua_Integer)packed_callback_scalar_value(a, buf));
     }
