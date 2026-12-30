@@ -32,6 +32,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/530_j4_ffi_packed_mixed_scalar_packed_return.lua` covers mixed
+  scalar plus packed arguments returning a packed struct through C.
+
 - `tests/jit/529_j4_ffi_packed_mixed_three_packed_c.lua` covers mixed scalar
   plus three packed callback arguments through C.
 
