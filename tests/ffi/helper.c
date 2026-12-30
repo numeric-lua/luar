@@ -2108,3 +2108,13 @@ float helper_call_cb_j542 (void) {
   struct J542P p = { 1, 2 };
   return helper_cb_j542(10, p);
 }
+
+struct J543P { char c; int i; } __attribute__((packed));
+static void (*helper_cb_j543) (int, struct J543P);
+void helper_set_cb_j543 (void (*cb) (int, struct J543P)) {
+  helper_cb_j543 = cb;
+}
+void helper_call_cb_j543 (void) {
+  struct J543P p = { 1, 2 };
+  helper_cb_j543(10, p);
+}

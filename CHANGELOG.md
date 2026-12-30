@@ -36,6 +36,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/543_j4_ffi_packed_mixed_void_return.lua` covers a mixed packed
+  callback returning void through C, including error containment.
+
 - `tests/jit/542_j4_ffi_packed_mixed_float_return.lua` covers a mixed packed
   callback returning a float scalar through C.
 
