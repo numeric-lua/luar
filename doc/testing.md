@@ -193,10 +193,11 @@ and `WITH_FFI=1`, clang with `WITH_FFI=1`, a `JIT=0` build, a staged
 job, a clean
 ASan/UBSan job (`tests/asan.sh`), a deterministic fuzz job
 (`make test-fuzz`), and the offline `tools/upstream-check.sh` drift check.
-shellcheck runs when available. The macOS job is optional (`continue-on-error`) and builds the `.dylib`
-shared library, then builds and runs the full `WITH_FFI=1` suite; the latter
-downloads its inputs from lua.org. Run `tests/upstream/run.sh --offline` locally for the vendored/cached
-path.
+shellcheck runs when available. The macOS job is optional (`continue-on-error`)
+and runs only on manual `workflow_dispatch` (the hosted arm64 runners are not
+always available); it builds the `.dylib` shared library, then builds and runs
+the full `WITH_FFI=1` suite; the latter downloads its inputs from lua.org. Run
+tests/upstream/run.sh --offline locally for the vendored/cached path.
 
 **Known macOS issue (0.249–0.257):** the optional ARM64 FFI job segfaults
 after `ffi/159_j2_tint_retry`, at `tests/ffi/15_union_value.lua`

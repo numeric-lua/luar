@@ -244,8 +244,10 @@ jobs:
   macos:
     name: macos (clang, optional)
     runs-on: macos-latest
-    # Optional platform coverage: keep it visible without blocking the
-    # Linux gate on runner-image quirks.
+    # Optional platform coverage; it runs only on manual dispatch because the
+    # hosted arm64 runners are often unavailable, which cancelled the job and
+    # marked every push run as failed even with continue-on-error.
+    if: github.event_name == 'workflow_dispatch'
     continue-on-error: true
     steps:
       - name: Checkout

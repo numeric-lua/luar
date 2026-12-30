@@ -23,6 +23,10 @@ the runtime, while the Lua language surface follows upstream Lua.
   `src/luar_ffi_call.c` were inside `#if defined(__x86_64__)` while their
   uses and definitions are outside the guard.
 
+- CI: the optional macOS job now runs only on manual `workflow_dispatch`.
+  When the hosted arm64 runner was not acquired the job was cancelled, which
+  marked every push run as failed even though it is `continue-on-error`.
+
 - Packed structs whose explicit field alignment is capped by an active
   `#pragma pack` now use the appropriate libffi or thunk path instead of
   being rejected by value (for example `#pragma pack(4)` with `packed` and
