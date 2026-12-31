@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/553_j4_ffi_packed_mixed_signed_char_scalar.lua` covers a signed
+  char scalar in a mixed packed callback through C.
+
 - `tests/jit/552_j4_ffi_packed_mixed_long_long_scalar.lua` covers a 64-bit
   long long scalar in a mixed packed callback through C.
 

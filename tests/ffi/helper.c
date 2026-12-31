@@ -2218,3 +2218,13 @@ long long helper_call_cb_j552 (void) {
   struct J552P p = { 1, 2 };
   return helper_cb_j552(4294967296LL, p);
 }
+
+struct J553P { char c; int i; } __attribute__((packed));
+static int (*helper_cb_j553) (signed char, struct J553P);
+void helper_set_cb_j553 (int (*cb) (signed char, struct J553P)) {
+  helper_cb_j553 = cb;
+}
+int helper_call_cb_j553 (void) {
+  struct J553P p = { 1, 2 };
+  return helper_cb_j553(-5, p);
+}
