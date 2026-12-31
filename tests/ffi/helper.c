@@ -2294,3 +2294,13 @@ float helper_call_cb_j559 (void) {
   struct J559P b = { 3, 4 };
   return helper_cb_j559(a, b);
 }
+
+struct J560P { char c; int i; } __attribute__((packed));
+static signed char (*helper_cb_j560) (int, struct J560P);
+void helper_set_cb_j560 (signed char (*cb) (int, struct J560P)) {
+  helper_cb_j560 = cb;
+}
+int helper_call_cb_j560 (int v) {
+  struct J560P p = { 1, 2 };
+  return (int)helper_cb_j560(v, p);
+}

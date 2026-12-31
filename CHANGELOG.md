@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/560_j4_ffi_packed_mixed_signed_char_return.lua` covers signed
+  char return narrowing in mixed packed callbacks through C.
+
 - `tests/jit/559_j4_ffi_packed_two_args_float_return.lua` covers two packed
   callback arguments with a float return through C.
 
