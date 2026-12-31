@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/551_j4_ffi_packed_mixed_bool_scalar_return.lua` covers scalar
+  bool arguments in mixed packed callbacks returning packed structs via C.
+
 - `tests/jit/550_j4_ffi_packed_mixed_bool_scalar.lua` covers scalar bool
   arguments in mixed packed callbacks through C.
 

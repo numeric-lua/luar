@@ -2197,3 +2197,14 @@ int helper_call_cb_j550 (int v) {
   struct J550P p = { 1, 2 };
   return helper_cb_j550(v != 0, p);
 }
+
+struct J551P { char c; int i; } __attribute__((packed));
+static struct J551P (*helper_cb_j551) (_Bool, struct J551P);
+void helper_set_cb_j551 (struct J551P (*cb) (_Bool, struct J551P)) {
+  helper_cb_j551 = cb;
+}
+int helper_call_cb_j551 (int v) {
+  struct J551P p = { 1, 2 };
+  struct J551P r = helper_cb_j551(v != 0, p);
+  return (int)r.c + r.i;
+}
