@@ -2260,3 +2260,15 @@ int helper_call_cb_j556 (int v) {
   struct J556P p = { 1, 2 };
   return (int)helper_cb_j556(v, p);
 }
+
+typedef int (*J557FN) (int);
+struct J557P { char c; int i; } __attribute__((packed));
+static J557FN (*helper_cb_j557) (int, struct J557P);
+void helper_set_cb_j557 (J557FN (*cb) (int, struct J557P)) {
+  helper_cb_j557 = cb;
+}
+int helper_call_cb_j557 (void) {
+  struct J557P p = { 1, 2 };
+  J557FN fn = helper_cb_j557(10, p);
+  return fn != 0 ? fn(-7) : -1;
+}

@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/557_j4_ffi_packed_mixed_func_pointer_return.lua` covers a
+  function-pointer return in a mixed packed callback through C.
+
 - `tests/jit/556_j4_ffi_packed_mixed_enum_return.lua` covers signed enum
   returns in mixed packed callbacks direct and through C.
 
