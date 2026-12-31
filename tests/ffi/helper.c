@@ -2239,3 +2239,13 @@ int helper_call_cb_j554 (void) {
   struct J554P p = { 1, 2 };
   return helper_cb_j554(J554_NEG, p);
 }
+
+struct J555P { char c; int i; } __attribute__((packed));
+static _Bool (*helper_cb_j555) (int, struct J555P);
+void helper_set_cb_j555 (_Bool (*cb) (int, struct J555P)) {
+  helper_cb_j555 = cb;
+}
+int helper_call_cb_j555 (int v) {
+  struct J555P p = { 1, 2 };
+  return helper_cb_j555(v, p) ? 1 : 0;
+}

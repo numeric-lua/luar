@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/555_j4_ffi_packed_mixed_bool_return.lua` covers bool returns in
+  mixed packed callbacks direct and through C.
+
 - `tests/jit/554_j4_ffi_packed_mixed_enum_scalar.lua` covers an enum scalar
   in a mixed packed callback through C.
 
