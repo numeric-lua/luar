@@ -2272,3 +2272,14 @@ int helper_call_cb_j557 (void) {
   J557FN fn = helper_cb_j557(10, p);
   return fn != 0 ? fn(-7) : -1;
 }
+
+enum J558E { J558_NEG = -5, J558_POS = 2 };
+struct J558P { char c; int i; } __attribute__((packed));
+static enum J558E (*helper_cb_j558) (struct J558P);
+void helper_set_cb_j558 (enum J558E (*cb) (struct J558P)) {
+  helper_cb_j558 = cb;
+}
+int helper_call_cb_j558 (void) {
+  struct J558P p = { 1, 2 };
+  return (int)helper_cb_j558(p);
+}
