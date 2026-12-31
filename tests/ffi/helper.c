@@ -2130,3 +2130,15 @@ void helper_call_cb_j544 (void) {
   struct J544P c = { 5, 6 };
   helper_cb_j544(a, b, c);
 }
+
+struct J545P { char c; int i; } __attribute__((packed));
+static double (*helper_cb_j545) (struct J545P, struct J545P, struct J545P);
+void helper_set_cb_j545 (double (*cb) (struct J545P, struct J545P, struct J545P)) {
+  helper_cb_j545 = cb;
+}
+double helper_call_cb_j545 (void) {
+  struct J545P a = { 1, 2 };
+  struct J545P b = { 3, 4 };
+  struct J545P c = { 5, 6 };
+  return helper_cb_j545(a, b, c);
+}
