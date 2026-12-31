@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/559_j4_ffi_packed_two_args_float_return.lua` covers two packed
+  callback arguments with a float return through C.
+
 - `tests/jit/558_j4_ffi_packed_enum_return.lua` covers signed enum returns in
   all-packed callbacks direct and through C.
 
