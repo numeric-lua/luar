@@ -2228,3 +2228,14 @@ int helper_call_cb_j553 (void) {
   struct J553P p = { 1, 2 };
   return helper_cb_j553(-5, p);
 }
+
+enum J554E { J554_NEG = -5, J554_POS = 2 };
+struct J554P { char c; int i; } __attribute__((packed));
+static int (*helper_cb_j554) (enum J554E, struct J554P);
+void helper_set_cb_j554 (int (*cb) (enum J554E, struct J554P)) {
+  helper_cb_j554 = cb;
+}
+int helper_call_cb_j554 (void) {
+  struct J554P p = { 1, 2 };
+  return helper_cb_j554(J554_NEG, p);
+}

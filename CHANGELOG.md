@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/554_j4_ffi_packed_mixed_enum_scalar.lua` covers an enum scalar
+  in a mixed packed callback through C.
+
 - `tests/jit/553_j4_ffi_packed_mixed_signed_char_scalar.lua` covers a signed
   char scalar in a mixed packed callback through C.
 
