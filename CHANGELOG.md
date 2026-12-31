@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/552_j4_ffi_packed_mixed_long_long_scalar.lua` covers a 64-bit
+  long long scalar in a mixed packed callback through C.
+
 - `tests/jit/551_j4_ffi_packed_mixed_bool_scalar_return.lua` covers scalar
   bool arguments in mixed packed callbacks returning packed structs via C.
 
