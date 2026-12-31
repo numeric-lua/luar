@@ -18,6 +18,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Mixed packed callbacks now pass a scalar `bool` argument to Lua as a
+  boolean (`true`/`false`) instead of integer `1`/`0`, matching the libffi
+  callback path.
+
 - Non-x86-64 builds (macOS arm64) compile again: the forward declarations
   of `packed_struct_fields_natural` and `packed_struct_is_natural` in
   `src/luar_ffi_call.c` were inside `#if defined(__x86_64__)` while their
@@ -44,6 +48,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   through to a libffi layout diagnostic.
 
 ### Tests
+
+- `tests/jit/550_j4_ffi_packed_mixed_bool_scalar.lua` covers scalar bool
+  arguments in mixed packed callbacks through C.
 
 - `tests/jit/549_j4_ffi_packed_mixed_pointer_two_packed.lua` covers a pointer
   scalar with two packed arguments in a mixed callback through C.

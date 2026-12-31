@@ -2941,6 +2941,8 @@ static uint64_t packed_callback_mixed_scalar (FCallback *cb, const void *buf) {
       }
       else if (a->kind == CT_POINTER || a->kind == CT_FUNC)
         ffi_push_value(L, cb->S, a, (void *)buf, 0);
+      else if (a->kind == CT_BOOL)
+        lua_pushboolean(L, packed_callback_scalar_value(a, buf) != 0);
       else
         lua_pushinteger(L, (lua_Integer)packed_callback_scalar_value(a, buf));
     }
@@ -2999,6 +3001,8 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
       }
       else if (a->kind == CT_POINTER || a->kind == CT_FUNC)
         ffi_push_value(L, cb->S, a, (void *)buf, 0);
+      else if (a->kind == CT_BOOL)
+        lua_pushboolean(L, packed_callback_scalar_value(a, buf) != 0);
       else
         lua_pushinteger(L, (lua_Integer)packed_callback_scalar_value(a, buf));
     }
