@@ -2118,3 +2118,15 @@ void helper_call_cb_j543 (void) {
   struct J543P p = { 1, 2 };
   helper_cb_j543(10, p);
 }
+
+struct J544P { char c; int i; } __attribute__((packed));
+static void (*helper_cb_j544) (struct J544P, struct J544P, struct J544P);
+void helper_set_cb_j544 (void (*cb) (struct J544P, struct J544P, struct J544P)) {
+  helper_cb_j544 = cb;
+}
+void helper_call_cb_j544 (void) {
+  struct J544P a = { 1, 2 };
+  struct J544P b = { 3, 4 };
+  struct J544P c = { 5, 6 };
+  helper_cb_j544(a, b, c);
+}

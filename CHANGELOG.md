@@ -45,6 +45,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/544_j4_ffi_packed_three_args_void_return.lua` covers three
+  packed callback arguments with a void return through C.
+
 - `tests/jit/543_j4_ffi_packed_mixed_void_return.lua` covers a mixed packed
   callback returning void through C, including error containment.
 
