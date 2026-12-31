@@ -45,6 +45,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/547_j4_ffi_packed_bool_return.lua` covers packed callback bool
+  returns direct and through C, including error containment and tombstones.
+
 - `tests/jit/546_j4_ffi_packed_two_args_pointer_return.lua` covers two
   packed callback arguments with a pointer return through C.
 

@@ -2153,3 +2153,13 @@ unsigned long helper_call_cb_j546 (void) {
   struct J546P b = { 3, 4 };
   return (unsigned long)helper_cb_j546(a, b);
 }
+
+struct J547P { char c; int i; } __attribute__((packed));
+static _Bool (*helper_cb_j547) (struct J547P);
+void helper_set_cb_j547 (_Bool (*cb) (struct J547P)) {
+  helper_cb_j547 = cb;
+}
+int helper_call_cb_j547 (void) {
+  struct J547P p = { 1, 2 };
+  return helper_cb_j547(p) ? 1 : 0;
+}
