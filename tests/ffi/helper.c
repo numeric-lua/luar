@@ -2142,3 +2142,14 @@ double helper_call_cb_j545 (void) {
   struct J545P c = { 5, 6 };
   return helper_cb_j545(a, b, c);
 }
+
+struct J546P { char c; int i; } __attribute__((packed));
+static void *(*helper_cb_j546) (struct J546P, struct J546P);
+void helper_set_cb_j546 (void *(*cb) (struct J546P, struct J546P)) {
+  helper_cb_j546 = cb;
+}
+unsigned long helper_call_cb_j546 (void) {
+  struct J546P a = { 1, 2 };
+  struct J546P b = { 3, 4 };
+  return (unsigned long)helper_cb_j546(a, b);
+}

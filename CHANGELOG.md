@@ -45,6 +45,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/546_j4_ffi_packed_two_args_pointer_return.lua` covers two
+  packed callback arguments with a pointer return through C.
+
 - `tests/jit/545_j4_ffi_packed_three_args_double_return.lua` covers three
   packed callback arguments with a double return through C.
 
