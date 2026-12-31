@@ -2163,3 +2163,15 @@ int helper_call_cb_j547 (void) {
   struct J547P p = { 1, 2 };
   return helper_cb_j547(p) ? 1 : 0;
 }
+
+struct J548P { char c; int i; } __attribute__((packed));
+static int helper_j548_double (int x) { return x * 2; }
+static struct J548P (*helper_cb_j548) (int (*)(int), struct J548P);
+void helper_set_cb_j548 (struct J548P (*cb) (int (*)(int), struct J548P)) {
+  helper_cb_j548 = cb;
+}
+int helper_call_cb_j548 (void) {
+  struct J548P p = { 1, 2 };
+  struct J548P r = helper_cb_j548(helper_j548_double, p);
+  return (int)r.c + r.i;
+}

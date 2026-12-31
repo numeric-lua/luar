@@ -45,6 +45,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/548_j4_ffi_packed_mixed_func_pointer_packed_return.lua` covers
+  a function-pointer scalar in a mixed packed callback returning a packed
+  struct through C.
+
 - `tests/jit/547_j4_ffi_packed_bool_return.lua` covers packed callback bool
   returns direct and through C, including error containment and tombstones.
 
