@@ -2484,3 +2484,15 @@ long long helper_call_cb_j575 (void) {
   struct J575S s = helper_cb_j575(10, a, b, c);
   return (long long)s.a + s.b + s.c + s.d + s.e;
 }
+
+struct J576S { char a; long long b; int c; short d; char e; } __attribute__((packed));
+struct J576P { char c; int i; } __attribute__((packed));
+struct J576S helper_j576_make (int k, struct J576P a, struct J576P b, struct J576P c) {
+  struct J576S s;
+  s.a = a.c + b.c + c.c;
+  s.b = a.i + b.i + c.i + k;
+  s.c = 3;
+  s.d = 4;
+  s.e = 5;
+  return s;
+}
