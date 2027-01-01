@@ -2432,3 +2432,16 @@ int helper_call_cb_j571 (void) {
   struct J571P r = helper_cb_j571(10, a, b, c);
   return (int)r.c + r.i;
 }
+
+struct J572P { char c; int i; } __attribute__((packed));
+static struct J572P (*helper_cb_j572) (double, struct J572P, struct J572P, struct J572P);
+void helper_set_cb_j572 (struct J572P (*cb) (double, struct J572P, struct J572P, struct J572P)) {
+  helper_cb_j572 = cb;
+}
+int helper_call_cb_j572 (void) {
+  struct J572P a = { 1, 2 };
+  struct J572P b = { 3, 4 };
+  struct J572P c = { 5, 6 };
+  struct J572P r = helper_cb_j572(3.5, a, b, c);
+  return (int)r.c + r.i;
+}
