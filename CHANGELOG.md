@@ -55,6 +55,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/565_j4_ffi_packed_mixed_float_two_packed.lua` covers a float
+  scalar with two packed arguments in a mixed callback through C.
+
 - `tests/jit/564_j4_ffi_packed_mixed_unsigned_short_return.lua` covers
   unsigned short return narrowing/wrapping in mixed packed callbacks.
 

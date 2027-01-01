@@ -2344,3 +2344,14 @@ int helper_call_cb_j564 (int v) {
   struct J564P p = { 1, 2 };
   return (int)helper_cb_j564(v, p);
 }
+
+struct J565P { char c; int i; } __attribute__((packed));
+static int (*helper_cb_j565) (float, struct J565P, struct J565P);
+void helper_set_cb_j565 (int (*cb) (float, struct J565P, struct J565P)) {
+  helper_cb_j565 = cb;
+}
+int helper_call_cb_j565 (void) {
+  struct J565P a = { 1, 2 };
+  struct J565P b = { 3, 4 };
+  return helper_cb_j565(3.5f, a, b);
+}
