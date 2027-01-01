@@ -55,6 +55,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/566_j4_ffi_packed_mixed_incompatible_return.lua` covers
+  incompatible aggregate returns in mixed packed callbacks through C.
+
 - `tests/jit/565_j4_ffi_packed_mixed_float_two_packed.lua` covers a float
   scalar with two packed arguments in a mixed callback through C.
 

@@ -2355,3 +2355,15 @@ int helper_call_cb_j565 (void) {
   struct J565P b = { 3, 4 };
   return helper_cb_j565(3.5f, a, b);
 }
+
+struct J566P { char c; int i; } __attribute__((packed));
+struct J566Q { int a; int b; };
+static struct J566P (*helper_cb_j566) (int, struct J566P);
+void helper_set_cb_j566 (struct J566P (*cb) (int, struct J566P)) {
+  helper_cb_j566 = cb;
+}
+int helper_call_cb_j566 (void) {
+  struct J566P p = { 1, 2 };
+  struct J566P r = helper_cb_j566(10, p);
+  return (int)r.c + r.i;
+}
