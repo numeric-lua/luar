@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/563_j4_ffi_packed_mixed_float_rounding.lua` covers float
+  rounding and exact values in mixed packed callbacks through C.
+
 - `tests/jit/562_j4_ffi_packed_mixed_long_long_return.lua` covers 64-bit long
   long returns in mixed packed callbacks through C.
 

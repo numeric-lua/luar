@@ -2324,3 +2324,13 @@ long long helper_call_cb_j562 (void) {
   struct J562P p = { 1, 2 };
   return helper_cb_j562(0, p);
 }
+
+struct J563P { char c; int i; } __attribute__((packed));
+static float (*helper_cb_j563) (int, struct J563P);
+void helper_set_cb_j563 (float (*cb) (int, struct J563P)) {
+  helper_cb_j563 = cb;
+}
+float helper_call_cb_j563 (int v) {
+  struct J563P p = { 1, 2 };
+  return helper_cb_j563(v, p);
+}
