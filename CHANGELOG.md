@@ -63,6 +63,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/575_j4_ffi_packed_mixed_sixteen_three_packed_c.lua` covers the
+  worst-case mixed thunk shape: 16-byte packed return with three packed
+  arguments through C.
+
 - `tests/jit/574_j4_ffi_packed_mixed_sixteen_return_c.lua` covers mixed
   callbacks returning 16-byte non-natural packed structs through C.
 

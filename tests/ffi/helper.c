@@ -2470,3 +2470,17 @@ long long helper_call_cb_j574 (void) {
   struct J574S s = helper_cb_j574(10, p);
   return (long long)s.a + s.b + s.c + s.d + s.e;
 }
+
+struct J575S { char a; long long b; int c; short d; char e; } __attribute__((packed));
+struct J575P { char c; int i; } __attribute__((packed));
+static struct J575S (*helper_cb_j575) (int, struct J575P, struct J575P, struct J575P);
+void helper_set_cb_j575 (struct J575S (*cb) (int, struct J575P, struct J575P, struct J575P)) {
+  helper_cb_j575 = cb;
+}
+long long helper_call_cb_j575 (void) {
+  struct J575P a = { 1, 2 };
+  struct J575P b = { 3, 4 };
+  struct J575P c = { 5, 6 };
+  struct J575S s = helper_cb_j575(10, a, b, c);
+  return (long long)s.a + s.b + s.c + s.d + s.e;
+}
