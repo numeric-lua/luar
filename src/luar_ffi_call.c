@@ -3029,7 +3029,9 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
 
 
 static void *packed_callback_mixed_thunk (FCallback *cb, int packed_ret) {
-  unsigned char code[192];
+  /* LUAR: a 16-byte packed return emits 8 bytes of code per return byte,
+  ** plus prologue/argument shuffling, so keep room for the full sequence. */
+  unsigned char code[256];
   size_t n = 0, i;
   int packed_n = 0;
   void *mem;

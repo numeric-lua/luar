@@ -22,6 +22,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Fixed
 
+- Fixed a stack buffer overflow in the mixed packed callback thunk
+  generator when returning 16-byte packed structs (the emitted code could
+  exceed the previous 192-byte scratch buffer).
+
 - Mixed packed callbacks now pass a scalar `bool` argument to Lua as a
   boolean (`true`/`false`) instead of integer `1`/`0`, matching the libffi
   callback path.
@@ -58,6 +62,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   conversion and zero-argument packed struct returns.
 
 ### Tests
+
+- `tests/jit/574_j4_ffi_packed_mixed_sixteen_return_c.lua` covers mixed
+  callbacks returning 16-byte non-natural packed structs through C.
 
 - `tests/jit/573_j4_ffi_packed_mixed_pointer_two_packed_return.lua` covers a
   pointer scalar with two packed arguments returning a packed struct
