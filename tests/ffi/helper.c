@@ -2496,3 +2496,16 @@ struct J576S helper_j576_make (int k, struct J576P a, struct J576P b, struct J57
   s.e = 5;
   return s;
 }
+
+struct J577S { char a; long long b; int c; short d; char e; } __attribute__((packed));
+struct J577P { char c; int i; } __attribute__((packed));
+struct J577S helper_j577_make (int k, struct J577P a, struct J577P b,
+                               struct J577P c, struct J577P d, struct J577P e) {
+  struct J577S s;
+  s.a = a.c + b.c + c.c + d.c + e.c;
+  s.b = a.i + b.i + c.i + d.i + e.i + k;
+  s.c = 3;
+  s.d = 4;
+  s.e = 5;
+  return s;
+}

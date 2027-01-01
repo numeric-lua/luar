@@ -63,6 +63,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/577_j4_ffi_packed_call_mixed_five_packed.lua` covers mixed C calls
+  with five packed arguments plus a scalar and a 16-byte packed return.
+
 - `tests/jit/576_j4_ffi_packed_call_mixed_sixteen_three_packed.lua` covers
   mixed packed C calls returning a 16-byte struct with three packed
   arguments, including coroutine and repeated invocations.
