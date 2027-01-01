@@ -31,15 +31,17 @@ do
 end
 
 do
-  H.raises(function ()
-    make("struct F572P (int, struct F572P, struct F572P)")
-  end, "not supported")
+  local f = make("struct F572P (int, struct F572P, struct F572P)")
+  local r = f(0, p, p)
+  H.eq(r.c, 1, "one scalar plus two packed")
+  H.eq(r.i, 2, "one scalar plus two packed int")
 end
 
 do
-  H.raises(function ()
-    make("struct F572P (int, struct F572P, struct F572P, struct F572P)")
-  end, "not supported")
+  local f = make("struct F572P (int, struct F572P, struct F572P, struct F572P)")
+  local r = f(0, p, p, p)
+  H.eq(r.c, 1, "one scalar plus three packed")
+  H.eq(r.i, 2, "one scalar plus three packed int")
 end
 
 print("ffi/572_ffi_callback_packed_limits ok")

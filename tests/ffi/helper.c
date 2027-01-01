@@ -2407,3 +2407,15 @@ unsigned long helper_call_cb_j569 (void) {
   s.p = (void *)0x1234;
   return (unsigned long)helper_cb_j569(s);
 }
+
+struct J570P { char c; int i; } __attribute__((packed));
+static struct J570P (*helper_cb_j570) (int, struct J570P, struct J570P);
+void helper_set_cb_j570 (struct J570P (*cb) (int, struct J570P, struct J570P)) {
+  helper_cb_j570 = cb;
+}
+int helper_call_cb_j570 (void) {
+  struct J570P a = { 1, 2 };
+  struct J570P b = { 3, 4 };
+  struct J570P r = helper_cb_j570(10, a, b);
+  return (int)r.c + r.i;
+}

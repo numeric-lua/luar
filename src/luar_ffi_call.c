@@ -2840,11 +2840,9 @@ static int packed_callback_mixed_candidate (CType *ft) {
       rt->size > 0 && rt->size <= 16 && packed_int_type(rt)) {
     if (packed_struct_fields_natural(rt))
       return 0;
-    /* LUAR: the mixed trampoline has no register shuffle for a packed
-    ** return with more than one packed argument; accepting those shapes
-    ** silently returned zeroed aggregates.  The all-packed trampoline
-    ** handles two or more packed arguments, so reject only mixed >2arg. */
-    return ft->nargs == 2;
+    /* LUAR: mixed packed returns support one scalar plus up to three packed
+    ** arguments; the thunk passes all arguments to the Lua receiver. */
+    return 1;
   }
   switch (rt->kind) {
     case CT_VOID: case CT_INT: case CT_BOOL: case CT_ENUM:
@@ -3007,7 +3005,7 @@ static void packed_callback_mixed_ret (FCallback *cb, const void *buf,
         lua_pushinteger(L, (lua_Integer)packed_callback_scalar_value(a, buf));
     }
   }
-  if (lua_pcall(L, 2, 1, 0) != LUA_OK) {
+  if (lua_pcall(L, (int)cb->ft->nargs, 1, 0) != LUA_OK) {
     memset(ret, 0, rt->size);
     callback_set_error_obj(L);
     lua_settop(L, top);

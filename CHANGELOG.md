@@ -8,6 +8,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Added
 
+- Mixed packed callbacks now support a packed struct return with one scalar
+  plus up to three packed arguments; the mixed return thunk also passes all
+  declared arguments to the Lua receiver instead of a hardcoded two.
+
 - Mixed packed callbacks (one scalar plus packed arguments) now accept
   pointer and function-pointer scalar arguments, passing them as cdata on C
   invocations.
@@ -54,6 +58,9 @@ the runtime, while the Lua language surface follows upstream Lua.
   conversion and zero-argument packed struct returns.
 
 ### Tests
+
+- `tests/jit/570_j4_ffi_packed_mixed_two_packed_return_c.lua` covers mixed
+  scalar plus two packed arguments returning a packed struct through C.
 
 - `tests/jit/569_j4_ffi_packed_pointer_field_c.lua` covers packed structs
   with a pointer field in C calls and callbacks.
@@ -174,9 +181,8 @@ the runtime, while the Lua language surface follows upstream Lua.
 - `tests/jit/532_j4_ffi_packed_mixed_double_packed_return.lua` covers mixed
   double scalar plus packed argument returning a packed struct through C.
 
-- `tests/jit/531_j4_ffi_packed_mixed_packed_return_reject.lua` covers clear
-  rejections for mixed scalar plus multiple packed arguments with packed
-  return.
+- `tests/jit/531_j4_ffi_packed_mixed_packed_return.lua` covers mixed scalar
+  plus two or three packed arguments returning a packed struct.
 
 - `tests/jit/530_j4_ffi_packed_mixed_scalar_packed_return.lua` covers mixed
   scalar plus packed arguments returning a packed struct through C.
