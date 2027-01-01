@@ -55,6 +55,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/569_j4_ffi_packed_pointer_field_c.lua` covers packed structs
+  with a pointer field in C calls and callbacks.
+
 - `tests/jit/568_j4_ffi_packed_bool_field_c.lua` covers packed structs with a
   bool field in C calls and callbacks.
 

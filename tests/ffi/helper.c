@@ -2393,3 +2393,17 @@ int helper_call_cb_j568 (int v) {
   p.b = v != 0;
   return helper_cb_j568(p) ? 1 : 0;
 }
+
+struct J569 { void *p; } __attribute__((packed));
+void *helper_j569_get (struct J569 s) {
+  return s.p;
+}
+static void *(*helper_cb_j569) (struct J569);
+void helper_set_cb_j569 (void *(*cb) (struct J569)) {
+  helper_cb_j569 = cb;
+}
+unsigned long helper_call_cb_j569 (void) {
+  struct J569 s;
+  s.p = (void *)0x1234;
+  return (unsigned long)helper_cb_j569(s);
+}
