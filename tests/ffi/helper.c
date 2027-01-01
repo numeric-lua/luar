@@ -2445,3 +2445,16 @@ int helper_call_cb_j572 (void) {
   struct J572P r = helper_cb_j572(3.5, a, b, c);
   return (int)r.c + r.i;
 }
+
+struct J573P { char c; int i; } __attribute__((packed));
+static struct J573P (*helper_cb_j573) (struct J573P *, struct J573P, struct J573P);
+void helper_set_cb_j573 (struct J573P (*cb) (struct J573P *, struct J573P, struct J573P)) {
+  helper_cb_j573 = cb;
+}
+int helper_call_cb_j573 (void) {
+  struct J573P p = { 1, 2 };
+  struct J573P q = { 3, 4 };
+  struct J573P r = { 5, 6 };
+  struct J573P out = helper_cb_j573(&p, q, r);
+  return (int)out.c + out.i;
+}
