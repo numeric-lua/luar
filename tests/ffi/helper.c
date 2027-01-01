@@ -2304,3 +2304,13 @@ int helper_call_cb_j560 (int v) {
   struct J560P p = { 1, 2 };
   return (int)helper_cb_j560(v, p);
 }
+
+struct J561P { char c; int i; } __attribute__((packed));
+static unsigned char (*helper_cb_j561) (int, struct J561P);
+void helper_set_cb_j561 (unsigned char (*cb) (int, struct J561P)) {
+  helper_cb_j561 = cb;
+}
+int helper_call_cb_j561 (int v) {
+  struct J561P p = { 1, 2 };
+  return (int)helper_cb_j561(v, p);
+}
