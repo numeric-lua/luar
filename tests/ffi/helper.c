@@ -2379,3 +2379,17 @@ int helper_call_cb_j567 (void) {
   struct J567P r = helper_cb_j567(p);
   return (int)r.c + r.i;
 }
+
+struct J568B { _Bool b; } __attribute__((packed));
+int helper_j568_flag (struct J568B p) {
+  return p.b ? 1 : 0;
+}
+static _Bool (*helper_cb_j568) (struct J568B);
+void helper_set_cb_j568 (_Bool (*cb) (struct J568B)) {
+  helper_cb_j568 = cb;
+}
+int helper_call_cb_j568 (int v) {
+  struct J568B p;
+  p.b = v != 0;
+  return helper_cb_j568(p) ? 1 : 0;
+}

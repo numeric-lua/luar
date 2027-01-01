@@ -55,6 +55,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/568_j4_ffi_packed_bool_field_c.lua` covers packed structs with a
+  bool field in C calls and callbacks.
+
 - `tests/jit/567_j4_ffi_packed_incompatible_return.lua` covers incompatible
   aggregate returns in all-packed callbacks through C.
 
