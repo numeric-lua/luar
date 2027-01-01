@@ -135,7 +135,11 @@ Deliberate deviations, all documented:
   passing/returning.
 * `ffi.callback` and `ffi.callback_error` implement C→Lua closures through
   libffi, including `cb:set`/`cb:free`; errors in the Lua callback become a
-  zero C return plus a stored message.
+  zero C return plus a stored message.  On x86-64 packed callbacks support
+  up to three packed arguments (and mixed one scalar plus packed arguments,
+  including pointer/function-pointer scalars with scalar or packed
+  returns), zero-argument callbacks returning non-natural packed structs,
+  and scalar `bool` arguments passed to Lua as booleans.
 * Variadic arguments follow LuaJIT: every Lua number becomes a `double`, so
   integer variadic slots need an explicit `ffi.cast("int", n)`; Lua 5.5
   integers are not passed as `int` implicitly.

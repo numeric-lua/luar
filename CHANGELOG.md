@@ -47,7 +47,16 @@ the runtime, while the Lua language surface follows upstream Lua.
   now report clear packed callback/call shape errors instead of falling
   through to a libffi layout diagnostic.
 
+### Documentation
+
+- Clarify the x86-64 packed callback matrix in `doc/compatibility.md`,
+  including mixed pointer/function scalar arguments, scalar `bool`
+  conversion and zero-argument packed struct returns.
+
 ### Tests
+
+- `tests/jit/564_j4_ffi_packed_mixed_unsigned_short_return.lua` covers
+  unsigned short return narrowing/wrapping in mixed packed callbacks.
 
 - `tests/jit/563_j4_ffi_packed_mixed_float_rounding.lua` covers float
   rounding and exact values in mixed packed callbacks through C.
