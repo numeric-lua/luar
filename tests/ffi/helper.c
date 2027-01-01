@@ -2314,3 +2314,13 @@ int helper_call_cb_j561 (int v) {
   struct J561P p = { 1, 2 };
   return (int)helper_cb_j561(v, p);
 }
+
+struct J562P { char c; int i; } __attribute__((packed));
+static long long (*helper_cb_j562) (int, struct J562P);
+void helper_set_cb_j562 (long long (*cb) (int, struct J562P)) {
+  helper_cb_j562 = cb;
+}
+long long helper_call_cb_j562 (void) {
+  struct J562P p = { 1, 2 };
+  return helper_cb_j562(0, p);
+}

@@ -49,6 +49,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/562_j4_ffi_packed_mixed_long_long_return.lua` covers 64-bit long
+  long returns in mixed packed callbacks through C.
+
 - `tests/jit/561_j4_ffi_packed_mixed_unsigned_char_return.lua` covers unsigned
   char return narrowing in mixed packed callbacks through C.
 
