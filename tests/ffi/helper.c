@@ -2543,3 +2543,16 @@ int helper_call_cb_j580 (void) {
   struct J580P z = { 100, 200, 300, 400, 50 };
   return helper_cb_j580(x, y, z);
 }
+
+struct J581P { char a; long long b; int c; short d; char e; } __attribute__((packed));
+static struct J581P (*helper_cb_j581) (struct J581P, struct J581P, struct J581P);
+void helper_set_cb_j581 (struct J581P (*cb) (struct J581P, struct J581P, struct J581P)) {
+  helper_cb_j581 = cb;
+}
+long long helper_call_cb_j581 (void) {
+  struct J581P x = { 1, 2, 3, 4, 5 };
+  struct J581P y = { 10, 20, 30, 40, 50 };
+  struct J581P z = { 100, 200, 300, 400, 50 };
+  struct J581P r = helper_cb_j581(x, y, z);
+  return (long long)r.a + r.b + r.c + r.d + r.e;
+}

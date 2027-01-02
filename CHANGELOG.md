@@ -67,6 +67,10 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/581_j4_ffi_packed_three_sixteen_return_c.lua` covers the
+  max all-packed shape: three 16-byte packed arguments with a 16-byte
+  packed return through C.
+
 - `tests/jit/580_j4_ffi_packed_three_sixteen_c.lua` covers three 16-byte
   packed callback arguments through C.
 
