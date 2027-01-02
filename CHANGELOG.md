@@ -57,11 +57,18 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Documentation
 
+- Clarify in `doc/compatibility.md` that mixed multi-packed C call shapes
+  with up to five packed arguments require a packed struct return; scalar
+  returns are rejected clearly.
+
 - Clarify the x86-64 packed callback matrix in `doc/compatibility.md`,
   including mixed pointer/function scalar arguments, scalar `bool`
   conversion and zero-argument packed struct returns.
 
 ### Tests
+
+- `tests/jit/578_j4_ffi_packed_call_multi_scalar_reject.lua` covers the
+  scalar-return boundary for multiple packed C call arguments.
 
 - `tests/jit/577_j4_ffi_packed_call_mixed_five_packed.lua` covers mixed C calls
   with five packed arguments plus a scalar and a 16-byte packed return.

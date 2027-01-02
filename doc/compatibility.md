@@ -128,7 +128,8 @@ Deliberate deviations, all documented:
   packed returns from functions with up to five scalar arguments, and up
   to three packed arguments can combine with a packed return, and up to
   five ≤16-byte packed arguments can be mixed with up to five scalar
-  arguments.  Other
+  arguments when the function returns a packed struct.  Packed calls with
+  multiple packed arguments and a scalar return are rejected clearly.  Other
   packed shapes fail clearly by value.
 * Struct and union bitfields with integer/enum/bool bases are supported,
   including mixed base types, union overlap at offset zero and by-value

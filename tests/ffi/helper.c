@@ -2509,3 +2509,14 @@ struct J577S helper_j577_make (int k, struct J577P a, struct J577P b,
   s.e = 5;
   return s;
 }
+
+struct J578P { char c; int i; } __attribute__((packed));
+int helper_j578_sum5 (struct J578P a, struct J578P b, struct J578P c,
+                      struct J578P d, struct J578P e) {
+  return (int)a.c + a.i + (int)b.c + b.i + (int)c.c + c.i +
+         (int)d.c + d.i + (int)e.c + e.i;
+}
+
+int helper_j578_sum1 (struct J578P a) {
+  return (int)a.c + a.i;
+}
