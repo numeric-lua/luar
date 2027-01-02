@@ -2531,3 +2531,15 @@ long long helper_call_cb_j579 (void) {
   struct J579P b = { 3, 4 };
   return helper_cb_j579(a, b);
 }
+
+struct J580P { char a; long long b; int c; short d; char e; } __attribute__((packed));
+static int (*helper_cb_j580) (struct J580P, struct J580P, struct J580P);
+void helper_set_cb_j580 (int (*cb) (struct J580P, struct J580P, struct J580P)) {
+  helper_cb_j580 = cb;
+}
+int helper_call_cb_j580 (void) {
+  struct J580P x = { 1, 2, 3, 4, 5 };
+  struct J580P y = { 10, 20, 30, 40, 50 };
+  struct J580P z = { 100, 200, 300, 400, 50 };
+  return helper_cb_j580(x, y, z);
+}

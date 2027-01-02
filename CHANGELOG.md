@@ -67,6 +67,9 @@ the runtime, while the Lua language surface follows upstream Lua.
 
 ### Tests
 
+- `tests/jit/580_j4_ffi_packed_three_sixteen_c.lua` covers three 16-byte
+  packed callback arguments through C.
+
 - `tests/jit/579_j4_ffi_packed_two_args_long_long_return.lua` covers two
   packed callback arguments with a 64-bit long long return through C.
 
