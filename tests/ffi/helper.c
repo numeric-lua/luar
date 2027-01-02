@@ -2520,3 +2520,14 @@ int helper_j578_sum5 (struct J578P a, struct J578P b, struct J578P c,
 int helper_j578_sum1 (struct J578P a) {
   return (int)a.c + a.i;
 }
+
+struct J579P { char c; int i; } __attribute__((packed));
+static long long (*helper_cb_j579) (struct J579P, struct J579P);
+void helper_set_cb_j579 (long long (*cb) (struct J579P, struct J579P)) {
+  helper_cb_j579 = cb;
+}
+long long helper_call_cb_j579 (void) {
+  struct J579P a = { 1, 2 };
+  struct J579P b = { 3, 4 };
+  return helper_cb_j579(a, b);
+}
