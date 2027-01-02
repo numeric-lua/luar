@@ -2556,3 +2556,14 @@ long long helper_call_cb_j581 (void) {
   struct J581P r = helper_cb_j581(x, y, z);
   return (long long)r.a + r.b + r.c + r.d + r.e;
 }
+
+struct J582P { char a; long long b; int c; short d; char e; } __attribute__((packed));
+struct J582P helper_j582_make (struct J582P x, struct J582P y, struct J582P z) {
+  struct J582P r;
+  r.a = x.a + y.a + z.a;
+  r.b = x.b + y.b + z.b;
+  r.c = x.c + y.c + z.c;
+  r.d = x.d + y.d + z.d;
+  r.e = x.e + y.e + z.e;
+  return r;
+}
